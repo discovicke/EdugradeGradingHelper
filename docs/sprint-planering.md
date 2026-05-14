@@ -2,17 +2,17 @@
 
 ## Sprintstruktur
 
-| Sprint | Vecka | Milestone | Mål |
-|---|---|---|---|
-| Sprint 1 | Vecka 1 | `Setup & Grundstruktur` | Repo, tech stack, datamodell, grundläggande CRUD |
-| Sprint 2 | Vecka 2 | `Media & Personvy` | Ljud/bild/fil, anteckningar, personvy |
-| Sprint 3 | Vecka 3 | `Polish & Demo-ready` | Bugfixar, UX, ev. bonus-features |
+| Sprint | Vecka    | Milestone | Mål |
+|---|----------|---|---|
+| Sprint 1 | Vecka 21 | `Setup & Grundstruktur` | Repo, tech stack, datamodell, grundläggande CRUD |
+| Sprint 2 | Vecka 22 | `Media & Personvy` | Ljud/bild/fil, anteckningar, personvy |
+| Sprint 3 | Vecka 23 | `Polish & Demo-ready` | Bugfixar, UX, ev. bonus-features |
 
 ---
 
 ## Ceremonier
 
-### Måndag – Sprintplanering
+### Måndag - Sprintplanering
 - Gå igenom backloggen
 - Välj issues till sprinten
 - Se till att varje issue har: beskrivning, acceptanskriterier, tidsestimat
