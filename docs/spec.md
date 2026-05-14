@@ -52,7 +52,7 @@ Målet är att ersätta detta med ett webbgränssnitt.
 
 ---
 
-## MVP – Kravlista
+## MVP - Kravlista
 
 ### Kurstillfällen
 

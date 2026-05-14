@@ -24,12 +24,12 @@ Förenkla eller eliminera det manuella administrativa arbetet för Johan, framf�
 
 - **I scope (MVP):** Mobilanpassad webbapp för Johan. Kurstillfällen, grupper, deltagare, text-/ljud-/bildanteckningar, personvy.
 - **Utanför scope:** Integration med Credding/OCN direkt, utbildningsintyg, deltagarvyer.
-- **Osäkert:** Deployment-miljö (lokalt vs cloud) – håll dörren öppen åt båda håll.
+- **Osäkert:** Deployment-miljö (lokalt vs cloud) - håll dörren öppen åt båda håll.
 - **Bonusmål:** Röst-till-text för anteckningar.
 
 ## Utbildningar som berörs
 
-Primärt FIB (Fibertekniker i beredskapsfunktion). Processen är snarlik för övriga utbildningar – skillnaden är vilka moment som bedöms. En lösning för FIB bör enkelt kunna anpassas.
+Primärt FIB (Fibertekniker i beredskapsfunktion). Processen är snarlik för övriga utbildningar - skillnaden är vilka moment som bedöms. En lösning för FIB bör enkelt kunna anpassas.
 
 ## Definition of Done (övergripande)
 

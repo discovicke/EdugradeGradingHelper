@@ -12,14 +12,12 @@ här verktyget ersätter den mappstrukturen med ett mobilanpassat webbgränssnit
 
 ## Roller
 
-| Roll                   | Person                                                                                                        |
-|------------------------|---------------------------------------------------------------------------------------------------------------|
-| Kund                   | Johan Delin                                                                                                   |
-| Produktägare           | Oscar Marcusson                                                                                               |
-| Scrum Master (vecka 1) | Viktor Johansson                                                                                              |
-| Scrum Master (vecka 2) | Marcus Löf                                                                                                    |
-| Scrum Master (vecka 3) | Linus Lönn                                                                                                    |
-| Utvecklare             | André Pontén, Astrid Skoglund, Christian Gennari, Viktor Johansson, Linus Lönn, Marcus Löf, Mathilda Elfström |
+| Roll               | Person                                                                                                                   |
+|--------------------|--------------------------------------------------------------------------------------------------------------------------|
+| Kund               | Johan Delin                                                                                                              |
+| Produktägare       | Oscar Marcusson                                                                                                          |
+| Scrum Master | Viktor Johansson _(v.21)_<br>Marcus Löf _(v.22)_<br>Linus Lönn _(v.23)_                                                        |
+| Utvecklare         | André Pontén<br>Astrid Skoglund<br>Christian Gennari<br>Linus Lönn<br>Marcus Löf<br>Mathilda Elfström<br>Viktor Johansson |
 
 ## Tech stack
 
@@ -32,10 +30,13 @@ här verktyget ersätter den mappstrukturen med ett mobilanpassat webbgränssnit
 
 ## Dokumentation
 
-* [`docs/projektbeskrivning.md`](docs/projektbeskrivning.md) – Bakgrund, mål och scope
-* [`docs/processbeskrivning.md`](docs/processbeskrivning.md) – Johans nuvarande arbetsprocess (steg 1–16)
-* [`docs/spec.md`](docs/spec.md) – Grundspecifikation och MVP-förslag
-* [`docs/sprint-planering.md`](docs/sprint-planering.md) – Sprintstruktur och ceremonier
+* [`docs/projektbeskrivning.md`](docs/projektbeskrivning.md) - Bakgrund, mål och scope
+* [`docs/processbeskrivning.md`](docs/processbeskrivning.md) - Johans nuvarande arbetsprocess (steg 1–16)
+* [`docs/spec.md`](docs/spec.md) - Grundspecifikation och MVP-förslag
+* [`docs/sprint-planering.md`](docs/sprint-planering.md) - Förslag på sprintstruktur och ceremonier
+* [`docs/labels.md`](docs/labels.md) - Förklaring av vad varje label som vi använder oss av betyder
+* [`docs/begreppslista.md`](docs/begreppslista.md) - Förklaring av begrepp som används i projektet för att underlätta kommunikation inom gruppen
+* [`docs/mötesanteckningar.md`](docs/mötesanteckningar.md) - Ett dokument där vi sammanställer vad som sägs på alla möten, både frågor och svar
 
 ## Sprintstruktur
 
@@ -50,14 +51,9 @@ Förslag på sprintstruktur:
 **Ceremonier varje vecka:**
 
 * **Måndag** - Sprintplanering
-* **Dagligen** - Standup (kort, vad gjordes/planeras/blockers?)
+* **Dagligen** - Standup (15 minuter, vad gjordes/planeras/blockers?)
 * (gissningsvis) **Fredag** - Demo (kund + produktägare) + Retro
 
 ## Köra lokalt
 
 > Instruktioner läggs till när projektet är satt upp.
-
-## Issues & milestones
-
-Se [Issues](../../issues) och [Milestones](../../milestones).  
-Labels som används: `backend`, `frontend`, `infra`, `design`, `bug`, `spike`, `bonus`.
