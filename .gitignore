@@ -1,0 +1,64 @@
+# ======================
+# WINDOWS
+# ======================
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ======================
+# MACOS
+# ======================
+.DS_Store
+._*
+
+# ======================
+# VISUAL STUDIO & RIDER
+# ======================
+.vs/
+.idea/
+*.user
+*.suo
+
+# ======================
+# C# / .NET
+# ======================
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.nupkg
+TestResults/
+
+# ======================
+# ANGULAR
+# ======================
+node_modules/
+dist/
+.angular/cache/
+coverage/
+
+# ======================
+# SQLITE
+# ======================
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.sqlite-wal
+*.db-shm
+*.sqlite-shm
+
+# ======================
+# POSTGRESQL
+# ======================
+*.pgdump
+
+# ======================
+# ENV / SECRETS
+# ======================
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
