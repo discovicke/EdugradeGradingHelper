@@ -36,10 +36,10 @@ Begrepp kopplade till hur vi arbetar i projektet.
 | **Mappstruktur Backend** | Horisontell struktur (Mappar: Endpoints, Services, Models, Data, Helpers, osv ). Christian är Backend-strukturansvarig som vi kan kolla av sortering av filer med. |
 | **Co-author** | Vid parprogrammering lägger vi till de som bidragit till koden som co-author genom att skriva
 ```
-$ git commit -m "nånting"
+$ git commit -m "nånting
 >
 > Co-authored-by: NAME <NAME@EXAMPLE.COM>
-> Co-authored-by: ANOTHER-NAME <ANOTHER-NAME@EXAMPLE.COM>
-````
+> Co-authored-by: ANOTHER-NAME <ANOTHER-NAME@EXAMPLE.COM>"
+```
 Använd den epostadress som är kopplad till ert github-konto. Det går också att lägga till co-author direkt när man skriver en commit i gitHub Desktop (om man hellre vill använda det).
 |
