@@ -21,7 +21,7 @@ Begrepp kopplade till teknik, arkitektur och verktyg som används i projektet.
 
 | Begrepp | Förklaring |
 |---|---|
-| | |
+| **Entitet** | En entitet är i detta sammanhang en `kurs`, en `grupp` eller en `person` |
 
 ---
 
