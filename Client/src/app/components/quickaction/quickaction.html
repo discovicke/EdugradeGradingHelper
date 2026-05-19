@@ -7,30 +7,31 @@
     <main class="qa-content">
       @if (currentState === 'quickActionOverview') {
         <nav class="qa-options" aria-label="Menyval">
-          <button class="qa-option" type="button" (click)="setState('showCreate')">Skapa mapp</button>
-          <button class="qa-option" type="button" (click)="setState('showEdit')">Redigera mapp</button>
-          <button class="qa-option" type="button" (click)="setState('showDelete')">Radera mapp</button>
+          <button class="qa-option" type="button" (click)="setState('showCreateView')">Skapa mapp</button>
+          <button class="qa-option" type="button" (click)="setState('showEditView')">Redigera mapp</button>
+          <button class="qa-option" type="button" (click)="setState('showDeleteView')">Radera mapp</button>
         </nav>
       }
 
-      @if (currentState === 'createDirectory') {
+      @if (currentState === 'createDirectoryView') {
         <button class="icon-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="Skapa mapp">
           <h2>Skapa mapp</h2>
           <input
             type="text"
             placeholder="Ny mapp..."
-            (keyup.enter)="onSubmit()"
+            #directoryName
+            (keyup.enter)="onCreateSubmit(directoryName.value); directoryName.value = ''"
           />
         </section>
       }
 
-      @if (currentState === 'editDirectory') {
+      @if (currentState === 'editDirectoryView') {
         <section class="qa-panel" aria-label="Redigera mapp">
         </section>
       }
 
-      @if (currentState === 'deleteDirectory') {
+      @if (currentState === 'deleteDirectoryView') {
         <section class="qa-panel" aria-label="Radera mapp">
         </section>
       }
