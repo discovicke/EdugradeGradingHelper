@@ -6,4 +6,6 @@ import { Component } from '@angular/core';
   templateUrl: './text-note-component.html',
   styleUrl: './text-note-component.scss',
 })
-export class TextNoteComponent {}
+export class TextNoteComponent {
+  
+}
