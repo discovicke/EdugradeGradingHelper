@@ -18,6 +18,25 @@
         sans-serif;
 }
 
+.header-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid;
+
+    h1 {
+        color: var(--qa-primary);
+
+    }
+}
+
+.back-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 5px;
+}
+
 h2 {
     margin-top: 1em;
     padding: 5px;
@@ -52,22 +71,31 @@ h2 {
     display: flex;
     justify-content: center;
     align-items: center;
+    flex-direction: column;
     margin-top: 0.5em;
     width: 100%;
     border: 1px solid var(--qa-primary);
     color: var(--qa-on-primary);
     background-color: var(--qa-primary);
     border-radius: 8px;
+
 }
 
 .file-item {
     display: flex;
     justify-content: center;
     align-items: center;
+    flex-direction: column;
     border: solid 1px var(--qa-primary);
     background: var(--qa-primary);
     color: var(--qa-on-primary);
     border-radius: 8px;
     margin: 0.5em;
+
+
+}
+
+span {
+    margin-top: 1em;
 
 }
