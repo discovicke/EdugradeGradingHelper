@@ -24,4 +24,14 @@ interface FolderNote {
 })
 export class TextNoteComponent {
   
-}
+  // Håller reda på vilket mapp-ID användaren befinner sig i just nu
+  currentFolderId: string = 'root';
+
+  
+  currentNote: string = '';
+
+  fastcomment: string = "Snabbkommentar";
+
+  
+  allNotes: FolderNote[] = [];
+
