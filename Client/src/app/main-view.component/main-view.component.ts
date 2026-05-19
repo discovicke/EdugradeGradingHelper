@@ -14,6 +14,17 @@ export class MainViewComponent {
   folderView = this.previewState.showFolder;
   timeLineView = this.previewState.timeLineView;
 
+  mockFolders = [
+    {
+      name: 'Mapp 1',
+      description: 'Pelle och Lisa',
+    },
+    {
+      name: 'Mapp 2',
+      description: 'Nisse och Elsa',
+    }
+  ];
+
   showFolders() {
     this.previewState.showFolder.set(true);
   }

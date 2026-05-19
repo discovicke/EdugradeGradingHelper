@@ -11,13 +11,16 @@
      @if (folderView()) {
 
          <div class="folder-item">
-            
-            <p>TEST</p>
+            @for(folder of mockFolders; track folder.name) {
+                <div>
+                    📁 {{ folder.name }}
+                    <br>
+                    {{ folder.description }}
+                    <hr>
+                </div>
+            }
          </div>
      }
         
-       
-
-
 <!-- Här ska textarea komponenten vara --->
 </div>
