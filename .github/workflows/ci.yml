@@ -1,0 +1,47 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet restore
+      - run: dotnet build --no-restore -p:TreatWarningsAsErrors=true
+  client:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: Client/package-lock.json
+      - run: npm ci
+      - name: Build
+        run: npm run build
+        env:
+          CI: true
+      - name: Strict Angular Build (fail on warnings)
+        run: |
+          npm run build 2>&1 | tee build.log
+          if grep -qi "warning" build.log; then
+            exit 1
+          fi
+      - name: Test
+        run: npm test
+        env:
+          CI: true
