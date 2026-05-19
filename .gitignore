@@ -64,4 +64,5 @@ appsettings.Local.json
 secrets.json
 
 
-wwwroot/
+wwwroot/*
+!wwwroot/.gitkeep
