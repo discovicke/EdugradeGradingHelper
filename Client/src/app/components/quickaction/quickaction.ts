@@ -33,7 +33,7 @@ export class Quickaction {
     this.currentState = actionToState[action];
   }
 
-  protected handleCreateSubmit(dirName: string) {
+  protected onCreateSubmit(dirName: string) {
     if (!dirName) return;
     this.directoryCreated.emit(dirName);
   }
