@@ -1,1 +1,17 @@
-<button>Spara</button>
+<button>Spara</button>    <!-- tillfällig -->
+    <div class="notes-scroll-area">
+        <div *ngFor="let note of filteredNotes" class="pico-note-card">
+
+            <div class="note-wrapper">
+                <div class="note-title">
+                    <span>{{note.Title}}</span>
+                </div>
+                <div class="note-time">
+                    <small>{{ note.createdAt | date:'yyyy-MM-dd HH:mm' }} - {{note.text}}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ----- -->
+
+
