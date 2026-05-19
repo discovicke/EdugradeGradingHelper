@@ -1,6 +1,5 @@
 import { Component, input } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 
 
@@ -35,8 +34,7 @@ export class TextNoteComponent {
   
   allNotes: FolderNote[] = [];
 
-  // Injicera routern för att automatiskt känna av adressfältet 
-  constructor(private route: ActivatedRoute) {}
+  
 
   id = input<string>('root');
 
