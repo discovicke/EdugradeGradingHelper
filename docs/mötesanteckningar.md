@@ -20,6 +20,32 @@ Det här är ett levande dokument där vi samlar frågor till kund och produktä
   - Hur länge behöver informationen sparas efter ett avslutat kurstillfälle?
   - Hur vill du skilja på deltagare med samma namn?
 
+### Sammanställning av möte med Johan 20026-05-18 - arbetsprocessflödesförtydliganden och Q & A
+**Kurser:** Johan har ofta flera grupper igång samtidigt, samt uppföljande träffar med tidigare grupper efter vissa tidsintervall. Kursernas upplägg ser olika ut - ibland har han bara kurs-grupp-individ-nivå, ibland finns olika roller (t ex arbetsledare, deltagare) och han kan önska annan mappstruktur. Det är i nuläget alltid max 12 personer per kurs, oavsett utbildningstyp.
+
+**Noteringar idag:** Johan skriver i princip alla anteckningar, minnesstöd för vem som är vem, checkar av om personer lämnat in uppgifter etc med papper och penna på deltagarlistan han skrivit ut från Credding.
+
+**Uppkoppling:** I Ängelholm har han ingen uppkoppling. På rikstäckande övningar ofta dålig uppkoppling.
+
+**Deltagarinformation** som finns vid registrering av deltagande: Förnamn, efternamn, företag, e-post, telefonnummer.
+
+**Mappstruktur idag lokalt:** År - typ av utbildning - kursnamn - individ
+
+#### Önskemål från Johan:
+- Tillgång till både pågående och tidigare kurser i appen. Vill kunna se vilka kurser som är aktiva och inte - "grönmarkerat".
+- Sökfunktion
+- (skräddarsydda) Checklistor som han kan koppla dels till en individ och dels till en grupp.
+- Flexibel mappstruktur med olika djup beroende på utbildning.
+- Ska kunna kommentera både individer, grupper och kurs.
+- Ska kunna lägga till bilder både för individer, grupper och kurs.
+- Vill gärna kunna ladda ner en zip med allt som rör kursen till sin dator för att lätt kunna bifoga filer till Credding-formulären.
+- Problem att snabbt kunna hitta information om en deltagare (telefon/mail etc) om någon saknas på middag
+- Kunna ta ett gruppfoto i början av kursen, på något sätt notera vem som är vem i appen för att underlätta att koppla ihop namn med ansikte
+- Önskar få hjälp att se om allt är ibockat när man skickar iväg formulär i Credding. Idag uppdagas fel av intern/extern kvalitetsgranskare.
+- Vill att appen ska funka på mobil, padda och dator.
+- Hade varit nice om han haft QR-kod direkt i appen som deltagarna kan skanna av för att komma till frågeformulär. I nuläget skriver han ut QR-kod på papper.
+
+
 ### Frågor till Oscar
 
 ### Standups
