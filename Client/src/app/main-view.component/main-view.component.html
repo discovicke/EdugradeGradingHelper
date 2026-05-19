@@ -1,8 +1,11 @@
 <div class="main-view">
 
     <!-- Här ska header komponenten vara --->
-    <h1>Kurs H26</h1> 
-    <button>☰</button>
+    <div class="header-container">
+
+        <h1>Kurs H26</h1> 
+        <button class="back-btn">☰</button>
+    </div>
     
     <!-- Här ska searchbar komponenten vara --->
 
@@ -20,7 +23,7 @@
                 <span (click)="openFolder(folder.name)">
                     📁 {{ folder.name }}
                 </span>
-                <br>
+                
                 {{ folder.description }}
                 <hr>
             </div>
@@ -30,14 +33,14 @@
 
     <h2>Filer</h2>
     @for(file of sortedFiles; track file.date) {
-        <br>
+        
         <div class="file-item">
             <span (click)="openFile(file.name)">
                 {{ file.icon }} {{ file.name }}
             </span>
-            <br>
+            
             {{ file.type }}
-            <br>
+            
             {{ file.date }}
             <hr>
         </div>
