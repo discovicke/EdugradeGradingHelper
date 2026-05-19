@@ -1,15 +1,20 @@
-<button (click)="setState('showCreate')"> Skapa mapp </button>
-<button (click)="setState('showEdit')"> Redigera mapp </button>
-<button (click)="setState('showDelete')"> Radera mapp </button>
+<button (click)="setState('showCreateView')">Skapa mapp</button>
+<button (click)="setState('showEditView')">Redigera mapp</button>
+<button (click)="setState('showDeleteView')">Radera mapp</button>
 
-@if (currentState === 'createDirectory') {
-  <h2> Skapa mapp </h2>
-  <input type="text" placeholder="Ny mapp..." (keyup.enter)="onSubmit()"/>
+@if (currentState === 'createDirectoryView') {
+  <h2>Skapa mapp</h2>
+  <input
+    type="text"
+    placeholder="Ny mapp..."
+    #directoryName
+    (keyup.enter)="handleCreateSubmit(directoryName.value); directoryName.value = ''"
+  />
 }
 
-@if (currentState === 'editDirectory') {
-  <h2> Redigera mapp </h2>
+@if (currentState === 'editDirectoryView') {
+  <h2>Redigera mapp</h2>
 }
-@if (currentState === 'deleteDirectory') {
-  <h2> Radera mapp </h2>
+@if (currentState === 'deleteDirectoryView') {
+  <h2>Radera mapp</h2>
 }

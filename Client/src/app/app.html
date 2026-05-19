@@ -1,4 +1,4 @@
 <router-outlet />
 <h1>Hello, Client</h1>
 <button>heheheh</button>
-<app-quickaction></app-quickaction>
+<app-quickaction (directoryCreated)="handleDirectoryCreated($event)" />

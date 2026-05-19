@@ -10,4 +10,10 @@ import {Quickaction} from './components/quickaction/quickaction';
 })
 export class App {
   protected readonly title = signal('Client');
+
+
+  protected handleDirectoryCreated(name: string) {
+    console.log('Directory created: ', name)
+  }
+
 }
