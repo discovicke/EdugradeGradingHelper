@@ -1,1 +1,15 @@
-<p>quickaction works!</p>
+<button (click)="setState('showCreate')"> Skapa mapp </button>
+<button (click)="setState('showEdit')"> Redigera mapp </button>
+<button (click)="setState('showDelete')"> Radera mapp </button>
+
+@if (currentState === 'createDirectory') {
+  <h2> Skapa mapp </h2>
+  <input type="text" placeholder="Ny mapp..." (keyup.enter)="onSubmit()"/>
+}
+
+@if (currentState === 'editDirectory') {
+  <h2> Redigera mapp </h2>
+}
+@if (currentState === 'deleteDirectory') {
+  <h2> Radera mapp </h2>
+}

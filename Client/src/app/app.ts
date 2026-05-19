@@ -1,9 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import {Quickaction} from './components/quickaction/quickaction';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, Quickaction],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
