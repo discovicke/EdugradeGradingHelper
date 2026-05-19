@@ -1,0 +1,42 @@
+@if (isOpen()()) {
+  <section class="qa-modal" aria-label="Quick actions">
+    <header class="qa-top-bar">
+      <button class="icon-button" type="button" aria-label="Stäng" (click)="closeMenu()">×</button>
+    </header>
+
+    <main class="qa-content">
+      @if (currentState === 'quickActionOverview') {
+        <nav class="qa-options" aria-label="Menyval">
+          <button class="qa-option" type="button" (click)="setState('showCreateView')">Skapa mapp</button>
+          <button class="qa-option" type="button" (click)="setState('showEditView')">Redigera mapp</button>
+          <button class="qa-option" type="button" (click)="setState('showDeleteView')">Radera mapp</button>
+        </nav>
+      }
+
+      @if (currentState === 'createDirectoryView') {
+        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
+        <section class="qa-panel" aria-label="Skapa mapp">
+          <h2>Skapa mapp</h2>
+          <input
+            type="text"
+            placeholder="Ny mapp..."
+            #directoryName
+            (keyup.enter)="onCreateSubmit(directoryName.value); directoryName.value = ''"
+          />
+        </section>
+      }
+
+      @if (currentState === 'editDirectoryView') {
+        <section class="qa-panel" aria-label="Redigera mapp">
+        </section>
+      }
+
+      @if (currentState === 'deleteDirectoryView') {
+        <section class="qa-panel" aria-label="Radera mapp">
+        </section>
+      }
+    </main>
+
+    <footer class="qa-footer">Quick Actions</footer>
+  </section>
+}
