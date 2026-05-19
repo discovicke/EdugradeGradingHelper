@@ -35,3 +35,8 @@ export class TextNoteComponent {
   
   allNotes: FolderNote[] = [];
 
+  // Injicera routern för att automatiskt känna av adressfältet 
+  constructor(private route: ActivatedRoute) {}
+
+  id = input<string>('root');
+
