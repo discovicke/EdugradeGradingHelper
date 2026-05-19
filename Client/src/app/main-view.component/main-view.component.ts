@@ -25,6 +25,30 @@ export class MainViewComponent {
     }
   ];
 
+  mockFiles = [
+    {
+      name: 'Lisas riskbedömning',
+      type: 'pdf',
+      icon: '📄',
+      date: '2024-06-01',
+    },
+    {
+      name: 'Pelle fixar kabelbrott',
+      type: 'jpg',
+      icon: '📷',
+      date: '2024-06-02',
+    },
+    {
+      name: 'Nisses inspektion',
+      type: 'anteckning',
+      icon: '🗒️',
+      date: '2024-06-03',
+    }
+  ]
+
+  sortedFiles = this.mockFiles.sort((a, b) =>
+  new Date(b.date).getTime() - new Date(a.date).getTime());
+
   showFolders() {
     this.previewState.showFolder.set(true);
   }
