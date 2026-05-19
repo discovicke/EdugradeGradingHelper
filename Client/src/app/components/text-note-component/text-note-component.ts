@@ -40,3 +40,23 @@ export class TextNoteComponent {
 
   id = input<string>('root');
 
+  get filteredNotes() {
+    return this.allNotes.filter(note => note.folderId === this.id());
+  }
+
+
+  saveNote(): void {
+    if (this.currentNote.trim()) {
+      // Sparar ner innehållet tillsammans med nuvarande mapp, tidsstämpel och titel
+      this.allNotes.push({
+        folderId: this.currentFolderId,
+        text: this.currentNote,
+        createdAt: new Date(),
+        Title: this.fastcomment
+      });
+
+      // Tömmer input-fältet. Detta gör att det "nya" fältet renderas tomt direkt.
+      this.currentNote = '';
+    }
+  }
+}
