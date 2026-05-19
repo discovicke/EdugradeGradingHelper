@@ -1,4 +1,4 @@
-import { Component, output } from '@angular/core';
+import {Component, input, output, WritableSignal} from '@angular/core';
 
 export type activeMenuView =
   | 'quickActionOverview'
@@ -26,7 +26,7 @@ const actionToState: Record<activeMenuAction, activeMenuView> = {
   styleUrl: './quickaction.scss',
 })
 export class Quickaction {
-  isOpen = true;
+  isOpen = input.required<WritableSignal<boolean>>();
 
   currentState: activeMenuView = 'quickActionOverview';
   readonly directoryCreated = output<string>();
@@ -42,6 +42,6 @@ export class Quickaction {
     }
 
   closeMenu() {
-    this.isOpen = false;
+    this.isOpen().set(false);
   }
 }

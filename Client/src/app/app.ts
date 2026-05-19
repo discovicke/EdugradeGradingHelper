@@ -1,5 +1,5 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import {Component, signal} from '@angular/core';
+import {RouterOutlet} from '@angular/router';
 import {Quickaction} from './components/quickaction/quickaction';
 
 @Component({
@@ -10,10 +10,13 @@ import {Quickaction} from './components/quickaction/quickaction';
 })
 export class App {
   protected readonly title = signal('Client');
-
+  isQuickActionOpen = signal(false);
 
   protected handleDirectoryCreated(name: string) {
     console.log('Directory created: ', name)
   }
 
+  openQuickActions() {
+    this.isQuickActionOpen.set(true);
+  }
 }
