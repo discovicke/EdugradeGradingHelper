@@ -13,7 +13,12 @@ interface FolderNote {
 
 @Component({
   selector: 'app-text-note-component',
-  imports: [],
+  standalone: true,
+  imports: [
+    ReactiveFormsModule, 
+    FormsModule, 
+    CommonModule 
+  ],
   templateUrl: './text-note-component.html',
   styleUrl: './text-note-component.scss',
 })
