@@ -52,15 +52,15 @@ Det här är ett levande dokument där vi samlar frågor till kund och produktä
 
 #### Måndag (2026-05-18)
 
-| Person       | Gjorde igår | Gör idag | Blockers |
-|--------------|---|---|---|
-| André Pontén | | | |
-| Astrid Skoglund | | | |
-| Christian Gennari | | | |
-| Linus Lönn | | | |
-| Marcus Löf | | | |
-| Mathilda Elfström | | | |
-| Viktor Johansson | | | |
+| Person       | Gjorde igår                          | Gör idag                                        | Blockers     |
+|--------------|--------------------------------------|-------------------------------------------------|--------------|
+| André Pontén | Initierade Angular-projektet         | Frontend - Textanteckningar                     | Mockuplappen |
+| Astrid Skoglund | Skrev dokumentation från möten       | Frontend - Kortlistvy                           | Mockuplappen |
+| Christian Gennari | Initierade ASP.NET & Angular         | Backend - Konfigurera Scalar                    | -            |
+| Linus Lönn | Mockup-design                        | Göra klart mockupdesign, sedan Kortlistvyn      | -            |
+| Marcus Löf | Startade inte upp arbete pga sjukdom | Frontend - Textanteckningar                     | Mockuplappen |
+| Mathilda Elfström | Mockup-design                        | Göra klart mockupdesign, sedan Kortkomponenten  | -            |
+| Viktor Johansson | Mockup-design                        | Göra klart mockupdesign, sedan Kortkomponenten  | -            |
 
 #### Tisdag (2026-05-19)
 
