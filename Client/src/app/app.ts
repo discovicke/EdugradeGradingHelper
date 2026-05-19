@@ -1,10 +1,11 @@
-import {Component, signal} from '@angular/core';
-import {RouterOutlet} from '@angular/router';
-import {Quickaction} from './components/quickaction/quickaction';
+import { Component, signal } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { TextNoteComponent } from './components/text-note-component/text-note-component'
+import { Quickaction } from './components/quickaction/quickaction';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Quickaction],
+  imports: [RouterOutlet, Quickaction, TextNoteComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
