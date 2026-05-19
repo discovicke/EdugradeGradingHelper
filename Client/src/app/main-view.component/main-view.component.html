@@ -1,7 +1,9 @@
 <div class="">
 
     <!-- Här ska header komponenten vara --->
-
+    <h1>Kurs H26</h1> 
+    <button>☰</button>
+    
     <!-- Här ska searchbar komponenten vara --->
 
     <div class="button-container">
@@ -15,7 +17,9 @@
             <hr>
             @for(folder of mockFolders; track folder.name) {
             <div class="items">
-                📁 {{ folder.name }}
+                <span (click)="openFolder(folder.name)">
+                    📁 {{ folder.name }}
+                </span>
                 <br>
                 {{ folder.description }}
                 <hr>
@@ -28,7 +32,9 @@
     @for(file of sortedFiles; track file.date) {
         <br>
         <div class="file-item">
-            {{ file.icon }} {{ file.name }}
+            <span (click)="openFile(file.name)">
+                {{ file.icon }} {{ file.name }}
+            </span>
             <br>
             {{ file.type }}
             <br>

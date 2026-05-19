@@ -57,4 +57,12 @@ export class MainViewComponent {
     this.previewState.showFolder.set(false);
   }
 
+  openFolder(fileName: any) {
+    console.log(`${fileName} är öppnad`);
+  }
+
+  openFile(file: any) {
+    console.log(`Filen ${file.name} är öppnad`);
+  }
+
 }
