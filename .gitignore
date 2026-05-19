@@ -62,3 +62,6 @@ coverage/
 appsettings.Development.json
 appsettings.Local.json
 secrets.json
+
+
+wwwroot/
