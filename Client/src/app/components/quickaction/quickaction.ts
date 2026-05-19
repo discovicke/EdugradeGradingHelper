@@ -21,12 +21,14 @@ const actionToState: Record<activeMenuAction, activeMenuView> = {
 
 @Component({
   selector: 'app-quickaction',
-  imports: [],
+  imports: [ ],
   templateUrl: './quickaction.html',
   styleUrl: './quickaction.scss',
 })
 
 export class Quickaction {
+  isOpen = true;
+  directoryName = '';
 
   currentState: activeMenuView = 'quickActionOverview';
 
@@ -34,8 +36,13 @@ export class Quickaction {
     this.currentState = actionToState[action];
   }
 
+  closeMenu() {
+    this.isOpen = false;
+  }
 
-  protected onSubmit() {
-
+  onSubmit() {
+    // TODO: hook these actions to API/service calls.
+    this.directoryName = '';
+    this.setState ('showOverview');
   }
 }
