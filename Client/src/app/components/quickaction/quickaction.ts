@@ -1,22 +1,25 @@
-import {Component, input, output, WritableSignal} from '@angular/core';
+import { Component, input, output, WritableSignal } from '@angular/core';
 
 export type activeMenuView =
   | 'quickActionOverview'
   | 'createDirectoryView'
   | 'editDirectoryView'
-  | 'deleteDirectoryView';
+  | 'deleteDirectoryView'
+  | 'takePhotoView';
 
 export type activeMenuAction =
   | 'showOverview'
   | 'showCreateView'
   | 'showEditView'
-  | 'showDeleteView';
+  | 'showDeleteView'
+  | 'showTakePhotoView';
 
 const actionToState: Record<activeMenuAction, activeMenuView> = {
   showOverview: 'quickActionOverview',
   showCreateView: 'createDirectoryView',
   showEditView: 'editDirectoryView',
   showDeleteView: 'deleteDirectoryView',
+  showTakePhotoView: 'takePhotoView',
 };
 
 @Component({
@@ -39,9 +42,16 @@ export class Quickaction {
     if (!dirName) return;
     this.directoryCreated.emit(dirName);
     this.setState('showOverview');
-    }
+  }
 
   closeMenu() {
     this.isOpen().set(false);
   }
+
+  onFileSelected(event: any) {
+    console.log('Nu har vi valt en fil', event);
+  }
+
+
+
 }
