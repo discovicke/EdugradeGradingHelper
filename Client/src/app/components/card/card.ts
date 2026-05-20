@@ -21,5 +21,12 @@ export class Card {
 
   isFolder = computed(() => this.item().type === 'folder');
   isFile = computed(() => this.item().type === 'file');
+
+  title = computed(() => this.item().title);
+  description = computed(() => this.item().description);
+
+  // fallback om attribut saknas
+  extension = computed(() => this.item().extension ?? '-');
+  createdAt = computed(() => this.item().createdAt ?? null);
 }
 

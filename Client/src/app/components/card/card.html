@@ -1,1 +1,13 @@
-<p>card works!</p>
+@if (isFolder()){
+  <div class="card folder">
+      <h3>{{ title() }}</h3>
+      <p>{{ description() }}</p>
+  </div>
+}
+
+@if (isFile()){
+  <div class="card file">
+    <h3>{{ title() }}</h3>
+    <p>{{ description() }}</p>
+  </div>
+}
