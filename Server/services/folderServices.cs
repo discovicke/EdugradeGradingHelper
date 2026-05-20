@@ -5,8 +5,8 @@ using System.Threading.Tasks;
 
 namespace Server.services
 {
-    public class folder.Services
+    public class folderServices
     {
-        
+
     }
 }
