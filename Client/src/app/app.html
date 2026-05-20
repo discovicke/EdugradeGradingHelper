@@ -1,6 +1,6 @@
-<app-card
-  [title]="'Card Title'"
-></app-card>
+@for (item of items; track item.title) {
+  <app-card [item]="item" />
+}
 
 <br><br><br><br><br>
 
