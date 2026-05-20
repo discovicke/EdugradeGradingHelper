@@ -20,4 +20,5 @@ export class App {
   openQuickActions() {
     this.isQuickActionOpen.set(true);
   }
+
 }

@@ -1,0 +1,123 @@
+:host {
+  --qa-primary: #004ac6;
+  --qa-on-primary: #ffffff;
+  --qa-on-background: #0b1c30;
+  --qa-surface: #f8f9ff;
+  --qa-surface-container: #e5eeff;
+  --qa-surface-container-high: #dce9ff;
+  --qa-outline: #737686;
+  --qa-outline-variant: #c3c6d7;
+  --qa-title: #0B1C31;
+  --qa-margin-mobile: 16px;
+  --qa-margin-desktop: 40px;
+  --qa-radius-xl: 12px;
+  --outline-high: #bccef4;
+  --desc-color: #444655;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+
+.card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-radius: var(--qa-radius-xl);
+  padding: 16px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+  .left {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .icon {
+    font-size: 32px;
+    display: flex;
+    color: var(--outline-high);
+  }
+
+  .content {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .arrow {
+
+    font-size: 30px;
+    color: var(--outline-high);
+  }
+
+  h3 {
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 700;
+    color: var(--qa-title);
+    margin: 0;
+  }
+
+  p {
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 500;
+    color: var(--desc-color);
+    margin: 0;
+  }
+
+  i {
+    font-size: 12px;
+    line-height: 14px;
+    font-weight: 300;
+    color: var(--desc-color);
+    margin: 0;
+  }
+
+
+  &.folder {
+    background: var(--qa-surface-container-high);
+    border: 0.2em solid var(--outline-high);
+  }
+
+  &.file {
+    background: var(--qa-surface);
+    border: 0.2em solid var(--qa-outline);
+  }
+}
+
+.icon {
+  width: 32px;
+  height: 32px;
+  display: inline-block;
+  background-color: #4b5563; // default
+
+  -webkit-mask-image: var(--icon-url);
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+
+  mask-image: var(--icon-url);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+
+  &.icon-folder {
+    background-color: #004AC6;
+  }
+
+  &.icon-pdf {
+    background-color: #016B61;
+  }
+
+  &.icon-jpg {
+    background-color: #004AC6;
+  }
+
+  &.icon-log {
+    background-color: #943700;
+  }
+}
