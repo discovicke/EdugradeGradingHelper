@@ -1,0 +1,43 @@
+@if (isFolder()) {
+  <div class="card folder">
+    <div class="left">
+    <span
+      class="icon"
+      [class.icon-folder]="isFolder()"
+      [style.--icon-url]="'url(' + icon() + ')'">
+</span>
+    </div>
+    <div class="content">
+      <h3>{{ title() }}</h3>
+      <p>{{ description() }}</p>
+    </div>
+    <div class="arrow">
+      >
+    </div>
+  </div>
+}
+
+@if (isFile()) {
+  <div class="card file">
+    <div class="left">
+<span
+  class="icon"
+  [class.icon-folder]="isFolder()"
+  [class.icon-log]="isFile() && extension() === 'log'"
+  [class.icon-pdf]="isFile() && extension() === 'pdf'"
+  [class.icon-jpg]="isFile() && (extension() === 'jpg' || extension() === 'png')"
+  [style.--icon-url]="'url(' + icon() + ')'">
+</span>
+    </div>
+    <div class="content">
+      <h3>{{ title() }}</h3>
+      @if (extension() === 'log') {
+        <i>"{{ description() }}"</i>
+        <p> {{ createdAt() }}</p>
+      } @else {
+        <p> {{ createdAt() }} · {{ fileSize() }}</p>
+      }
+    </div>
+    <div class="arrow"></div>
+  </div>
+}
