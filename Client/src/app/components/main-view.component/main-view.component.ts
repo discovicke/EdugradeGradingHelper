@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { PreviewStateService } from '../preview-state.service';
+import { PreviewStateService } from '../../preview-state.service';
 
 @Component({
   selector: 'app-main-view.component',
