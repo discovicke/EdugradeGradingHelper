@@ -44,21 +44,6 @@
         <section class="qa-panel" aria-label="Radera mapp">
         </section>
       }
-
-      @if (currentState === 'takePhotoView') {
-        <section class="qa-panel" aria-label="Ta foto"></section>
-        <input
-          #photoInput
-          type="file"
-          accept="image/*"
-          capture="environment"
-          hidden
-          (change)="onFileSelected($event)"
-        />
-        <button (click)="photoInput.click()">
-          📷
-        </button>
-      }
     </main>
 
     <footer class="qa-footer">Quick Actions</footer>

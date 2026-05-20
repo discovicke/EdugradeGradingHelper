@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { PreviewStateService } from '../../preview-state.service';
+import { PreviewStateService } from '../../services/preview-state.service';
 
 @Component({
   selector: 'app-main-view.component',
@@ -47,7 +47,7 @@ export class MainViewComponent {
   ]
 
   sortedFiles = this.mockFiles.sort((a, b) =>
-  new Date(b.date).getTime() - new Date(a.date).getTime());
+    new Date(b.date).getTime() - new Date(a.date).getTime());
 
   showFolders() {
     this.previewState.showFolder.set(true);
