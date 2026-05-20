@@ -47,4 +47,11 @@ export class Quickaction {
   closeMenu() {
     this.isOpen().set(false);
   }
+
+  onFileSelected(event: any) {
+    console.log('Nu har vi valt en fil', event);
+  }
+
+  
+
 }
