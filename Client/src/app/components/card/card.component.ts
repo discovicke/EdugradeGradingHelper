@@ -16,8 +16,8 @@ export interface CardItem {
 @Component({
   selector: 'app-card',
   imports: [ ],
-  templateUrl: './card.html',
-  styleUrl: './card.scss',
+  templateUrl: './card.component.html',
+  styleUrl: './card.component.scss',
 })
 export class Card {
   item = input.required<CardItem>();
