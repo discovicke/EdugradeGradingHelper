@@ -10,6 +10,7 @@
           <button class="qa-option" type="button" (click)="setState('showCreateView')">Skapa mapp</button>
           <button class="qa-option" type="button" (click)="setState('showEditView')">Redigera mapp</button>
           <button class="qa-option" type="button" (click)="setState('showDeleteView')">Radera mapp</button>
+          <button class="qa-option" type="button" (click)="setState('showTakePhotoView')">Ta foto</button>
         </nav>
       }
 
@@ -34,6 +35,10 @@
       @if (currentState === 'deleteDirectoryView') {
         <section class="qa-panel" aria-label="Radera mapp">
         </section>
+      }
+
+      @if (currentState === 'takePhotoView') {
+        <section class="qa-panel" aria-label="Ta foto"></section>
       }
     </main>
 
