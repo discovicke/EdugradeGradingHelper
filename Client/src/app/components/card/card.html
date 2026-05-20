@@ -1,13 +1,24 @@
-@if (isFolder()) {
-  <div class="card folder">
+@if (isFolder()){
+<div class="card folder">
+
+    <div class="left">
     <span
       class="icon"
       [class.icon-folder]="isFolder()"
       [style.--icon-url]="'url(' + icon() + ')'">
 </span>
+    </div>
+
+  <div class="content">
     <h3>{{ title() }}</h3>
     <p>{{ description() }}</p>
   </div>
+
+    <div class="arrow">
+        >
+    </div>
+
+</div>
 }
 
 @if (isFile()) {

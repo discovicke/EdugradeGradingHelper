@@ -1,35 +1,77 @@
 :host {
-  --qa-primary: #004ac6;
-  --qa-on-primary: #ffffff;
-  --qa-on-background: #0b1c30;
-  --qa-surface: #f8f9ff;
-  --qa-surface-container: #e5eeff;
-  --qa-surface-container-high: #dce9ff;
-  --qa-outline: #737686;
-  --qa-outline-variant: #c3c6d7;
-  --qa-margin-mobile: 16px;
-  --qa-margin-desktop: 40px;
-  --qa-radius-xl: 12px;
-  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    --qa-primary: #004ac6;
+    --qa-on-primary: #ffffff;
+    --qa-on-background: #0b1c30;
+    --qa-surface: #f8f9ff;
+    --qa-surface-container: #e5eeff;
+    --qa-surface-container-high: #dce9ff;
+    --qa-outline: #737686;
+    --qa-outline-variant: #c3c6d7;
+    --qa-margin-mobile: 16px;
+    --qa-margin-desktop: 40px;
+    --qa-radius-xl: 12px;
+    --outline-high: #bccef4;
+    --desc-color: #444655;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
 }
 
 .card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: var(--qa-radius-xl);
+    padding: 16px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin: 4em;
 
-  border-radius: var(--qa-radius-xl);
-  padding: 16px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    .left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
 
-  p{
+    .icon {
+        font-size: 32px;
+        display: flex;
+        color: var(--outline-high);
+    }
 
-  }
+    .content {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
 
-  &.folder{
-    background: var(--qa-surface-container-high);
-  }
+    .arrow {
 
-  &.file{
-    background: var(--qa-surface-container);
-  }
+        font-size: 30px;
+        color: var(--outline-high);
+    }
+
+    h3 {
+        font-size: 20px;
+        line-height: 28px;
+        font-weight: 700;
+        margin-bottom: 0.2em;
+    }
+
+    p {
+        font-size: 11px;
+        line-height: 14px;
+        font-weight: 500;
+        color: var(--desc-color);
+        margin: 0;
+    }
+
+
+    &.folder {
+        background: var(--qa-surface-container-high);
+        border: 0.2em solid var(--outline-high);
+    }
+
+    &.file {
+        background: var(--qa-surface-container);
+    }
 }
 .icon {
   width: 32px;
