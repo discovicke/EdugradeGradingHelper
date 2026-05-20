@@ -24,6 +24,8 @@ namespace Server.Endpoints
                 var folderPath = Path.Combine(rootFolderPath, request.Name);
                 
                 var createFolder = service.CreateDir(request.Name, folderPath);
+                
+                Directory.CreateDirectory(folderPath);
 
                 return Results.Created(folderPath, new FolderResponseDto
                 {
