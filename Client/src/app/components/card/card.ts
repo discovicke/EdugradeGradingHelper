@@ -10,6 +10,7 @@ export class Card {
   @Input() item!: CardItem;
 
 
+
 }
 
 export type CardItemType = 'file' | 'folder';
