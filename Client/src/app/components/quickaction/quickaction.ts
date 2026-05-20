@@ -4,19 +4,22 @@ export type activeMenuView =
   | 'quickActionOverview'
   | 'createDirectoryView'
   | 'editDirectoryView'
-  | 'deleteDirectoryView';
+  | 'deleteDirectoryView'
+  | 'takePhotoView';
 
 export type activeMenuAction =
   | 'showOverview'
   | 'showCreateView'
   | 'showEditView'
-  | 'showDeleteView';
+  | 'showDeleteView'
+  | 'showTakePhotoView';
 
 const actionToState: Record<activeMenuAction, activeMenuView> = {
   showOverview: 'quickActionOverview',
   showCreateView: 'createDirectoryView',
   showEditView: 'editDirectoryView',
   showDeleteView: 'deleteDirectoryView',
+  showTakePhotoView: 'takePhotoView',
 };
 
 @Component({
