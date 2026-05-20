@@ -1,25 +1,64 @@
 type IconType = 'folder' | 'file';
-type FileExt = 'pdf' | 'png' | 'jpg' | 'log';
 
 const ICON_BASE = '/assets/icons';
+
+const TEXT_EXTENSIONS = [
+  'txt', 'md', 'rtf', 'doc', 'docx', 'odt', 'pdf', 'csv', 'json', 'xml', 'yaml', 'yml'
+] as const;
+
+const IMAGE_EXTENSIONS = [
+  'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg', 'heic', 'tiff'
+] as const;
+
+const AUDIO_EXTENSIONS = [
+  'mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac'
+] as const;
+
+// Checklist-typer för senare (placeholder -> file.svg)
+const CHECKLIST_EXTENSIONS = [
+  'checklist', 'check', 'todo'
+] as const;
+
+// TODO: Ska vi stödja filmuppladdning så ska vi skapa en lista för det också och mappa
 
 export const ICONS = {
   folder: {
     default: `${ICON_BASE}/folder.svg`,
   },
   file: {
-    pdf: `${ICON_BASE}/text.svg`,
-    jpg: `${ICON_BASE}/picture.svg`,
-    png: `${ICON_BASE}/picture.svg`,
     log: `${ICON_BASE}/log.svg`,
+    text: `${ICON_BASE}/text.svg`,
+    image: `${ICON_BASE}/picture.svg`,
+    audio: `${ICON_BASE}/file.svg`,      // placeholder
+    checklist: `${ICON_BASE}/file.svg`,  // placeholder
     default: `${ICON_BASE}/file.svg`,
   },
 } as const;
 
-export function getIcon(type: IconType, extension?: string): string {
-  if (type === 'folder') return ICONS.folder.default;
-  if (!extension) return ICONS.file.default;
+const EXTENSION_TO_ICON: Record<string, string> = {
+  ...Object.fromEntries(TEXT_EXTENSIONS.map((ext) => [ext, ICONS.file.text])),
+  ...Object.fromEntries(IMAGE_EXTENSIONS.map((ext) => [ext, ICONS.file.image])),
+  ...Object.fromEntries(AUDIO_EXTENSIONS.map((ext) => [ext, ICONS.file.audio])),
+  ...Object.fromEntries(CHECKLIST_EXTENSIONS.map((ext) => [ext, ICONS.file.checklist])),
+};
 
-  const ext = extension.toLowerCase().replace('.', '') as FileExt;
-  return ICONS.file[ext] ?? ICONS.file.default;
+function normalizeExtension(extension?: string): string {
+  return (extension ?? '').trim().toLowerCase().replace(/^\./, '');
+}
+
+export function getIcon(type: IconType, extension?: string): string {
+  if (type === 'folder') {
+    return ICONS.folder.default;
+  }
+
+  const ext = normalizeExtension(extension);
+  if (!ext){
+    return ICONS.file.default;
+  }
+
+  if (ext === 'log') {
+    return ICONS.file.log;
+  }
+
+  return EXTENSION_TO_ICON[ext] ?? ICONS.file.default;
 }
