@@ -19,6 +19,10 @@
   padding: 16px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 
+  p{
+
+  }
+
   &.folder{
     background: var(--qa-surface-container-high);
   }
@@ -26,6 +30,25 @@
   &.file{
     background: var(--qa-surface-container);
   }
+}
+.icon {
+  width: 32px;
+  height: 32px;
+  display: inline-block;
+  background-color: #4b5563; // default
 
+  -webkit-mask-image: var(--icon-url);
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
 
+  mask-image: var(--icon-url);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+
+  &.icon-folder { background-color: #004AC6; }
+  &.icon-pdf    { background-color: #016B61; }
+  &.icon-jpg    { background-color: #004AC6; }
+  &.icon-log    { background-color: #943700; }
 }

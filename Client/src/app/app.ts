@@ -35,22 +35,23 @@ export class App {
     },
     {
       title: 'LäggerKabel1.jpg',
-      description: '2.4mb',
+      fileSize: '2.4mb',
       type: 'file',
-      extension: '.jpg',
+      extension: 'jpg',
       createdAt: new Date('2026-05-20')
     },
     {
       title: 'Riskbedömning.pdf',
+      fileSize: '1.2mb',
       type: 'file',
-      extension: '.pdf',
+      extension: 'pdf',
       createdAt: new Date('2026-05-19')
     },
     {
       title: 'Snabbkommentar',
       description: 'Lisa slog Pelle med en slang i bakhuvudet, Olof & Torbjörn diskuterar politik på lunchen',
       type: 'file',
-      extension: '.log',
+      extension: 'log',
       createdAt: new Date('2026-05-18')
     }
   ];
