@@ -6,11 +6,11 @@ using Microsoft.VisualBasic;
 
 namespace Server.services
 {
-    public class folderServices
+    public class FolderServices
     {
         public static List<Folder> folders = [];
 
-        public static void CreateDirectory(string name, string path)
+        public Folder CreateDir(string name, string path)
         {
             var newFolder = new Folder
             {
@@ -19,6 +19,7 @@ namespace Server.services
                 Path = path
             };
             folders.Add(newFolder);
+            return newFolder;
         }
 
     }
