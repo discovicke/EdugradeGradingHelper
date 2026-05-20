@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.VisualBasic;
 
-namespace Server.services
+namespace Server.Services
 {
     public class FolderServices
     {

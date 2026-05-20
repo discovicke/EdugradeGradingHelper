@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace Server.Dto
 {
-    public class FolderDto
+    public class FolderRequestDto
     {
         public string Name { get; set; } = string.Empty;
     }
