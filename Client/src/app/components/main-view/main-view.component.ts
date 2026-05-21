@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { Card, CardItem } from '../card/card.component';
 import { TextNoteComponent } from '../text-note/text-note.component';
@@ -73,5 +73,16 @@ export class MainViewComponent {
   openFile(fileTitle: string) {
     console.log(`Filen ${fileTitle} är öppnad`);
   }
+
+  isQuickActionOpen = signal(false);
+
+  openQuickActions() {
+    this.isQuickActionOpen.set(true);
+  }
+
+  handleDirectoryCreated(name: string) {
+    console.log(name);
+  }
+
 
 }
