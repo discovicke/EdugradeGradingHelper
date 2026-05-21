@@ -31,6 +31,37 @@
 
 }
 
+.toggle-container {
+  display: flex;
+  background-color: var(--qa-surface-container-high);
+  padding: 6px;
+  border-radius: var(--qa-radius-xl);
+  margin: 0 auto;
+  margin-top: 20px;
+  width: fit-content;
+  gap: 4px;
+  border: 0.15em solid var(--qa-outline-variant);
+}
+
+.toggle-container button {
+  background: none;
+  border: none;
+  padding: 8px 14px;
+  color: var(--qa-outline);
+  cursor: pointer;
+  border-radius: var(--qa-radius-xl);
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: none;
+  min-width: 140px;
+}
+
+.toggle-container button.active {
+  background: var(--qa-on-primary);
+  color: var(--qa-primary);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
 .right-header-holder {
   display: flex;
   flex-direction: row;
