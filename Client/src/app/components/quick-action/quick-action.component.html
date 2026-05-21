@@ -50,6 +50,10 @@
 
       @if (currentState === 'deleteDirectoryView') {
         <section class="qa-panel" aria-label="Radera mapp">
+          <h2>Radera mapp</h2>
+          <p>Är du säker på att du vill radera denna mapp?</p>
+          <button class="qa-option" type="button" (click)="onDeleteSubmit()">Ja, radera</button>
+          <button class="qa-option" type="button" (click)="setState('showOverview')">Nej, behåll</button>
         </section>
       }
     </main>
