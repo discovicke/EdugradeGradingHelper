@@ -1,10 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { Card, CardItem } from '../card/card.component';
+import { TextNoteComponent } from '../text-note/text-note.component';
 
 @Component({
   selector: 'app-main-view.component',
-  imports: [Card],
+  imports: [Card, TextNoteComponent],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
 })
@@ -14,45 +15,48 @@ export class MainViewComponent {
 
   foldersShown = this.previewState.showFolder;
   folderView = this.previewState.folderView;
-  timeLineView = this.previewState.timeLineView;
-
-  mockFiles = [
-    {
-      name: 'Lisas riskbedömning',
-      type: 'pdf',
-      icon: '📄',
-      date: '2024-06-01',
-    },
-    {
-      name: 'Pelle fixar kabelbrott',
-      type: 'jpg',
-      icon: '📷',
-      date: '2024-06-02',
-    },
-    {
-      name: 'Nisses inspektion',
-      type: 'anteckning',
-      icon: '🗒️',
-      date: '2024-06-03',
-    }
-  ]
-
-  sortedFiles = this.mockFiles.sort((a, b) =>
-    new Date(b.date).getTime() - new Date(a.date).getTime());
+  fileView = this.previewState.fileView;
 
   cardOne: CardItem = {
-    title: 'Mapp 1',
+    title: 'Grupp 1',
+    description: "Lisa A, Pelle B",
     type: 'folder'
   };
 
   cardTwo: CardItem = {
-    title: 'Mapp 2',
+    title: 'Grupp 2',
+    description: "Torbjörn F, Olof P",
     type: 'folder'
   };
 
-ngOnInit() {
-  this.previewState.folderView.set([this.cardOne, this.cardTwo]);
-}
+  fileOne: CardItem = {
+    title: 'LäggerKabel1.jpg',
+    type: 'file',
+    extension: 'jpg',
+    fileSize: '2.4 MB',
+    createdAt: 'IDAG 10:24'
+  };
+
+  fileTwo: CardItem = {
+    title: 'Riskbedömning.pdf',
+    type: 'file',
+    extension: 'pdf',
+    fileSize: '1.2 MB',
+    createdAt: 'IGÅR'
+  };
+
+  fileThree: CardItem = {
+    title: 'Snabbkommentar',
+    type: 'file',
+    extension: 'log',
+    description: 'Lisa slog Pelle med en slang i bakhuvudet, Olof & Torbjörn diskuterar politik på lunchen',
+    createdAt: '2 DAGAR SEN'
+  };
+
+  ngOnInit() {
+    this.previewState.folderView.set([this.cardOne, this.cardTwo]);
+    this.previewState.fileView.set([this.fileOne, this.fileTwo, this.fileThree]);
+  }
   showFolders() {
     this.previewState.showFolder.set(true);
   }
@@ -65,8 +69,8 @@ ngOnInit() {
     console.log(`${fileName} är öppnad`);
   }
 
-  openFile(file: any) {
-    console.log(`Filen ${file.name} är öppnad`);
+  openFile(fileTitle: string) {
+    console.log(`Filen ${fileTitle} är öppnad`);
   }
 
 }

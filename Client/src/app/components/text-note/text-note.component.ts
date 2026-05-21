@@ -1,6 +1,7 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { PreviewStateService } from '../../services/preview-state.service';
 
 
 interface FolderNote {
@@ -25,6 +26,7 @@ export class TextNoteComponent {
 
   // Håller reda på vilket mapp-ID användaren befinner sig i just nu
   currentFolderId: string = 'root';
+  previewState = inject(PreviewStateService);
 
 
   currentNote: string = '';
@@ -45,13 +47,18 @@ export class TextNoteComponent {
 
   saveNote(): void {
     if (this.currentNote.trim()) {
+      const noteText = this.currentNote.trim();
+
       // Sparar ner innehållet tillsammans med nuvarande mapp, tidsstämpel och titel
       this.allNotes.push({
-        folderId: this.currentFolderId,
-        text: this.currentNote,
+        folderId: this.id(),
+        text: noteText,
         createdAt: new Date(),
         Title: this.fastcomment
       });
+
+      // Visar noten i fil-listan som en snabbkommentar (.log)
+      this.previewState.addQuickLogFile(noteText);
 
       // Tömmer input-fältet. Detta gör att det "nya" fältet renderas tomt direkt.
       this.currentNote = '';
