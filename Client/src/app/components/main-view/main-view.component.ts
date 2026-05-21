@@ -1,9 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { PreviewStateService } from '../../services/preview-state.service';
+import { Card, CardItem } from '../card/card.component';
 
 @Component({
   selector: 'app-main-view.component',
-  imports: [],
+  imports: [Card],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
 })
@@ -11,19 +12,9 @@ export class MainViewComponent {
 
   previewState = inject(PreviewStateService);
 
-  folderView = this.previewState.showFolder;
+  foldersShown = this.previewState.showFolder;
+  folderView = this.previewState.folderView;
   timeLineView = this.previewState.timeLineView;
-
-  mockFolders = [
-    {
-      name: 'Mapp 1',
-      description: 'Pelle och Lisa',
-    },
-    {
-      name: 'Mapp 2',
-      description: 'Nisse och Elsa',
-    }
-  ];
 
   mockFiles = [
     {
@@ -49,6 +40,19 @@ export class MainViewComponent {
   sortedFiles = this.mockFiles.sort((a, b) =>
     new Date(b.date).getTime() - new Date(a.date).getTime());
 
+  cardOne: CardItem = {
+    title: 'Mapp 1',
+    type: 'folder'
+  };
+
+  cardTwo: CardItem = {
+    title: 'Mapp 2',
+    type: 'folder'
+  };
+
+ngOnInit() {
+  this.previewState.folderView.set([this.cardOne, this.cardTwo]);
+}
   showFolders() {
     this.previewState.showFolder.set(true);
   }
