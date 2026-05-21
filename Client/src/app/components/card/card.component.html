@@ -33,9 +33,9 @@
       <h3>{{ title() }}</h3>
       @if (extension() === 'log') {
         <i>"{{ description() }}"</i>
-        <p> {{ createdAt() }}</p>
+        <p> {{ createdAt() | previewDate }}</p>
       } @else {
-        <p> {{ createdAt() }} · {{ fileSize() }}</p>
+        <p> {{ createdAt() | previewDate }} · {{ fileSize() }}</p>
       }
     </div>
     <div class="arrow"></div>

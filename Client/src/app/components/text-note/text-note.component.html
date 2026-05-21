@@ -1,40 +1,16 @@
-
 <div class="note-component-wrapper">
-
-    <!-- tillfällig -->
-    <div class="notes-scroll-area">
-        @for (note of filteredNotes; track $index) {
-
-            <div  class="pico-note-card">
-                
-                <div class="note-wrapper">
-                    <div class="note-title">
-                        <span>{{note.Title}}</span>
-                    </div>
-                    <div class="note-time">
-                        <small>{{ note.createdAt | date:'yyyy-MM-dd HH:mm' }} - {{note.text}}</small>
-                    </div>
-                </div>
-            </div>
-        }
-    </div>
-    <!-- ----- -->
-
-
-    <div class="note-component-field">
-        <form (submit)="saveNote(); $event.preventDefault()" class="note-form">
-            <div role="group">
-                <input type="text" [(ngModel)]="currentNote" name="currentNote" placeholder="Snabb-logg / kommentar..."
-                    required>
-                <button type="submit" [disabled]="!currentNote.trim()" class="send-icon-button">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"
-                        fill="currentColor">
-                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-                    </svg>
-                </button>
-            </div>
-
-        </form>
-    </div>
-
+  <div class="note-component-field">
+    <form (submit)="saveNote(); $event.preventDefault()" class="note-form">
+      <div role="group">
+        <input type="text" [(ngModel)]="currentNote" name="currentNote" placeholder="Snabb-logg / kommentar..."
+               required>
+        <button type="submit" [disabled]="!currentNote.trim()" class="send-icon-button">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"
+               fill="currentColor">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
+      </div>
+    </form>
+  </div>
 </div>

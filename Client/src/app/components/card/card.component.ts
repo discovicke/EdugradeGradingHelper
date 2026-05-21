@@ -1,5 +1,6 @@
 import {Component, computed, input} from '@angular/core';
 import { getIcon } from './icon.constants';
+import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
 
 
 export type CardItemType = 'file' | 'folder';
@@ -15,7 +16,7 @@ export interface CardItem {
 
 @Component({
   selector: 'app-card',
-  imports: [ ],
+  imports: [PreviewDatePipe],
   templateUrl: './card.component.html',
   styleUrl: './card.component.scss',
 })
