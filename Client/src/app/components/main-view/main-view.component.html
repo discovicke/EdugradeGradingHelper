@@ -17,9 +17,9 @@
   <div class="scroll-panel">
     <!-- Här ska searchbar komponenten vara --->
     <div class="search-container"></div>
-    <div class="button-container">
-      <button (click)="showFolders()">Visa mappar</button>
-      <button (click)="hideFolders()">Göm mappar</button>
+    <div class="toggle-container">
+      <button [class.active]="foldersShown()" (click)="showFolders()">Visa mappar</button>
+      <button [class.active]="!foldersShown()" (click)="hideFolders()">Göm mappar</button>
     </div>
 
     @if (foldersShown()) {
