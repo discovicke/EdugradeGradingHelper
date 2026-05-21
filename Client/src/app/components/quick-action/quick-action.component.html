@@ -58,6 +58,13 @@
           <button class="qa-option" type="button" id="no-button" (click)="setState('showOverview')">Nej, behåll</button>
         </section>
       }
+
+      @if (currentState === 'deletedInfoView') {
+        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
+        <section class="qa-panel" aria-label="">
+          <h2 id="white-h2">Mappen är raderad!</h2>
+        </section>
+      }
     </main>
 
     <footer class="qa-footer">Quick Actions</footer>

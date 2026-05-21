@@ -9,14 +9,17 @@ export type activeMenuView =
   | 'createDirectoryView'
   | 'editDirectoryView'
   | 'deleteDirectoryView'
-  | 'takePhotoView';
+  | 'takePhotoView'
+  | 'deletedInfoView'
 
 export type activeMenuAction =
   | 'showOverview'
   | 'showCreateView'
   | 'showEditView'
   | 'showDeleteView'
-  | 'showTakePhotoView';
+  | 'showTakePhotoView'
+  | 'showDeletedInfoView'
+
 
 const actionToState: Record<activeMenuAction, activeMenuView> = {
   showOverview: 'quickActionOverview',
@@ -24,6 +27,7 @@ const actionToState: Record<activeMenuAction, activeMenuView> = {
   showEditView: 'editDirectoryView',
   showDeleteView: 'deleteDirectoryView',
   showTakePhotoView: 'takePhotoView',
+  showDeletedInfoView: 'deletedInfoView',
 };
 
 @Component({
@@ -90,5 +94,7 @@ export class Quickaction {
     //TODO: Skicka anrop till apiService för att ta bort aktuell mapp.
 
     console.log('Nu har du raderat mappen!');
+
+    this.setState('showDeletedInfoView');
   }
 }
