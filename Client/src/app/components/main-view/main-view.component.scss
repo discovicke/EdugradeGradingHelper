@@ -12,10 +12,10 @@
   --qa-margin-desktop: 40px;
   --qa-radius-xl: 12px;
   font-family: Inter, system-ui,
-  -apple-system,
-  Segoe UI,
-  Roboto,
-  sans-serif;
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    sans-serif;
 }
 
 .header-container {
@@ -25,7 +25,25 @@
   border-bottom: 1px solid;
 
   h1 {
-    color: var(--qa-on-primary);
+    color: var(--qa-outline-variant);
+  }
+
+
+}
+
+.right-header-holder {
+  display: flex;
+  flex-direction: row;
+}
+
+.left-header-holder {
+  display: flex;
+  flex-direction: column;
+
+  .left-headerBtn {
+    width: 4em;
+    margin: 0.5em;
+    border: none;
   }
 }
 
@@ -60,6 +78,19 @@ h2 {
   top: 0;
   z-index: 20;
   background: var(--qa-primary);
+
+  h4 {
+    margin-top: 5px;
+    padding: 10px;
+    color: var(--qa-on-primary);
+  }
+
+
+}
+
+
+.recent-path {
+  color: var(--qa-outline)
 }
 
 .footer-container {
