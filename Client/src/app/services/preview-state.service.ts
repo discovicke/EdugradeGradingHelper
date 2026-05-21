@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { CardItem } from '../components/card/card.component';
 
 
 @Injectable({
@@ -6,10 +7,9 @@ import { Injectable, signal } from '@angular/core';
 })
 export class PreviewStateService {
 
-
-
   showFolder = signal(true);
 
-  folderView = signal('');
+  folderView = signal(<CardItem[]>([]));
+
   timeLineView = signal('');
 }

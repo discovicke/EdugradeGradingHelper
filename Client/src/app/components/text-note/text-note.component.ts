@@ -14,27 +14,27 @@ interface FolderNote {
   selector: 'app-text-note-component',
   standalone: true,
   imports: [
-    ReactiveFormsModule, 
-    FormsModule, 
-    CommonModule 
+    ReactiveFormsModule,
+    FormsModule,
+    CommonModule
   ],
-  templateUrl: './text-note-component.html',
-  styleUrl: './text-note-component.scss',
+  templateUrl: './text-note.component.html',
+  styleUrl: './text-note.component.scss',
 })
 export class TextNoteComponent {
-  
+
   // Håller reda på vilket mapp-ID användaren befinner sig i just nu
   currentFolderId: string = 'root';
 
-  
+
   currentNote: string = '';
 
   fastcomment: string = "Snabbkommentar";
 
-  
+
   allNotes: FolderNote[] = [];
 
-  
+
 
   id = input<string>('root');
 
