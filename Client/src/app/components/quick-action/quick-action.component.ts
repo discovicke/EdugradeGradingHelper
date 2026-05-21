@@ -1,4 +1,4 @@
-import { Component, inject, input, output, WritableSignal } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { Folder } from '../../services/api.service';
 import { CardItem } from '../card/card.component';
@@ -42,10 +42,9 @@ export class Quickaction {
 
   currentFolder: Folder | null = null;
 
-  isOpen = input.required<WritableSignal<boolean>>();
-
+  isOpen = input.required<boolean>();
+  readonly close =output<void>();
   currentState: activeMenuView = 'quickActionOverview';
-  readonly directoryCreated = output<string>();
 
   setState(action: activeMenuAction) {
     this.currentState = actionToState[action];
@@ -63,17 +62,16 @@ export class Quickaction {
       type: 'folder'
     };
 
-    this.stateService.folderView.update(current => [
-      ...current,
-      currentFolderCard
-    ]);
-
-    /*this.directoryCreated.emit(dirName);*/
-    this.setState('showOverview');
+    queueMicrotask(() => {
+      this.stateService.folderView.update(current => [
+        ...current,
+        currentFolderCard
+      ]);
+    });
   }
 
   closeMenu() {
-    this.isOpen().set(false);
+    this.close.emit();
   }
 
   onFileSelected(event: any) {

@@ -10,14 +10,14 @@ import { Quickaction } from './components/quick-action/quick-action.component';
 })
 export class App {
   protected readonly title = signal('Client');
-  isQuickActionOpen = signal(false);
+  isOpen = signal(false);
 
   protected handleDirectoryCreated(name: string) {
     console.log('Directory created: ', name)
   }
 
   openQuickActions() {
-    this.isQuickActionOpen.set(true);
+    this.isOpen.set(true);
   }
 
 }

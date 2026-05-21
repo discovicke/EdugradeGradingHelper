@@ -66,6 +66,7 @@ export class MainViewComponent {
   }
 
   openFolder(fileName: any) {
+    //TODO: klickevent finns inte kopplat i html efter att kortkomponent lagts in istället för mockdata
     console.log(`${fileName} är öppnad`);
   }
 
