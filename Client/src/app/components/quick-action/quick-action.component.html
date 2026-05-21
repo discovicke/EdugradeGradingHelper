@@ -35,13 +35,34 @@
         </section>
       }
 
-      @if (currentState === 'editDirectoryView') {
+       @if (currentState === 'editDirectoryView') {
+        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="Redigera mapp">
+          <h2>Redigera mapp</h2>
+          <input
+            type="text"
+            placeholder="Byt namn..."
+            #directoryName
+            (keyup.enter)="onEditSubmit(directoryName.value); directoryName.value = ''"
+          />
         </section>
       }
 
       @if (currentState === 'deleteDirectoryView') {
+        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="Radera mapp">
+          <h2>Radera mapp</h2>
+          <h3>Är du säker på att du vill radera denna mapp?</h3>
+          <h4>Mappnamn</h4>
+          <button class="qa-option" type="button" id="yes-button" (click)="onDeleteSubmit()">Ja, radera</button>
+          <button class="qa-option" type="button" id="no-button" (click)="setState('showOverview')">Nej, behåll</button>
+        </section>
+      }
+
+      @if (currentState === 'deletedInfoView') {
+        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
+        <section class="qa-panel" aria-label="">
+          <h2 id="white-h2">Mappen är raderad!</h2>
         </section>
       }
     </main>
