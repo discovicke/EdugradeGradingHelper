@@ -35,8 +35,16 @@
         </section>
       }
 
-      @if (currentState === 'editDirectoryView') {
+       @if (currentState === 'editDirectoryView') {
+        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="Redigera mapp">
+          <h2>Redigera mapp</h2>
+          <input
+            type="text"
+            placeholder="Byt namn..."
+            #directoryName
+            (keyup.enter)="onEditSubmit(directoryName.value); directoryName.value = ''"
+          />
         </section>
       }
 
