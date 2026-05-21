@@ -9,12 +9,14 @@ namespace Server.Services
     public class FolderServices
     {
         public static List<Folder> folders = [];
+        private int currentId = 1;
 
         public Folder CreateDir(string name, string path)
         {
+
             var newFolder = new Folder
             {
-                Id = folders.Count + 1,
+                Id = currentId++,
                 Name = name,
                 Path = path
             };
