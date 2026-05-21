@@ -3,10 +3,10 @@
     <!-- Här ska header komponenten vara --->
     <div class="header-container">
 
-        <h1>Kurs H26</h1> 
+        <h1>Kurs H26</h1>
         <button class="back-btn">☰</button>
     </div>
-    
+
     <!-- Här ska searchbar komponenten vara --->
 
     <div class="button-container">
@@ -14,36 +14,30 @@
         <button (click)="hideFolders()">Göm mappar</button>
     </div>
 
-    @if (folderView()) {
+    @if (foldersShown()) {
         <h2>Mappar</h2>
         <div class="folder-item">
-            <hr>
-            @for(folder of mockFolders; track folder.name) {
-            <div class="items">
-                <span (click)="openFolder(folder.name)">
-                    📁 {{ folder.name }}
-                </span>
-                
-                {{ folder.description }}
-                <hr>
-            </div>
+        <hr>
+            @for(item of folderView(); track item.title) {
+                <app-card [item]="item"></app-card>
             }
         </div>
     }
+    
 
     <h2>Filer</h2>
     @for(file of sortedFiles; track file.date) {
-        
-        <div class="file-item">
-            <span (click)="openFile(file.name)">
-                {{ file.icon }} {{ file.name }}
-            </span>
-            
-            {{ file.type }}
-            
-            {{ file.date }}
-            <hr>
-        </div>
+
+    <div class="file-item">
+        <span (click)="openFile(file.name)">
+            {{ file.icon }} {{ file.name }}
+        </span>
+
+        {{ file.type }}
+
+        {{ file.date }}
+        <hr>
+    </div>
     }
 
 
