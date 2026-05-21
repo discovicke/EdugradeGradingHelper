@@ -29,8 +29,8 @@ const actionToState: Record<activeMenuAction, activeMenuView> = {
 @Component({
   selector: 'app-quickaction',
   imports: [],
-  templateUrl: './quickaction.html',
-  styleUrl: './quickaction.scss',
+  templateUrl: './quick-action.component.html',
+  styleUrl: './quick-action.component.scss',
 })
 export class Quickaction {
   apiService = inject(ApiService);
