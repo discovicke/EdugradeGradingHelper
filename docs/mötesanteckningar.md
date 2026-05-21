@@ -61,7 +61,7 @@ lämnat in uppgifter etc med papper och penna på deltagarlistan han skrivit ut 
 
 ### Standups
 
-#### Måndag (2026-05-18)
+#### Tisdag (2026-05-19)
 
 | Person            | Gjorde igår                          | Gör idag                                       | Blockers     |
 |-------------------|--------------------------------------|------------------------------------------------|--------------|
@@ -73,7 +73,7 @@ lämnat in uppgifter etc med papper och penna på deltagarlistan han skrivit ut 
 | Mathilda Elfström | Mockup-design                        | Göra klart mockupdesign, sedan Kortkomponenten | -            |
 | Viktor Johansson  | Mockup-design                        | Göra klart mockupdesign, sedan Kortkomponenten | -            |
 
-#### Tisdag (2026-05-19)
+#### Onsdag (2026-05-20)
 
 | Person            | Gjorde igår                                                        | Gör idag                | Blockers     |
 |-------------------|--------------------------------------------------------------------|-------------------------|--------------|
@@ -84,18 +84,6 @@ lämnat in uppgifter etc med papper och penna på deltagarlistan han skrivit ut 
 | Marcus Löf        | Inputfält för anteckningar                                         | Hur man lagrar filer    | -            |
 | Mathilda Elfström | Mockdesign, kortkomponten                                          | Kortkomponent           | -            |
 | Viktor Johansson  | Mockdesign, QuickAction-meny                                       | Kortkomponent           | Skapa mappar |
-
-#### Onsdag (2026-05-20)
-
-| Person            | Gjorde igår | Gör idag | Blockers |
-|-------------------|-------------|----------|----------|
-| André Pontén      |             |          |          |
-| Astrid Skoglund   |             |          |          |
-| Christian Gennari |             |          |          |
-| Linus Lönn        |             |          |          |
-| Marcus Löf        |             |          |          |
-| Mathilda Elfström |             |          |          |
-| Viktor Johansson  |             |          |          |
 
 #### Torsdag (2026-05-21)
 
@@ -135,23 +123,14 @@ lämnat in uppgifter etc med papper och penna på deltagarlistan han skrivit ut 
 
 **Scrum master:** Marcus Löf
 
+### Sprintplanering
+#### Måndag (2026-06-01)
+
 ### Frågor till Johan
 
 ### Frågor till Oscar
 
 ### Standups
-
-#### Måndag (2026-05-25)
-
-| Person            | Gjorde igår | Gör idag | Blockers |
-|-------------------|-------------|----------|----------|
-| André Pontén      |             |          |          |
-| Astrid Skoglund   |             |          |          |
-| Christian Gennari |             |          |          |
-| Linus Lönn        |             |          |          |
-| Marcus Löf        |             |          |          |
-| Mathilda Elfström |             |          |          |
-| Viktor Johansson  |             |          |          |
 
 #### Tisdag (2026-05-26)
 
@@ -215,23 +194,14 @@ lämnat in uppgifter etc med papper och penna på deltagarlistan han skrivit ut 
 
 **Scrum master:** Linus Lönn
 
+### Sprintplanering 
+#### Måndag (2026-06-01)
+
 ### Frågor till Johan
 
 ### Frågor till Oscar
 
 ### Standups
-
-#### Måndag (2026-06-01)
-
-| Person            | Gjorde igår | Gör idag | Blockers |
-|-------------------|-------------|----------|----------|
-| André Pontén      |             |          |          |
-| Astrid Skoglund   |             |          |          |
-| Christian Gennari |             |          |          |
-| Linus Lönn        |             |          |          |
-| Marcus Löf        |             |          |          |
-| Mathilda Elfström |             |          |          |
-| Viktor Johansson  |             |          |          |
 
 #### Tisdag (2026-06-02)
 
