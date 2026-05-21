@@ -76,8 +76,11 @@ export class Quickaction {
     console.log('Nu har vi valt en fil', event);
   }
 
+  onEditSubmit(dirName: string) {
+    if (!dirName) {
+      return;
+    }
 
-
-
-
+    console.log('Nu har vi ändrat filens namn till', dirName);
+  }
 }
