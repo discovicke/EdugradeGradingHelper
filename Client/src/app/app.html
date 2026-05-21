@@ -3,6 +3,6 @@
 <button type="button" (click)="openQuickActions()">+</button>
 
 <app-quickaction
-  [isOpen]="isQuickActionOpen"
-  (directoryCreated)="handleDirectoryCreated($event)"
-></app-quickaction>
+  [isOpen]="isOpen()"
+  (close) = "isOpen.set(false)">
+</app-quickaction>

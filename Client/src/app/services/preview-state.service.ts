@@ -8,8 +8,5 @@ import { CardItem } from '../components/card/card.component';
 export class PreviewStateService {
 
   showFolder = signal(true);
-
   folderView = signal(<CardItem[]>([]));
-
-  timeLineView = signal('');
 }

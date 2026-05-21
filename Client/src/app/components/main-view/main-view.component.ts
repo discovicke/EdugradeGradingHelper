@@ -14,7 +14,6 @@ export class MainViewComponent {
 
   foldersShown = this.previewState.showFolder;
   folderView = this.previewState.folderView;
-  timeLineView = this.previewState.timeLineView;
 
   mockFiles = [
     {
@@ -50,9 +49,9 @@ export class MainViewComponent {
     type: 'folder'
   };
 
-ngOnInit() {
-  this.previewState.folderView.set([this.cardOne, this.cardTwo]);
-}
+  ngOnInit() {
+    this.previewState.folderView.set([this.cardOne, this.cardTwo]);
+  }
   showFolders() {
     this.previewState.showFolder.set(true);
   }
@@ -62,6 +61,7 @@ ngOnInit() {
   }
 
   openFolder(fileName: any) {
+    //TODO: klickevent finns inte kopplat i html efter att kortkomponent lagts in istället för mockdata
     console.log(`${fileName} är öppnad`);
   }
 
