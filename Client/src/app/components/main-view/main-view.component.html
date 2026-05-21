@@ -2,9 +2,21 @@
 
   <!-- Här ska header komponenten vara --->
   <div class="header-container">
-
-    <h1>Kurs H26</h1>
-    <button class="back-btn">☰</button>
+      <div class="left-header-holder">
+        <div>
+          <button class="left-headerBtn"><--</button>
+        </div>
+        <h4><span class="recent-path">2024 &gt; FIB &gt; </span> <strong>A1:26 </strong><span class="dropdown">▼</span></h4>
+      </div>
+    <div class="right-header-holder">
+      <button type="button" (click)="openQuickActions()">+</button>
+      <app-quickaction
+        [isOpen]="isQuickActionOpen"
+        (isclosed)="isQuickActionOpen.set(false)"
+        (directoryCreated)="handleDirectoryCreated($event)"
+      ></app-quickaction>
+      <button class="back-btn">☰</button>
+    </div>
   </div>
 
   <div class="scroll-panel">
