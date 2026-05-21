@@ -1,6 +1,8 @@
 import { Component, inject, input, output, WritableSignal } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { Folder } from '../../services/api.service';
+import { CardItem } from '../card/card.component';
+import {PreviewStateService} from '../../services/preview-state.service';
 
 export type activeMenuView =
   | 'quickActionOverview'
@@ -32,6 +34,7 @@ const actionToState: Record<activeMenuAction, activeMenuView> = {
 })
 export class Quickaction {
   apiService = inject(ApiService);
+  stateService= inject(PreviewStateService);
 
   currentFolder: Folder | null = null;
 
@@ -51,7 +54,15 @@ export class Quickaction {
 
     this.currentFolder = await this.apiService.createFolder(dirName);
 
-    console.log(`Den här mappen har skapats: ${this.currentFolder.name}`);
+    const currentFolderCard: CardItem = {
+      title: this.currentFolder.name,
+      type: 'folder'
+    };
+
+    this.stateService.folderView.update(current => [
+      ...current,
+      currentFolderCard
+    ]);
 
     /*this.directoryCreated.emit(dirName);*/
     this.setState('showOverview');
