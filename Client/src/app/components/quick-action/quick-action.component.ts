@@ -89,6 +89,6 @@ export class Quickaction {
     //TODO: Kolla vilken mapp vi befinner oss i - via state (när mappstrukturen funkar)
     //TODO: Skicka anrop till apiService för att ta bort aktuell mapp.
 
-    console.log('Nu har du raderat mapp:', dirName);
+    console.log('Nu har du raderat mappen!');
   }
 }

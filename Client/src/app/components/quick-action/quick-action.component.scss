@@ -132,6 +132,18 @@
     color: var(--qa-on-background);
     background: var(--qa-surface-container);
   }
+
+  h4, h3 {
+    color: var(--qa-on-primary);
+  }
+
+  #yes-button {
+    color: var(--qa-outline);
+  }
+
+  #no-button {
+    color: var(--qa-outline-variant);
+  }
 }
 
 .qa-footer {
