@@ -1,45 +1,37 @@
 <div class="main-view">
 
-    <!-- Här ska header komponenten vara --->
-    <div class="header-container">
+  <!-- Här ska header komponenten vara --->
+  <div class="header-container">
 
-        <h1>Kurs H26</h1>
-        <button class="back-btn">☰</button>
-    </div>
+    <h1>Kurs H26</h1>
+    <button class="back-btn">☰</button>
+  </div>
 
+  <div class="scroll-panel">
     <!-- Här ska searchbar komponenten vara --->
-
+    <div class="search-container"></div>
     <div class="button-container">
-        <button (click)="showFolders()">Visa mappar</button>
-        <button (click)="hideFolders()">Göm mappar</button>
+      <button (click)="showFolders()">Visa mappar</button>
+      <button (click)="hideFolders()">Göm mappar</button>
     </div>
 
     @if (foldersShown()) {
-        <h2>Mappar</h2>
-        <div class="folder-item">
-        <hr>
-            @for(item of folderView(); track item.title) {
-                <app-card [item]="item"></app-card>
-            }
-        </div>
+      <h2>Mappar</h2>
+      <div class="folder-item">
+        @for (item of folderView(); track item.title) {
+          <app-card [item]="item"></app-card>
+        }
+      </div>
     }
-    
 
     <h2>Filer</h2>
-    @for(file of sortedFiles; track file.date) {
-
     <div class="file-item">
-        <span (click)="openFile(file.name)">
-            {{ file.icon }} {{ file.name }}
-        </span>
-
-        {{ file.type }}
-
-        {{ file.date }}
-        <hr>
+      @for (file of fileView(); track file.title + (file.createdAt ?? '')) {
+        <app-card [item]="file"></app-card>
+      }
     </div>
-    }
-
-
-    <!-- Här ska textarea komponenten vara --->
+  </div>
+  <div class="footer-container">
+    <app-text-note-component></app-text-note-component>
+  </div>
 </div>

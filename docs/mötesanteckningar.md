@@ -87,15 +87,15 @@ lämnat in uppgifter etc med papper och penna på deltagarlistan han skrivit ut 
 
 #### Torsdag (2026-05-21)
 
-| Person            | Gjorde igår | Gör idag | Blockers |
-|-------------------|-------------|----------|----------|
-| André Pontén      |             |          |          |
-| Astrid Skoglund   |             |          |          |
-| Christian Gennari |             |          |          |
-| Linus Lönn        |             |          |          |
-| Marcus Löf        |             |          |          |
-| Mathilda Elfström |             |          |          |
-| Viktor Johansson  |             |          |          |
+| Person            | Gjorde igår                                                         | Gör idag                                             | Blockers   |
+|-------------------|---------------------------------------------------------------------|------------------------------------------------------|------------|
+| André Pontén      | Spike om databas & offlinestöd, skapade databasen                   | CRUD                                                 | -          |
+| Astrid Skoglund   | Kameraintegration, skapa mapp, importerade kort till listan         | Redigera mapp UI                                     | Viktors PR |
+| Christian Gennari | Spike om databas & offlinestöd, började skapa databasen             | CRUD                                                 | -          |
+| Linus Lönn        | Kameraintegration, skapa mapp fungerar, skrev issues                | Code review, skapa mapp-bugg                         | Viktors PR |
+| Marcus Löf        | Spike om lagra filer, började skapa databasen                       | Databas & CRUD                                       | -          |
+| Mathilda Elfström | Färdig med kortkomponenten, importerade kort till listan            | Redigera mapp UI                                     | Viktors PR |
+| Viktor Johansson  | Färdig med kortkomponenten, jag skrev issues och städade i frontend | Kommentar > kort ska implementeras, stöd till övriga | Viktors PR |
 
 #### Fredag (2026-05-22)
 
