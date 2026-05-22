@@ -109,6 +109,16 @@ lämnat in uppgifter etc med papper och penna på deltagarlistan han skrivit ut 
 | Mathilda Elfström |             |          |          |
 | Viktor Johansson  |             |          |          |
 
+### Demo - anteckningar med synpunkter från kund/produktägare
+- Mallfunktion för checklistor för att inte behöva skapa om checklistor för varje kurs/grupp
+- Kommentarsfunktion i checklista - om något inte är helt klart för en punkt t ex att en deltagare inte är godkänd på ett moment
+- Startsida med QR-kod, mappstruktur för huvudmappar, checklistor ev önskas
+- Viktigt med någon form av markering - stjärna, bock, färgmarkering för att se vilka grupper/personer/kurser som är klara (grön/gul/röd?)
+- Speciellt sammanställningsläge för filerna inför registrering i Credding - tex bilder via zip och samla kommentarer för att klipp-klistra
+- Utseendemässigt ser det ok ut - ska vara enkelt att navigera bara
+- Större storlek på kommentarinnehåll i filkortet och möjlighet att kunna redigera en kommentar
+- Hade kunnat vara bra att kunna skapa en struktur för en grupp med mappar etc och ge en konsult tillgång till det
+
 ### Retro
 
 **Vad gick bra?**
