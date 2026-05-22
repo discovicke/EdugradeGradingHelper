@@ -16,9 +16,7 @@
      
   <button type="button" (click)="openQuickActions()" class="icon-button">☰</button>
 
-<app-quickaction 
-[isOpen]="isQuickActionOpen()"
-(close)="isQuickActionOpen.set(false)"></app-quickaction>
+
     
 </div>
   </div>
@@ -50,4 +48,7 @@
   <div class="footer-container">
     <app-text-note-component></app-text-note-component>
   </div>
+  <app-quickaction 
+[isOpen]="isQuickActionOpen()"
+(close)="isQuickActionOpen.set(false)"></app-quickaction>
 </div>
