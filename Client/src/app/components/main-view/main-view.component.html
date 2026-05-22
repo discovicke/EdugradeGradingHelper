@@ -4,14 +4,23 @@
   <div class="header-container">
       <div class="left-header-holder">
         <div>
-          <button class="left-headerBtn"><--</button>
+          <button class="left-headerBtn">
+            <svg width="50px" height="50px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 12H18M6 12L11 7M6 12L11 17" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          </button>
         </div>
         <h4><span class="recent-path">2024 &gt; FIB &gt; </span> <strong>A1:26 </strong><span class="dropdown">▼</span></h4>
       </div>
     <div class="right-header-holder">
-      <!-- I DENNA DIV SKA PLUS KNAPPEN VARA -->
-      <button class="back-btn">☰</button>
-    </div>
+     
+  <button type="button" (click)="openQuickActions()" class="icon-button">☰</button>
+
+<app-quickaction 
+[isOpen]="isQuickActionOpen()"
+(close)="isQuickActionOpen.set(false)"></app-quickaction>
+    
+</div>
   </div>
 
   <div class="scroll-panel">

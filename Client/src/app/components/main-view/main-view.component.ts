@@ -2,16 +2,18 @@ import { Component, inject, signal } from '@angular/core';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { Card, CardItem } from '../card/card.component';
 import { TextNoteComponent } from '../text-note/text-note.component';
+import { Quickaction } from '../quick-action/quick-action.component';
 
 @Component({
   selector: 'app-main-view.component',
-  imports: [Card, TextNoteComponent],
+  imports: [Card, TextNoteComponent, Quickaction],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
 })
 export class MainViewComponent {
 
   previewState = inject(PreviewStateService);
+  isQuickActionOpen = signal(false);
 
   foldersShown = this.previewState.showFolder;
   folderView = this.previewState.folderView;
@@ -74,8 +76,6 @@ export class MainViewComponent {
     console.log(`Filen ${fileTitle} är öppnad`);
   }
 
-  isQuickActionOpen = signal(false);
-
   openQuickActions() {
     this.isQuickActionOpen.set(true);
   }
@@ -83,6 +83,4 @@ export class MainViewComponent {
   handleDirectoryCreated(name: string) {
     console.log(name);
   }
-
-
 }

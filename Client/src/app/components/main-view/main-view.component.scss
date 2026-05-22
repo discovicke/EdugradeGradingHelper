@@ -59,7 +59,7 @@
 .toggle-container button.active {
   background: var(--qa-on-primary);
   color: var(--qa-primary);
-  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
 .right-header-holder {
@@ -75,6 +75,33 @@
     width: 4em;
     margin: 0.5em;
     border: none;
+    font-weight: bold;
+    color: var(--qa-on-primary);
+  }
+}
+
+.icon-button {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 9999px;
+  color: var(--qa-on-primary);
+  background: transparent;
+  font-size: 32px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 1em;
+  margin-top: -1.3em;
+
+  &:hover {
+    background: rgb(255 255 255 / 10%);
+  }
+
+  &:active {
+    transform: scale(0.92);
   }
 }
 
