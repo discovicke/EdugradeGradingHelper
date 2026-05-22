@@ -9,14 +9,9 @@ import { RouterOutlet } from '@angular/router';
 })
 export class App {
   protected readonly title = signal('Client');
-  //isOpen = signal(false);
 
   protected handleDirectoryCreated(name: string) {
     console.log('Directory created: ', name)
   }
-
-  // openQuickActions() {
-  //  this.isOpen.set(true);
-  // }
 
 }
