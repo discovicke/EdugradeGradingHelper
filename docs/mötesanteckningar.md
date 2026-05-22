@@ -99,15 +99,15 @@ lämnat in uppgifter etc med papper och penna på deltagarlistan han skrivit ut 
 
 #### Fredag (2026-05-22)
 
-| Person            | Gjorde igår | Gör idag | Blockers |
-|-------------------|-------------|----------|----------|
-| André Pontén      |             |          |          |
-| Astrid Skoglund   |             |          |          |
-| Christian Gennari |             |          |          |
-| Linus Lönn        |             |          |          |
-| Marcus Löf        |             |          |          |
-| Mathilda Elfström |             |          |          |
-| Viktor Johansson  |             |          |          |
+| Person            | Gjorde igår                                                            | Gör idag | Blockers |
+|-------------------|------------------------------------------------------------------------|----------|----------|
+| André Pontén      | Diskuterat backend, endpoints för CRUD, skrev issues                   | Möte x2  | -        |
+| Astrid Skoglund   | Redigera & radera mappar, bugfix, skrev issues                         | Möte x2  | -        |
+| Christian Gennari | Diskuterat backend, endpoints för CRUD, skrev issues                   | Möte x2  | -        |
+| Linus Lönn        | Bugfix för mappar, flytta QA-knappen, ändrade utseende i applikationen | Möte x2  | -        |
+| Marcus Löf        | Diskuterat backend, endpoints för CRUD, skrev issues                   | Möte x2  | -        |
+| Mathilda Elfström | Redigera & radera mappar, ändrat utseende i applikationen              | Möte x2  | -        |
+| Viktor Johansson  | Importerade text-note till main-view, och genererade rätt komponent    | Möte x2  | -        |
 
 ### Demo med Johan
 
@@ -126,6 +126,7 @@ lämnat in uppgifter etc med papper och penna på deltagarlistan han skrivit ut 
 **Scrum master:** Marcus Löf
 
 ### Sprintplanering
+
 #### Måndag (2026-06-01)
 
 ### Frågor till Johan
@@ -196,7 +197,8 @@ lämnat in uppgifter etc med papper och penna på deltagarlistan han skrivit ut 
 
 **Scrum master:** Linus Lönn
 
-### Sprintplanering 
+### Sprintplanering
+
 #### Måndag (2026-06-01)
 
 ### Frågor till Johan
