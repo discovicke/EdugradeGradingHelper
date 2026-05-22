@@ -25,7 +25,7 @@
       @if (currentState === 'createDirectoryView') {
         <button class="icon-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="Skapa mapp">
-          <h2>Skapa mapp</h2>
+          <h2 id="white-h2">Skapa mapp</h2>
           <input
             type="text"
             placeholder="Ny mapp..."
@@ -38,7 +38,7 @@
        @if (currentState === 'editDirectoryView') {
         <button class="icon-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="Redigera mapp">
-          <h2>Redigera mapp</h2>
+          <h2 id="white-h2">Redigera mapp</h2>
           <input
             type="text"
             placeholder="Byt namn..."
@@ -51,9 +51,9 @@
       @if (currentState === 'deleteDirectoryView') {
         <button class="icon-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="Radera mapp">
-          <h2>Radera mapp</h2>
-          <h3>Är du säker på att du vill radera denna mapp?</h3>
-          <h4>Mappnamn</h4>
+          <h2 id="white-h2">Radera mapp</h2>
+          <h3 id="grey-description">Är du säker på att du vill radera denna mapp?</h3>
+          <h4 id="grey-description">Mappnamn</h4>
           <button class="qa-option" type="button" id="yes-button" (click)="onDeleteSubmit()">Ja, radera</button>
           <button class="qa-option" type="button" id="no-button" (click)="setState('showOverview')">Nej, behåll</button>
         </section>
