@@ -2,7 +2,7 @@ import { Component, inject, input, output } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { Folder } from '../../services/api.service';
 import { CardItem } from '../card/card.component';
-import {PreviewStateService} from '../../services/preview-state.service';
+import { PreviewStateService } from '../../services/preview-state.service';
 
 export type activeMenuView =
   | 'quickActionOverview'
@@ -38,12 +38,12 @@ const actionToState: Record<activeMenuAction, activeMenuView> = {
 })
 export class Quickaction {
   apiService = inject(ApiService);
-  stateService= inject(PreviewStateService);
+  stateService = inject(PreviewStateService);
 
   currentFolder: Folder | null = null;
 
   isOpen = input.required<boolean>();
-  readonly close =output<void>();
+  readonly close = output<void>();
   currentState: activeMenuView = 'quickActionOverview';
 
   setState(action: activeMenuAction) {

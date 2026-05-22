@@ -12,10 +12,10 @@
   --qa-margin-desktop: 40px;
   --qa-radius-xl: 12px;
   font-family: Inter, system-ui,
-  -apple-system,
-  Segoe UI,
-  Roboto,
-  sans-serif;
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    sans-serif;
 }
 
 .header-container {
@@ -25,7 +25,83 @@
   border-bottom: 1px solid;
 
   h1 {
+    color: var(--qa-outline-variant);
+  }
+
+
+}
+
+.toggle-container {
+  display: flex;
+  background-color: var(--qa-surface-container-high);
+  padding: 6px;
+  border-radius: var(--qa-radius-xl);
+  margin: 0 auto;
+  margin-top: 20px;
+  width: fit-content;
+  gap: 4px;
+  border: 0.15em solid var(--qa-outline-variant);
+}
+
+.toggle-container button {
+  background: none;
+  border: none;
+  padding: 8px 14px;
+  color: var(--qa-outline);
+  cursor: pointer;
+  border-radius: var(--qa-radius-xl);
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: none;
+  min-width: 140px;
+}
+
+.toggle-container button.active {
+  background: var(--qa-on-primary);
+  color: var(--qa-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.right-header-holder {
+  display: flex;
+  flex-direction: row;
+}
+
+.left-header-holder {
+  display: flex;
+  flex-direction: column;
+
+  .left-headerBtn {
+    width: 4em;
+    margin: 0.5em;
+    border: none;
+    font-weight: bold;
     color: var(--qa-on-primary);
+  }
+}
+
+.icon-button {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 9999px;
+  color: var(--qa-on-primary);
+  background: transparent;
+  font-size: 32px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 1em;
+  margin-top: -1.3em;
+
+  &:hover {
+    background: rgb(255 255 255 / 10%);
+  }
+
+  &:active {
+    transform: scale(0.92);
   }
 }
 
@@ -35,7 +111,7 @@
   align-items: center;
   background-color: var(--qa-on-primary);
   color: var(--qa-primary);
-  margin: 5px;
+  margin: 15px;
 }
 
 h2 {
@@ -60,6 +136,19 @@ h2 {
   top: 0;
   z-index: 20;
   background: var(--qa-primary);
+
+  h4 {
+    margin-top: 5px;
+    padding: 10px;
+    color: var(--qa-on-primary);
+  }
+
+
+}
+
+
+.recent-path {
+  color: var(--qa-outline-variant)
 }
 
 .footer-container {

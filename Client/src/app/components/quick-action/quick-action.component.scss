@@ -142,10 +142,13 @@
   }
 
   #yes-button {
-    color: var(--qa-outline);
+    color: var(--qa-on-primary);
   }
 
   #no-button {
+    color: var(--qa-outline-variant);
+  }
+  #grey-description{
     color: var(--qa-outline-variant);
   }
 }
