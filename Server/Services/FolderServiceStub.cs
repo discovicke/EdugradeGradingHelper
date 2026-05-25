@@ -78,19 +78,19 @@ public class FolderServiceStub(AppDbContext dbContext) : IFolderService
         throw new NotImplementedException();
     }
 
-    private async Task<FolderResponse> BuildFolderResponseAsync(FolderProjection folder, int depthRemaining)
+    private async Task<FolderResponse> BuildFolderResponseAsync(FolderProjection folder, int remainingDepth)
     {
         List<FolderResponse> children = [];
 
-        if (depthRemaining > 0)
+        if (remainingDepth > 0)
         {
-            var childFolders = await GetChildFolderProjectionsAsync(folder.Id);
-            children = new List<FolderResponse>(childFolders.Count);
+            var childProjections = await GetChildFolderProjectionsAsync(folder.Id);
+            children = new List<FolderResponse>(childProjections.Count);
 
-            foreach (var child in childFolders)
+            foreach (var child in childProjections)
             {
-                var mappedChild = await BuildFolderResponseAsync(child, depthRemaining - 1);
-                children.Add(mappedChild);
+                var childResponse = await BuildFolderResponseAsync(child, remainingDepth - 1);
+                children.Add(childResponse);
             }
         }
 
@@ -102,7 +102,7 @@ public class FolderServiceStub(AppDbContext dbContext) : IFolderService
             folder.ParentId,
             children);
     }
-
+    
     private Task<FolderProjection?> GetFolderProjectionByIdAsync(long id)
     {
         return dbContext.Items
