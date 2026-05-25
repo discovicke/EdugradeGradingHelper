@@ -108,6 +108,11 @@ public static class FolderEndpoints
         // TODO - DELETE: ta bort folder → returnera 204 eller 404
         group.MapDelete("/{id:long}", async (IFolderService FolderService, long id) =>
         {
+            if(id <= 0)
+            {
+                return Results.BadRequest("Ogiltigt ID");
+            }
+            
             try
             {
                 var deleted = await FolderService.DeleteFolderAsync(id);
