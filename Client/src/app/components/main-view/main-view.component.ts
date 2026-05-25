@@ -3,10 +3,11 @@ import { PreviewStateService } from '../../services/preview-state.service';
 import { Card, CardItem } from '../card/card.component';
 import { TextNoteComponent } from '../text-note/text-note.component';
 import { Quickaction } from '../quick-action/quick-action.component';
+import { SearchbarComponent } from '../searchbar/searchbar.component';
 
 @Component({
   selector: 'app-main-view.component',
-  imports: [Card, TextNoteComponent, Quickaction],
+  imports: [Card, TextNoteComponent, Quickaction, SearchbarComponent],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
 })
