@@ -45,9 +45,26 @@ public class FolderServiceStub : IFolderService
         throw new NotImplementedException();
     }
 
-    public Task<bool> DeleteFolderAsync(long id)
+    public async Task<bool> DeleteFolderAsync(long id)
     {
-        // TODO: hämta item → ta bort → SaveChangesAsync → returnera true/false
-        throw new NotImplementedException();
+        try
+        {
+            var item = await _dbContext.Items.FirstOrDefaultAsync(i => i.Id == id && !i.IsFile);
+
+            if (item == null)
+            {
+                return false;
+            }
+
+            _dbContext.Items.Remove(item);
+            await _dbContext.SaveChangesAsync();
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException($"Ett fel uppstod när mapp {id} skulle raderas.", ex);
+        }
+        
     }
 }
