@@ -4,7 +4,7 @@ namespace Server.Interfaces;
 
 public interface IFileService
 {
-    Task<FileResponse> CreateFileAsync(CreateFileRequest request);
+    Task<FileResponse> CreateFileAsync(CreateFileRequest request, IFormFile formFile);
     Task<FileResponse?> GetFileAsync(long id);
     Task<List<FileResponse>> GetFolderFilesAsync(long folderId);
     Task<List<FileResponse>> GetAllFilesAsync();

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Server.Dtos;
 using Server.Interfaces;
 
@@ -11,18 +12,19 @@ public static class FileEndpoints
 
         // TODO - POST: acceptera multipart/form-data med IFormFile, streama till disk, returnera id + createdAt
         // TODO - använd .DisableAntiforgery() om nödvändigt
-        group.MapPost("/", async (IFileService FileService, CreateFileRequest request) =>
+        group.MapPost("/", async (IFileService FileService, [FromForm] string name, [FromForm] long? parentId, IFormFile fileData) =>
         {
             try
             {
-                var file = await FileService.CreateFileAsync(request);
+                var request = new CreateFileRequest(name, parentId);
+                var file = await FileService.CreateFileAsync(request, fileData);
                 return Results.Created($"/api/files/{file.Id}", new { file.Id, file.CreatedAt });
             }
-            catch (Exception)
+            catch (KeyNotFoundException ex)
             {
-                return Results.StatusCode(500);
+                return Results.Problem(detail: ex.Message, statusCode: 400);
             }
-        });
+        }).DisableAntiforgery();
 
         // TODO - GET: hämta filmetadata → returnera 404 om inte fil eller folder finns
         // TODO - lägg till separat GET /{id}/content som streamar filen från disk (Results.Stream/File)

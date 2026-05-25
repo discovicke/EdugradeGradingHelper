@@ -1,24 +1,32 @@
 using Backend.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
 using Server.Interfaces;
 using Server.Models;
 
 namespace Server.Services;
 
-public class FileServiceStub(AppDbContext dbContext) : IFileService
+public class FileService(AppDbContext dbContext) : IFileService
 {
-    public async Task<FileResponse> CreateFileAsync(CreateFileRequest request)
+    public async Task<FileResponse> CreateFileAsync(CreateFileRequest request, IFormFile fileData)
     {
+        if (request.ParentId.HasValue)
+        {
+            var parentExists = await dbContext.Items.AnyAsync(i => i.Id == request.ParentId.Value);
+            if (!parentExists)
+            {
+                throw new KeyNotFoundException($"ParentId {request.ParentId} finns inte i databasen.");
+            }
+        }
 
-        // OMPAKETERING av DTO -> ItemModel
+        var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
 
-        // Kan vara nice att göra namnet på filen unikt med en GUID eller liknande för att undvika kollision????????
-        var rootFolder = AppContext.BaseDirectory;
-        var uploadPath = Path.Combine(rootFolder, "Uploads");
-
-        var fileName = $"{request.ParentId}/{request.Name}";
+        var subPath = request.ParentId?.ToString() ?? "_root";
+        var fileName = $"{subPath}/{request.Name}";
         var finalPath = Path.Combine(uploadPath, fileName);
-
+  
+        Directory.CreateDirectory(Path.GetDirectoryName(finalPath)!); // TODO: Fixa null checken ordentligt istället för att silencea den.
+        
         var item = new Item
         {
             Name = request.Name,
@@ -34,7 +42,7 @@ public class FileServiceStub(AppDbContext dbContext) : IFileService
         await using (var stream =
         new FileStream(finalPath, FileMode.CreateNew))
         {
-            await request.File.CopyToAsync(stream);
+            await fileData.CopyToAsync(stream);
         }
 
         return new FileResponse(
