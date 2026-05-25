@@ -101,6 +101,10 @@ public static class FileEndpoints
         // TODO - DELETE: ta bort fil → returnera 204 eller 404
         group.MapDelete("/{id:long}", async (IFileService FileService, long id) =>
         {
+            if(id <= 0)
+            {
+                return Results.BadRequest("Ogiltigt ID.");
+            }
             try
             {
                 var deleted = await FileService.DeleteFileAsync(id);
