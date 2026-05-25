@@ -81,6 +81,12 @@ public static class FileEndpoints
         // TODO - PUT: uppdatera fil (ENDAST NAMN på filen) → returnera 200 + uppdaterad fil eller 404
         group.MapPut("/{id:long}", async (IFileService FileService, long id, UpdateFileRequest request) =>
         {
+            if(id <= 0 ) return Results.BadRequest("Ogiltig ID.");
+            
+            if(request == null || string.IsNullOrWhiteSpace(request.Name))
+            {
+                return Results.BadRequest("Nytt filnamn måste anges.");
+            }
             try
             {
                 var file = await FileService.UpdateFileAsync(id, request);
