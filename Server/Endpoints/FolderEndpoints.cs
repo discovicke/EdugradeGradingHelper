@@ -36,7 +36,7 @@ public static class FolderEndpoints
         {
             if(id <= 0)
             {
-                Results.BadRequest("Ogiltigt ID.");
+                return Results.BadRequest("Ogiltigt ID.");
             }
 
             try
