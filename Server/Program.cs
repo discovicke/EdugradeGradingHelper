@@ -16,8 +16,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 var app = builder.Build();
 
-// TODO: skapa Uploads/ om den inte finns vid start
-// Directory.CreateDirectory(Path.Combine(app.Environment.ContentRootPath, "Uploads"));
+// skapa Uploads/ om den inte finns vid start
+if (!Directory.Exists("Uploads"))
+{
+    Directory.CreateDirectory("Uploads");
+}
 
 using(var scope = app.Services.CreateScope())
 {
