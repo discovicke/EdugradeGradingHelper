@@ -13,16 +13,16 @@
         <h4><span class="recent-path">2024 &gt; FIB &gt; </span> <strong>A1:26 </strong><span class="dropdown">▼</span></h4>
       </div>
     <div class="right-header-holder">
-     
+
   <button type="button" (click)="openQuickActions()" class="icon-button">☰</button>
 
 
-    
+
 </div>
   </div>
 
   <div class="scroll-panel">
-    <!-- Här ska searchbar komponenten vara --->
+    <app-searchbar></app-searchbar>
     <div class="search-container"></div>
     <div class="toggle-container">
       <button [class.active]="foldersShown()" (click)="showFolders()">Visa mappar</button>
@@ -46,9 +46,10 @@
     </div>
   </div>
   <div class="footer-container">
+    <app-take-photo></app-take-photo>
     <app-text-note-component></app-text-note-component>
   </div>
-  <app-quickaction 
+  <app-quickaction
 [isOpen]="isQuickActionOpen()"
 (close)="isQuickActionOpen.set(false)"></app-quickaction>
 </div>

@@ -2,7 +2,7 @@
   <div class="note-component-field">
     <form (submit)="saveNote(); $event.preventDefault()" class="note-form">
       <div role="group">
-        <input type="text" [(ngModel)]="currentNote" name="currentNote" placeholder="Snabb-logg / kommentar..."
+        <input type="text" [(ngModel)]="currentNote" name="currentNote" placeholder="Kommentar..."
                required>
         <button type="submit" [disabled]="!currentNote.trim()" class="send-icon-button">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"
