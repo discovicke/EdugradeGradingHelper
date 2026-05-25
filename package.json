@@ -1,0 +1,12 @@
+{
+  "name": "net25-kurs-5-projekt-net25-agile-grupp1",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n server,client -c cyan,green \"dotnet run --project Server\" \"npm start --prefix Client\"",
+    "server": "dotnet run --project Server",
+    "client": "npm start --prefix Client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
