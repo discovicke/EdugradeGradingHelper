@@ -1,18 +1,23 @@
 using Scalar.AspNetCore;
 using Server.Endpoints;
 using Server.Services;
+using Server.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using Backend.Data;
+using Backend.Infrastructure;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
-builder.Services.AddScoped<FolderServices>();
+builder.Services.AddScoped<IFolderService, FolderServiceStub>();
+builder.Services.AddScoped<IFileService, FileServiceStub>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite("Data Source=Infrastructure/app.db"));
 
 
 var app = builder.Build();
+
+// TODO: skapa Uploads/ om den inte finns vid start
+// Directory.CreateDirectory(Path.Combine(app.Environment.ContentRootPath, "Uploads"));
 
 using(var scope = app.Services.CreateScope())
 {
@@ -41,5 +46,6 @@ app.MapGet("/api/health", () =>
 });
 
 FolderEndpoints.ConfigureFolderEndpoints(app);
+FileEndpoints.ConfigureFileEndpoints(app);
 
 app.Run();

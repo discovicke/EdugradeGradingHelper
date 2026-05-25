@@ -1,0 +1,98 @@
+using Server.Dtos;
+using Server.Interfaces;
+
+namespace Server.Endpoints;
+
+public static class FileEndpoints
+{
+    public static void ConfigureFileEndpoints(this WebApplication app)
+    {
+        var group = app.MapGroup("/api/files");
+
+        // TODO - POST: acceptera multipart/form-data med IFormFile, streama till disk, returnera id + createdAt
+        // TODO - använd .DisableAntiforgery() om nödvändigt
+        group.MapPost("/", async (IFileService FileService, CreateFileRequest request) =>
+        {
+            try
+            {
+                var file = await FileService.CreateFileAsync(request);
+                return Results.Created($"/api/files/{file.Id}", new { file.Id, file.CreatedAt });
+            }
+            catch (NotImplementedException)
+            {
+                return Results.StatusCode(501);
+            }
+        });
+
+        // TODO - GET: hämta filmetadata → returnera 404 om inte fil eller folder finns
+        // TODO - lägg till separat GET /{id}/content som streamar filen från disk (Results.Stream/File)
+        group.MapGet("/{id:long}", async (IFileService FileService, long id) =>
+        {
+            try
+            {
+                var file = await FileService.GetFileAsync(id);
+                return file is not null ? Results.Ok(file) : Results.NotFound();
+            }
+            catch (NotImplementedException)
+            {
+                return Results.StatusCode(501);
+            }
+        });
+
+        // TODO - GET: hämta alla filer i en folder (utan innehåll) → returnera lista med id, namn, createdAt, path, parentId
+        group.MapGet("/by-folder/{folderId:long}", async (IFileService FileService, long folderId) =>
+        {
+            try
+            {
+                var files = await FileService.GetFolderFilesAsync(folderId);
+                return Results.Ok(files);
+            }
+            catch (NotImplementedException)
+            {
+                return Results.StatusCode(501);
+            }
+        });
+
+        // TODO - GET: hämta alla filer (utan innehåll) → returnera lista med id, namn, createdAt, path, parentId
+        group.MapGet("/", async (IFileService FileService) =>
+        {
+            try
+            {
+                var files = await FileService.GetAllFilesAsync();
+                return Results.Ok(files);
+            }
+            catch (NotImplementedException)
+            {
+                return Results.StatusCode(501);
+            }
+        });
+
+        // TODO - PUT: uppdatera fil (ENDAST NAMN på filen) → returnera 200 + uppdaterad fil eller 404
+        group.MapPut("/{id:long}", async (IFileService FileService, long id, UpdateFileRequest request) =>
+        {
+            try
+            {
+                var file = await FileService.UpdateFileAsync(id, request);
+                return file is not null ? Results.Ok(file) : Results.NotFound();
+            }
+            catch (NotImplementedException)
+            {
+                return Results.StatusCode(501);
+            }
+        });
+
+        // TODO - DELETE: ta bort fil → returnera 204 eller 404
+        group.MapDelete("/{id:long}", async (IFileService FileService, long id) =>
+        {
+            try
+            {
+                var deleted = await FileService.DeleteFileAsync(id);
+                return deleted ? Results.NoContent() : Results.NotFound();
+            }
+            catch (NotImplementedException)
+            {
+                return Results.StatusCode(501);
+            }
+        });
+    }
+}
