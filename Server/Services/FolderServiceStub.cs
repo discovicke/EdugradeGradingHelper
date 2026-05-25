@@ -1,29 +1,75 @@
 using Backend.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
+using Server.Helpers;
 using Server.Interfaces;
 
 namespace Server.Services;
 
-public class FolderServiceStub : IFolderService
+public class FolderServiceStub(AppDbContext dbContext) : IFolderService
 {
     public Task<FolderResponse> CreateFolderAsync(CreateFolderRequest request)
     {
-        // TODO: validera → bygg Item → dbContext.Items.Add → SaveChangesAsync → mappa svar
         throw new NotImplementedException();
     }
 
-    public Task<FolderResponse?> GetFolderAsync(long id)
+    public async Task<FolderResponse?> GetFolderAsync(long id)
     {
-        // TODO: dbContext.Items.Include(Children).FirstOrDefaultAsync → mappa
-        throw new NotImplementedException();
+        // 1) Hämta root-folder
+        var root = await dbContext.Items
+            .AsNoTracking()
+            .FirstOrDefaultAsync(i => i.Id == id && !i.IsFile);
+
+        if (root is null)
+            return null;
+
+        // 2) Bygg träd med max 2 nivåer ner från aktuell folder
+        // Vid zippning av mappträdet sen så kan vi ta `maxDepth: null` för att nå hela vägen ner till sista barn
+        var tree = await TreeTraversalHelper.BuildTreeAsync<long>(
+            rootId: root.Id,
+            rootName: root.Name,
+            getChildrenAsync: GetChildFoldersAsync,
+            maxDepth: 2);
+
+        // 3) Mappa till FolderResponse rekursivt
+        return ToFolderResponse(tree, parentId: root.ParentId, path: root.Path, createdAt: root.CreatedAt);
     }
 
-    public Task<List<FolderResponse>> GetFolderChildrenAsync(long parentId)
+    public async Task<List<FolderResponse>> GetFolderChildrenAsync(long parentId)
     {
-        // TODO: dbContext.Items.Where(ParentId == parentId).Include(Children).ToListAsync → mappa
-        throw new NotImplementedException();
-    }
+        // Valfritt: kontrollera att parent finns och är folder
+        var parentExists = await dbContext.Items
+            .AsNoTracking()
+            .AnyAsync(i => i.Id == parentId && !i.IsFile);
 
+        if (!parentExists)
+            return new List<FolderResponse>();
+
+        // Hämta direkta barnmappar
+        var directChildren = await dbContext.Items
+            .AsNoTracking()
+            .Where(i => i.ParentId == parentId && !i.IsFile)
+            .Select(i => new { i.Id, i.Name, i.ParentId, i.Path, i.CreatedAt })
+            .ToListAsync();
+
+        var result = new List<FolderResponse>(directChildren.Count);
+
+        foreach (var child in directChildren)
+        {
+            // För /children: depth=1 => barnets direkta barn inkluderas (namn + id osv),
+            // men inte djupare nivåer.
+            var tree = await TreeTraversalHelper.BuildTreeAsync<long>(
+                rootId: child.Id,
+                rootName: child.Name,
+                getChildrenAsync: GetChildFoldersAsync,
+                maxDepth: 1);
+
+            result.Add(ToFolderResponse(tree, child.ParentId, child.Path, child.CreatedAt));
+        }
+
+        return result;
+    }
+    
     public Task<List<FolderResponse>> GetRootFoldersAsync()
     {
         // TODO: dbContext.Items.Where(ParentId == null).Include(Children).ToListAsync → mappa
@@ -40,5 +86,57 @@ public class FolderServiceStub : IFolderService
     {
         // TODO: hämta item → ta bort → SaveChangesAsync → returnera true/false
         throw new NotImplementedException();
+    }
+    
+    private async Task<IReadOnlyCollection<(long Id, string Name)>> GetChildFoldersAsync(long parentId, CancellationToken ct)
+    {
+        var children = await dbContext.Items
+            .AsNoTracking()
+            .Where(i => i.ParentId == parentId && !i.IsFile)
+            .Select(i => new ValueTuple<long, string>(i.Id, i.Name))
+            .ToListAsync(ct);
+
+        return children;
+    }
+
+    private static FolderResponse ToFolderResponse(
+        TreeTraversalHelper.TreeNode<long> node,
+        long? parentId,
+        string path,
+        DateTime createdAt)
+    {
+        // OBS: Just nu har TreeNode bara Id+Name.
+        // För djupare noder saknas CreatedAt/Path/ParentId om vi inte hämtar dessa också.
+        // Därför sätter vi rimliga placeholders på barn tills modellen/helpern utökas.
+        // Eftersom TreeTraversalHelper.TreeNode idag bara innehåller Id + Name, får barnen inte CreatedAt/Path utan placeholders i mappningen ovan.
+        // För produktion bör ni utöka helpern till att bära metadata, t.ex.:
+        // TreeNode<TId, TMeta> där TMeta kan innehålla CreatedAt, Path, ParentId
+        // eller hämta all metadata i getChildrenAsync och lägg i noden
+        var children = node.Children
+            .Select(c => new FolderResponse(
+                Id: c.Id,
+                Name: c.Name,
+                CreatedAt: default,
+                Path: string.Empty,
+                ParentId: node.Id,
+                Children: c.Children.Select(gc => new FolderResponse(
+                    Id: gc.Id,
+                    Name: gc.Name,
+                    CreatedAt: default,
+                    Path: string.Empty,
+                    ParentId: c.Id,
+                    Children: new List<FolderResponse>()
+                )).ToList()
+            ))
+            .ToList();
+
+        return new FolderResponse(
+            Id: node.Id,
+            Name: node.Name,
+            CreatedAt: createdAt,
+            Path: path,
+            ParentId: parentId,
+            Children: children
+        );
     }
 }
