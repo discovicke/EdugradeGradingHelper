@@ -123,11 +123,103 @@ lämnat in uppgifter etc med papper och penna på deltagarlistan han skrivit ut 
 
 ### Retro
 
-**Vad gick bra?**
+**Agenda / Att tänka på**
+
+* Tydliga scopes för sprint 2 och sprint 3 så att vi inte får en shitshow sista veckan pga dålig planering.
+* Code Review innan man tar en ny lapp så inte PR hänger efter.
+* Bättre beskrivningar med exempel och bilder, vilket underlättar förväntan och tydlighet för arbetet som ska göras när
+  man tar en lapp eller läser en PR.
+* Diskutera mera på gruppnivå för att sprida kunskap och ta bättre beslut - hur "scrum" är det dock?
+
+**Vad gick bra?**  
+**Samarbete och stämning** var en genomgående styrka. Gruppen beskriver en hjälpsam, varm atmosfär där alla blir hörda
+och ingen tvekar att be om hjälp när man kört fast. Tilliten i gruppen lyfts som en av de starkaste egenskaperna.  
+**Parprogrammering** fungerade särskilt bra för komplexa uppgifter. Att fler fick ge input på större beslut ökade
+kvaliteten och minskade merge-konflikter tack vare bra löpande kommunikation.  
+**Scrum master och struktur fick beröm**. Möten, anteckningar och dokumentstruktur höll hög klass. Viktor lyfts fram
+för ett moget och lösningsorienterat ledarskap och undvek att skylla på de agila arbetsmetoderna när arbetet krånglade.
+<details>
+<summary> Visa alla svar </summary>
+
+* Bra fördelade grupper.
+* Parprogrammeringen fungerade bra.
+* Parfördelningen var jämn sett till kunskapsnyttjande, bra mix av olika kompetenser.
+* Inte många merge-konflikter, bra kommunikation i gruppen.
+* Bra diskussioner, ökar förståelse för alla.
+* Bra scrum master.
+* Bra fördelning av lappar, lapparna var inte för svåra och det fanns lappar för alla.
+* Det var bra spridning på svåra och lätta lappar vilket gjorde hela gruppen självgående i stora drag.
+* Superbra med parprogrammering för lappar som kräver mer av "större" beslut. Blev tydligare och mer kvalitetssäkrat när
+  fler personer får komma med input.
+* Jobba i par gick bra.
+* Duktiga på att sprida kunskap.
+* Attityden i gruppen var bra, alla hjälpte varandra och det var en bra stämning.
+* Skönt att alla tar ansvar och att vi kan lita på varandra. Om en person fastnar så vet man att den vågar fråga om
+  hjälp, samtidigt som den personen kan förutsätta att den kommer få hjälp. Det är en enorm styrka i den här gruppen!
+* Bra uppdelning på arbetsflödet med parprogrammering.
+* Bra mängd lappar för en första sprint.
+* Bra stämning i gruppen och alla blir hörda.
+* Superbra möten - och anteckings/doc-struktur. Lätt att hitta, tydligt att kolla vid behov. Bra jobbat av scrum master.
+* Det har varit bra att det varit hjälpsam stämning även från personer som inte jobbat med just "min" lapp. Har fått bra
+  stöd vid frågor och krångel.
+* Bra struktur från scrum master.
+* Bra samarbete i gruppen.
+* Bra code reviews med frågor och inputs vid oklarheter eller vid behov av förtydligande.
+* Viktor har varit vuxen och mogen i sitt scrum ledande, tagit tag i problem istället för att klaga och skylla på det
+  agila arbetssättet.
+* Alla i gruppen har varit mogna och ansvarstagande vilket leder till en tillit som är skön att luta sig mot.
+
+</details>
+
 
 **Vad gick mindre bra?**
+<details>
+<summary> Visa alla svar </summary>
+
+* Vi misstolkade kundens behov av offlinestöd vilket orsakade mycket lagd tid på undersökning av hur man ska
+  implementera det.
+* Otur att Marcus var sjuk i starten av projektet, men han gjorde bra ifrån sig trots det.
+* Fler diskussioner i grupp generellt. Ger alla i teamet en större bild av projektet och kunskapen om hur det ska
+  fungera.
+* Lite mer variation i smågrupperna.
+* Vi bör prata om helhetslösningar och flöden innan vi bryter ner det till små aspekter/moduler.
+* Rent generellt en top-to-bottom-process _teoretiskt_ så att man kan härleda vad som behövs istället för att ha massa
+  egna gissningar var för sig.
+
+> "Jag tycker mer om en arbetsfördelning där man jobbar eter ansvarsområde och inte sitter i olika småmoment."
+
+* Issue blev större än vad vi hade tänkt. Vi löste det genom att bryta ut det till fler issues.
+* Bättre förhållande mellan issues - _vad blockar vad?_ Någon form av tidslinje som stöd?
+* Bättre att dela upp vissa lappar till flera då dom blir för stor.
+* Tänka på att göra övertydliga lappar kan underlätta om man kan.
+* Hade varit bra med mer delajerade specar i issues - ibland tar det tid att förstå vad som föräntas och jag behöver
+  fråga den som skrev lappen. Guld med bilder och exempel!
+* Bättre issuestruktur - vad blockar vad?
+* Bättre issuebeskrivningar för att veta vad som förväntas
+* Bättre tidsplanering på issues
+* Se till så att teamstorleken på lappar stämmer överens med att vi är sju stycken, ibland blev folk sysslolösa då de
+  flesta lappar var parprogrammering.
+* Bättre på logikluckor mellan issues så vi undviker att ha hängande issues som inte går att lösa i slutet av sprinten.
+</details>
 
 **Vad förbättrar vi till nästa sprint?**
+
+1. **Planera utefter en tidslinje.**  
+   Vi ska undvika logikluckor som gjorde att issues inte gick att stänga i första sprinten. Vi gör det genom att skapa
+   en tidslinje från
+   var vi är idag och sätta ett slutmål för nästa sprint, sedan planera lapparna som behövs i sprinten för att nå dit.
+
+2. **Bättre specar på vad som gjorts och vad som ska göras.**  
+   Vi ska skriva bättre beskrivningar, med bilder & exempel i både issues, PR samt kommentera i kod.
+
+> Detta för att bättre sprida kunskap på en högre nivå än att behöva läsa koden för att få en översikt.
+
+3. **Skriv din PR -> Code Review -> Ta ny lapp.**  
+   Efter att ha skrivit sin PR efter avslutad issue så ska vi code reviewa öppna PR innan vi tar nya issues, vi vill
+   undvika att PR ligger öppna hela dagar och ha en uppdaterad kodbas så mycket som möjligt.
+
+Viktor tackar för sig och önskar lycka till inför följande sprintar, och Linus tar över som scrum master.
+
 
 ---
 
