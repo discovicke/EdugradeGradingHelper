@@ -34,6 +34,11 @@ public static class FolderEndpoints
         // TODO - GET: hämta folder (inkl. children) → returnera 404 om inte folder finns
         group.MapGet("/{id:long}", async (IFolderService FolderService, long id) =>
         {
+            if(id <= 0)
+            {
+                Results.BadRequest("Ogiltigt ID.");
+            }
+
             try
             {
                 var folder = await FolderService.GetFolderAsync(id);
