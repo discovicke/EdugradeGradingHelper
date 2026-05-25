@@ -12,7 +12,10 @@ public static class FileEndpoints
         // TODO - POST: acceptera multipart/form-data med IFormFile, streama till disk, returnera id + createdAt
         // TODO - använd .DisableAntiforgery() om nödvändigt
         group.MapPost("/", async (IFileService FileService, CreateFileRequest request) =>
-        {
+        {   if(request == null || string.IsNullOrWhiteSpace(request.Name))
+            {
+                return Results.BadRequest("Filnamn saknas eller är ogiltigt.");
+            }
             try
             {
                 var file = await FileService.CreateFileAsync(request);
