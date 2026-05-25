@@ -39,10 +39,40 @@ public class FolderServiceStub : IFolderService
         throw new NotImplementedException();
     }
 
-    public Task<FolderResponse?> UpdateFolderAsync(long id, UpdateFolderRequest request)
+    public async Task<FolderResponse?> UpdateFolderAsync(long id, UpdateFolderRequest request)
     {
         // TODO: hämta item → uppdatera Name/ParentId → SaveChangesAsync → mappa svar
-        throw new NotImplementedException();
+        try
+        {
+            var item = await _dbContext.Items.FirstOrDefaultAsync(i => i.Id == id && !i.IsFile);
+
+             if (item == null)
+            {
+                return null;
+            }
+
+             if (!string.IsNullOrWhiteSpace(request.Name))
+            {
+                item.Name = request.Name;
+            }
+
+             if (request.ParentId.HasValue)
+            {
+                item.ParentId = request.ParentId.Value;
+            }
+
+            await _dbContext.SaveChangesAsync();
+
+            // Viktors mappning här:
+            throw new NotImplementedException("Väntar på Viktors mappning av Item → FolderResponse");
+            //
+           
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException($"Ett fel uppstod vid uppdatering av mapp {id}.", ex);
+        }
+       
     }
 
     public async Task<bool> DeleteFolderAsync(long id)
