@@ -9,7 +9,6 @@ export type activeMenuView =
   | 'createDirectoryView'
   | 'editDirectoryView'
   | 'deleteDirectoryView'
-  | 'takePhotoView'
   | 'deletedInfoView'
 
 export type activeMenuAction =
@@ -17,7 +16,6 @@ export type activeMenuAction =
   | 'showCreateView'
   | 'showEditView'
   | 'showDeleteView'
-  | 'showTakePhotoView'
   | 'showDeletedInfoView'
 
 
@@ -26,7 +24,6 @@ const actionToState: Record<activeMenuAction, activeMenuView> = {
   showCreateView: 'createDirectoryView',
   showEditView: 'editDirectoryView',
   showDeleteView: 'deleteDirectoryView',
-  showTakePhotoView: 'takePhotoView',
   showDeletedInfoView: 'deletedInfoView',
 };
 
@@ -72,10 +69,6 @@ export class Quickaction {
 
   closeMenu() {
     this.close.emit();
-  }
-
-  onFileSelected(event: any) {
-    console.log('Nu har vi valt en fil', event);
   }
 
   onEditSubmit(dirName: string) {
