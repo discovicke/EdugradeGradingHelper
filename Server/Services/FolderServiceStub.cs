@@ -1,11 +1,20 @@
 using Backend.Infrastructure;
 using Server.Dtos;
 using Server.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using Server.Models;
 
 namespace Server.Services;
 
 public class FolderServiceStub : IFolderService
 {
+    private readonly AppDbContext _dbContext;
+
+    public FolderServiceStub(AppDbContext dbContext)
+    {
+        _dbContext = dbContext;
+    }
+
     public Task<FolderResponse> CreateFolderAsync(CreateFolderRequest request)
     {
         // TODO: validera → bygg Item → dbContext.Items.Add → SaveChangesAsync → mappa svar
