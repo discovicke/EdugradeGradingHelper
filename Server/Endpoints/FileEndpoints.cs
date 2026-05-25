@@ -31,6 +31,10 @@ public static class FileEndpoints
         // TODO - lägg till separat GET /{id}/content som streamar filen från disk (Results.Stream/File)
         group.MapGet("/{id:long}", async (IFileService FileService, long id) =>
         {
+            if(id <= 0 )
+            {
+                return Results.BadRequest("Ogiltigt ID.");
+            }
             try
             {
                 var file = await FileService.GetFileAsync(id);
