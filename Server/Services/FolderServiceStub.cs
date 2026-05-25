@@ -113,18 +113,18 @@ public class FolderServiceStub(AppDbContext dbContext) : IFolderService
         // TreeNode<TId, TMeta> där TMeta kan innehålla CreatedAt, Path, ParentId
         // eller hämta all metadata i getChildrenAsync och lägg i noden
         var children = node.Children
-            .Select(c => new FolderResponse(
-                Id: c.Id,
-                Name: c.Name,
+            .Select(child => new FolderResponse(
+                Id: child.Id,
+                Name: child.Name,
                 CreatedAt: default,
                 Path: string.Empty,
                 ParentId: node.Id,
-                Children: c.Children.Select(gc => new FolderResponse(
-                    Id: gc.Id,
-                    Name: gc.Name,
+                Children: child.Children.Select(grandChild => new FolderResponse(
+                    Id: grandChild.Id,
+                    Name: grandChild.Name,
                     CreatedAt: default,
                     Path: string.Empty,
-                    ParentId: c.Id,
+                    ParentId: child.Id,
                     Children: new List<FolderResponse>()
                 )).ToList()
             ))
