@@ -86,6 +86,14 @@ public static class FolderEndpoints
         // TODO - PUT: uppdatera folder → returnera 200 + uppdaterad folder eller 404
         group.MapPut("/{id:long}", async (IFolderService FolderService, long id, UpdateFolderRequest request) =>
         {
+             if(id <= 0)
+            {
+                return Results.BadRequest("Ogiltigt ID");
+            }
+            if (request == null || string.IsNullOrWhiteSpace(request.Name))
+            {
+                return Results.BadRequest("Mappnament får inte vara tomt.");
+            }
             try
             {
                 var folder = await FolderService.UpdateFolderAsync(id, request);
