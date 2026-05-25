@@ -1,3 +1,5 @@
+using System.IO.Pipelines;
+using System.Security.Cryptography.X509Certificates;
 using Server.Dtos;
 using Server.Interfaces;
 
@@ -12,10 +14,16 @@ public static class FolderEndpoints
         // TODO - POST: skapa folder → returnera id + createdAt (ej hela foldern)
         group.MapPost("/", async (IFolderService FolderService, CreateFolderRequest request) =>
         {
+            if(request == null || string.IsNullOrWhiteSpace(request.Name))
+            {
+                return Results.BadRequest("Mappnamn får inte vara tomt.");    
+            }
+
             try
             {
                 var folder = await FolderService.CreateFolderAsync(request);
-                return Results.Created($"/api/folders/{folder.Id}", folder);
+                
+                return Results.Created($"/api/folders/{folder.Id}", new {id = folder.Id, CreatedAt = folder.CreatedAt});
             }
             catch (NotImplementedException)
             {
