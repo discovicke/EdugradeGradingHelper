@@ -40,12 +40,9 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.MapGet("/api/health", () =>
-{
-    return Results.Ok("I'm fine");
-});
+app.MapGet("/api/health", () => Results.Ok("I'm fine"));
 
-FolderEndpoints.ConfigureFolderEndpoints(app);
+app.ConfigureFolderEndpoints();
 FileEndpoints.ConfigureFileEndpoints(app);
 
 app.Run();
