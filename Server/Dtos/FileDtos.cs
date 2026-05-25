@@ -2,7 +2,8 @@ namespace Server.Dtos;
 
 public record CreateFileRequest(
     string Name,
-    long? ParentId
+    long? ParentId,
+    IFormFile File
 );
 
 public record UpdateFileRequest(
@@ -12,9 +13,9 @@ public record UpdateFileRequest(
 
 public record FileResponse(
     long Id,
-    string Name,
+    string? Name,
     DateTime CreatedAt,
-    string Path,
+    string? Path,
     long? ParentId,
     string? ContentUrl
 );

@@ -18,9 +18,9 @@ public static class FileEndpoints
                 var file = await FileService.CreateFileAsync(request);
                 return Results.Created($"/api/files/{file.Id}", new { file.Id, file.CreatedAt });
             }
-            catch (NotImplementedException)
+            catch (Exception)
             {
-                return Results.StatusCode(501);
+                return Results.StatusCode(500);
             }
         });
 
