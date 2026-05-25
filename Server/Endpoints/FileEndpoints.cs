@@ -49,10 +49,14 @@ public static class FileEndpoints
         // TODO - GET: hämta alla filer i en folder (utan innehåll) → returnera lista med id, namn, createdAt, path, parentId
         group.MapGet("/by-folder/{folderId:long}", async (IFileService FileService, long folderId) =>
         {
+            if(folderId <= 0 )
+            {
+                return Results.BadRequest("Ogiltigt mapp-ID.");
+            }
             try
             {
                 var files = await FileService.GetFolderFilesAsync(folderId);
-                return Results.Ok(files);
+                return files is not null ? Results.Ok(files) : Results.NotFound();
             }
             catch (NotImplementedException)
             {
