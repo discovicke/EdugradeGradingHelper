@@ -72,10 +72,18 @@ public async Task<FileResponse?> GetFileAsync(long id)
         );
     }
  
-    public Task<List<FileResponse>> GetFolderFilesAsync(long folderId)
+    public async Task<List<FileResponse>> GetFolderFilesAsync(long parentId)
     {
-        // TODO: hämta Items från db (ParentId == folderId && IsFile) → mappa utan ContentPath (lista)
-        throw new NotImplementedException();
+        var folder = await dbContext.Items.FirstOrDefaultAsync(item => item.Id == parentId && !item.IsFile);
+        if (folder is null)
+            return new List<FileResponse>();
+            
+        return folder.Children.Where(item => item.IsFile).Select(file => new FileResponse(
+            file.Id,
+            file.Name,
+            file.CreatedAt,
+            file.ParentId
+            )).ToList();
     }
  
 /// <summary> Hämtar alla filer </summary>
