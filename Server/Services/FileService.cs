@@ -1,5 +1,4 @@
 using Backend.Infrastructure;
-using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
 using Server.Interfaces;
 using Server.Models;
@@ -10,26 +9,22 @@ public class FileService(AppDbContext dbContext) : IFileService
 {
     public async Task<FileResponse> CreateFileAsync(CreateFileRequest request, IFormFile fileData)
     {
-        if (request.ParentId.HasValue)
-        {
-            var parentExists = await dbContext.Items.AnyAsync(i => i.Id == request.ParentId.Value);
-            if (!parentExists)
-            {
-                throw new KeyNotFoundException($"ParentId {request.ParentId} finns inte i databasen.");
-            }
-        }
+        if (fileData is null)
+            throw new ArgumentException("Fildata saknas.");
 
         var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
+        Directory.CreateDirectory(uploadPath);
 
-        // Här kollar den helt enkelt om det finns en referens till parentId och om inte så antar den att vi vill till _root.
-        var subPath = request.ParentId?.ToString() ?? "_root";
-        var fileName = $"{subPath}/{request.Name}";
-        var finalContentPath = Path.Combine(uploadPath, fileName);
-  
-        // TODO: Se till att den inte kan skapa directories, utan den bara säger NEJEJE! om mappen inte finns.
-        // DEN tillåter dock att lägga saker i specifikt _root ofc.
-        Directory.CreateDirectory(Path.GetDirectoryName(finalContentPath)!); // TODO: Fixa null checken ordentligt istället för att silencea den.
-        
+        var ext = Path.GetExtension(request.Name);
+
+        var tempName = $"{Guid.NewGuid()}{ext}";
+        var tempPath = Path.Combine(uploadPath, tempName);
+
+        await using (var stream = new FileStream(tempPath, FileMode.CreateNew))
+        {
+            await fileData.CopyToAsync(stream);
+        }
+
         var item = new Item
         {
             Name = request.Name,
@@ -37,51 +32,46 @@ public class FileService(AppDbContext dbContext) : IFileService
             ParentId = request.ParentId,
         };
 
-        dbContext.Add(item);
-        await dbContext.SaveChangesAsync();
-
-
-        await using (var stream =
-        new FileStream(finalContentPath, FileMode.CreateNew))
+        try
         {
-            await fileData.CopyToAsync(stream);
+            dbContext.Add(item);
+            await dbContext.SaveChangesAsync();
+        }
+        catch
+        {
+            File.Delete(tempPath);
+            throw;
         }
 
-        return new FileResponse(
-            item.Id,
-            null,
-            item.CreatedAt,
-            null
-        );
+        var finalName = $"{item.Id}{ext}";
+        var finalPath = Path.Combine(uploadPath, finalName);
+        File.Move(tempPath, finalPath);
+
+        return new FileResponse(item.Id, item.Name, item.CreatedAt, item.ParentId);
     }
 
     public Task<FileResponse?> GetFileAsync(long id)
     {
-        // TODO: hämta Item från db (IsFile) → streama filen från disk, returnera FileResponse med ContentPath
         throw new NotImplementedException();
     }
 
     public Task<List<FileResponse>> GetFolderFilesAsync(long folderId)
     {
-        // TODO: hämta Items från db (ParentId == folderId && IsFile) → mappa utan ContentPath (lista)
         throw new NotImplementedException();
     }
 
     public Task<List<FileResponse>> GetAllFilesAsync()
     {
-        // TODO: hämta Items från db (IsFile) → mappa utan ContentPath (lista)
         throw new NotImplementedException();
     }
 
     public Task<FileResponse?> UpdateFileAsync(long id, UpdateFileRequest request)
     {
-        // TODO: hämta item → uppdatera Name/ParentId → SaveChangesAsync → mappa
         throw new NotImplementedException();
     }
 
     public Task<bool> DeleteFileAsync(long id)
     {
-        // TODO: hämta item → ta bort fil från disk + db → SaveChangesAsync → returnera true/false
         throw new NotImplementedException();
     }
 }
