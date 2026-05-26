@@ -4,6 +4,7 @@ using Server.Services;
 using Server.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Backend.Infrastructure;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +36,11 @@ using(var scope = app.Services.CreateScope())
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory(), "Uploads")),
+    RequestPath = "/api/uploads"
+});
 app.UseAntiforgery();
 
 
