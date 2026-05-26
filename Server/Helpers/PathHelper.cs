@@ -1,7 +1,7 @@
 using Backend.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
-namespace Server.Shared;
+namespace Server.Helpers;
 
 /// <summary>
 /// Hjälpklass för att bygga och hantera paths för items (mappar och filer).
