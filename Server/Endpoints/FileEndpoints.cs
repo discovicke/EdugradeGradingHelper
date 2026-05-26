@@ -11,6 +11,8 @@ public static class FileEndpoints
     {
         var group = app.MapGroup("/api/files");
 
+        // TODO - POST: acceptera multipart/form-data med IFormFile, streama till disk, returnera id + createdAt
+        // TODO - använd .DisableAntiforgery() om nödvändigt
         group.MapPost("/", async (IFileService FileService, [FromForm] string name, [FromForm] long? parentId, IFormFile fileData) =>
         {
             try
@@ -32,7 +34,7 @@ public static class FileEndpoints
         // TODO - GET: hämta filmetadata → returnera 404 om inte fil eller folder finns
         group.MapGet("/{id:long}", async (IFileService FileService, long id) =>
         {
-            if(id <= 0 )
+            if (id <= 0)
             {
                 return Results.BadRequest("Ogiltigt ID.");
             }
@@ -59,7 +61,7 @@ public static class FileEndpoints
                 }
                 var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
 
-                var fullPath = Path.Combine(uploadPath, file.Path!);
+                var fullPath = Path.Combine(uploadPath);
                 if (!File.Exists(fullPath)) return Results.NotFound();
 
                 var provider = new FileExtensionContentTypeProvider();
@@ -79,7 +81,7 @@ public static class FileEndpoints
         // TODO - GET: hämta alla filer i en folder (utan innehåll) → returnera lista med id, namn, createdAt, path, parentId
         group.MapGet("/by-folder/{folderId:long}", async (IFileService FileService, long folderId) =>
         {
-            if(folderId <= 0 )
+            if (folderId <= 0)
             {
                 return Results.BadRequest("Ogiltigt mapp-ID.");
             }
@@ -111,9 +113,9 @@ public static class FileEndpoints
         // TODO - PUT: uppdatera fil (ENDAST NAMN på filen) → returnera 200 + uppdaterad fil eller 404
         group.MapPut("/{id:long}", async (IFileService FileService, long id, UpdateFileRequest request) =>
         {
-            if(id <= 0 ) return Results.BadRequest("Ogiltig ID.");
-            
-            if(request == null || string.IsNullOrWhiteSpace(request.Name))
+            if (id <= 0) return Results.BadRequest("Ogiltig ID.");
+
+            if (request == null || string.IsNullOrWhiteSpace(request.Name))
             {
                 return Results.BadRequest("Nytt filnamn måste anges.");
             }
@@ -131,7 +133,7 @@ public static class FileEndpoints
         // TODO - DELETE: ta bort fil → returnera 204 eller 404
         group.MapDelete("/{id:long}", async (IFileService FileService, long id) =>
         {
-            if(id <= 0)
+            if (id <= 0)
             {
                 return Results.BadRequest("Ogiltigt ID.");
             }
