@@ -3,6 +3,7 @@ using Server.Dtos;
 using Server.Interfaces;
 using Server.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace Server.Services;
 
@@ -66,13 +67,13 @@ public class FileService(AppDbContext dbContext) : IFileService
         var files = await dbContext.Items.FirstOrDefaultAsync(file => file.Id == id);
 
         if (files is null)
-            return null;
+            throw new KeyNotFoundException("Filen hittades inte.");
 
         var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
         var fullPath = Path.Combine(uploadPath, files.Id.ToString());
 
         if (!File.Exists(fullPath))
-            return null;
+            throw new KeyNotFoundException("Filen hittades inte.");
 
         return new FileResponse(
             files.Id,
@@ -91,7 +92,7 @@ public class FileService(AppDbContext dbContext) : IFileService
     {
         var folder = await dbContext.Items.FirstOrDefaultAsync(item => item.Id == parentId && !item.IsFile);
         if (folder is null)
-            return new List<FileResponse>();
+            throw new KeyNotFoundException("Mappen hittades inte.");
 
         return folder.Children.Where(item => item.IsFile).Select(file => new FileResponse(
             file.Id,
@@ -108,7 +109,7 @@ public class FileService(AppDbContext dbContext) : IFileService
     {
         var files = await dbContext.Items.Where(file => file.IsFile).ToListAsync();
         if (files is null || !files.Any())
-            return new List<FileResponse>();
+            throw new KeyNotFoundException("Inga filer hittades.");
 
         return files.Select(file => new FileResponse(
             file.Id,
@@ -127,7 +128,7 @@ public class FileService(AppDbContext dbContext) : IFileService
     {
         var item = await dbContext.Items.Where(i => i.Id == request.Id && i.IsFile).FirstOrDefaultAsync();
         if (item is null)
-            return null;
+            throw new KeyNotFoundException("Filen hittades inte.");
 
         item.Name = request.Name;
         item.ParentId = request.ParentId;
@@ -149,7 +150,7 @@ public class FileService(AppDbContext dbContext) : IFileService
     {
         var file = await dbContext.Items.FirstOrDefaultAsync(file => file.Id == id && file.IsFile);
         if (file is null)
-            return false;
+            throw new KeyNotFoundException("Filen hittades inte.");
 
         dbContext.Items.Remove(file);
         await dbContext.SaveChangesAsync();
