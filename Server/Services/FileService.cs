@@ -24,9 +24,9 @@ public class FileService(AppDbContext dbContext) : IFileService
         var subPath = request.ParentId?.ToString() ?? "_root";
         var fileName = $"{subPath}/{request.Name}";
         var finalPath = Path.Combine(uploadPath, fileName);
-  
+
         Directory.CreateDirectory(Path.GetDirectoryName(finalPath)!); // TODO: Fixa null checken ordentligt istället för att silencea den.
-        
+
         var item = new Item
         {
             Name = request.Name,
@@ -55,10 +55,28 @@ public class FileService(AppDbContext dbContext) : IFileService
         );
     }
 
-    public Task<FileResponse?> GetFileAsync(long id)
+    public async Task<FileResponse?> GetFileAsync(long id)
     {
-        // TODO: hämta Item från db (IsFile) → streama filen från disk, returnera FileResponse med ContentUrl
-        throw new NotImplementedException();
+        //TODO gör den kompatibel med CreaFileAsync
+        var files = await dbContext.Items.FirstOrDefaultAsync(file => file.Id == id);
+
+        if (files is null)
+            return null;
+
+        var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
+        var fullPath = Path.Combine(uploadPath, files.Path);
+
+        if (!File.Exists(fullPath))
+            return null;
+
+        return new FileResponse(
+            files.Id,
+            files.Name,
+            files.CreatedAt,
+            files.Path,
+            files.ParentId,
+            $"/api/files/{files.Id}/content"
+        );
     }
 
     public Task<List<FileResponse>> GetFolderFilesAsync(long folderId)

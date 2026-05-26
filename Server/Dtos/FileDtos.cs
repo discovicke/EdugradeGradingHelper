@@ -16,5 +16,5 @@ public record FileResponse(
     DateTime CreatedAt,
     string? Path,
     long? ParentId,
-    string? ContentUrl
+    string? ContentPath
 );
