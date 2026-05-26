@@ -90,7 +90,7 @@ public static class FileEndpoints
             }
             try
             {
-                var file = await FileService.UpdateFileAsync(id, request);
+                var file = await FileService.UpdateFileAsync(request);
                 return file is not null ? Results.Ok(file) : Results.NotFound();
             }
             catch (NotImplementedException)

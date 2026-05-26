@@ -6,12 +6,13 @@ public record CreateFileRequest(
 );
 
 public record UpdateFileRequest(
-    string? Name,
+    long? Id,
+    string Name,
     long? ParentId
 );
 
 public record FileResponse(
-    long Id,
+    long? Id,
     string? Name,
     DateTime CreatedAt,
     long? ParentId

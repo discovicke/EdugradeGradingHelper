@@ -44,7 +44,7 @@ public class FileService(AppDbContext dbContext) : IFileService
             throw;
         }
 
-        var finalName = $"{item.Id}{ext}";
+        var finalName = item.Id.ToString();
         var finalPath = Path.Combine(uploadPath, finalName);
         File.Move(tempPath, finalPath);
 
@@ -92,10 +92,22 @@ public async Task<FileResponse?> GetFileAsync(long id)
             )).ToList();
     }
  
-    public Task<FileResponse?> UpdateFileAsync(long id, UpdateFileRequest request)
+    public async Task<FileResponse?> UpdateFileAsync(UpdateFileRequest request)
     {
-        // TODO: hämta item → uppdatera Name/ParentId → SaveChangesAsync → mappa
-        throw new NotImplementedException();
+        var item = await dbContext.Items.Where(i => i.Id == request.Id && i.IsFile).FirstOrDefaultAsync();
+        if (item is null)
+            return null;
+
+        item.Name = request.Name;
+        item.ParentId = request.ParentId;
+        await dbContext.SaveChangesAsync();
+
+        return new FileResponse(
+            null,
+            item.Name,
+            item.CreatedAt,
+            item.ParentId
+        );
     }
  
     public async Task<bool> DeleteFileAsync(long id)
