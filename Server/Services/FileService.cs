@@ -41,7 +41,6 @@ public class FileService(AppDbContext dbContext) : IFileService
         dbContext.Add(item);
         await dbContext.SaveChangesAsync();
 
-
         await using (var stream =
         new FileStream(finalContentPath, FileMode.CreateNew))
         {
@@ -53,14 +52,13 @@ public class FileService(AppDbContext dbContext) : IFileService
             null,
             item.CreatedAt,
             null,
-            null,
             null
+
         );
     }
 
     public async Task<FileResponse?> GetFileAsync(long id)
     {
-        //TODO gör den kompatibel med CreaFileAsync
         var files = await dbContext.Items.FirstOrDefaultAsync(file => file.Id == id);
 
         if (files is null)
@@ -77,8 +75,7 @@ public class FileService(AppDbContext dbContext) : IFileService
             files.Name,
             files.CreatedAt,
             files.Path,
-            files.ParentId,
-            $"/api/files/{files.Id}/content"
+            files.ParentId
         );
     }
 
@@ -88,10 +85,17 @@ public class FileService(AppDbContext dbContext) : IFileService
         throw new NotImplementedException();
     }
 
-    public Task<List<FileResponse>> GetAllFilesAsync()
+    public async Task<List<FileResponse>> GetAllFilesAsync()
     {
-        // TODO: hämta Items från db (IsFile) → mappa utan ContentPath (lista)
-        throw new NotImplementedException();
+        var files = await dbContext.Items.Where(file => file.IsFile).ToListAsync();
+
+        return files.Select(file => new FileResponse(
+            file.Id,
+            file.Name,
+            file.CreatedAt,
+            file.Path,
+            file.ParentId
+            )).ToList();
     }
 
     public Task<FileResponse?> UpdateFileAsync(long id, UpdateFileRequest request)
