@@ -21,11 +21,14 @@ public class FileService(AppDbContext dbContext) : IFileService
 
         var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
 
+        // Här kollar den helt enkelt om det finns en referens till parentId och om inte så antar den att vi vill till _root.
         var subPath = request.ParentId?.ToString() ?? "_root";
         var fileName = $"{subPath}/{request.Name}";
-        var finalPath = Path.Combine(uploadPath, fileName);
+        var finalContentPath = Path.Combine(uploadPath, fileName);
 
-        Directory.CreateDirectory(Path.GetDirectoryName(finalPath)!); // TODO: Fixa null checken ordentligt istället för att silencea den.
+        // TODO: Se till att den inte kan skapa directories, utan den bara säger NEJEJE! om mappen inte finns.
+        // DEN tillåter dock att lägga saker i specifikt _root ofc.
+        Directory.CreateDirectory(Path.GetDirectoryName(finalContentPath)!); // TODO: Fixa null checken ordentligt istället för att silencea den.
 
         var item = new Item
         {
@@ -40,7 +43,7 @@ public class FileService(AppDbContext dbContext) : IFileService
 
 
         await using (var stream =
-        new FileStream(finalPath, FileMode.CreateNew))
+        new FileStream(finalContentPath, FileMode.CreateNew))
         {
             await fileData.CopyToAsync(stream);
         }
@@ -81,13 +84,13 @@ public class FileService(AppDbContext dbContext) : IFileService
 
     public Task<List<FileResponse>> GetFolderFilesAsync(long folderId)
     {
-        // TODO: hämta Items från db (ParentId == folderId && IsFile) → mappa utan ContentUrl (lista)
+        // TODO: hämta Items från db (ParentId == folderId && IsFile) → mappa utan ContentPath (lista)
         throw new NotImplementedException();
     }
 
     public Task<List<FileResponse>> GetAllFilesAsync()
     {
-        // TODO: hämta Items från db (IsFile) → mappa utan ContentUrl (lista)
+        // TODO: hämta Items från db (IsFile) → mappa utan ContentPath (lista)
         throw new NotImplementedException();
     }
 
