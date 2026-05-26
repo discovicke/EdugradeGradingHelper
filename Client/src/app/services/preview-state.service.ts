@@ -12,8 +12,6 @@ export class PreviewStateService {
 
   fileView = signal<CardItem[]>([]);
 
-  timeLineView = signal('');
-
   addQuickLogFile(noteText: string) {
     const trimmedNote = noteText.trim();
     if (!trimmedNote) {
@@ -21,8 +19,7 @@ export class PreviewStateService {
     }
 
     const newQuickLog: CardItem = {
-      title: 'Snabbkommentar',
-      description: trimmedNote,
+      title: trimmedNote,
       type: 'file',
       extension: 'log',
       createdAt: new Date(),

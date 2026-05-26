@@ -153,6 +153,9 @@ h2 {
 
 .footer-container {
   position: sticky;
+  display: flex;
+  flex-direction: row;
+  gap: 0.5em;
   bottom: 0;
   z-index: 20;
   background: var(--qa-surface-container-high);
