@@ -87,22 +87,22 @@ public static class FolderEndpoints
         group.MapPut("/{id:long}", async (IFolderService FolderService, long id, UpdateFolderRequest request) =>
         {
              if(id <= 0)
-            {
-                return Results.BadRequest("Ogiltigt ID");
-            }
-            if (request == null || string.IsNullOrWhiteSpace(request.Name))
-            {
-                return Results.BadRequest("Mappnament får inte vara tomt.");
-            }
-            try
-            {
-                var folder = await FolderService.UpdateFolderAsync(id, request);
-                return folder is not null ? Results.Ok(folder) : Results.NotFound();
-            }
-            catch (NotImplementedException)
-            {
-                return Results.StatusCode(501);
-            }
+             {
+                 return Results.BadRequest("Ogiltigt ID");
+             }
+             if (request == null || string.IsNullOrWhiteSpace(request.Name))
+             {
+                 return Results.BadRequest("Mappnament får inte vara tomt.");
+             }
+             try
+             {
+                 var folder = await FolderService.UpdateFolderAsync(id, request);
+                 return folder is not null ? Results.Ok(folder) : Results.NotFound();
+             }
+             catch (NotImplementedException)
+             {
+                 return Results.StatusCode(501);
+             }
         });
 
         // TODO - DELETE: ta bort folder → returnera 204 eller 404
