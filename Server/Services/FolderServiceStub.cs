@@ -132,8 +132,29 @@ public class FolderServiceStub(AppDbContext dbContext) : IFolderService
 
     public async Task<bool> DeleteFolderAsync(long id)
     {
-        // TODO: hämta item → ta bort → SaveChangesAsync → returnera true/false
-        throw new NotImplementedException();
+        try
+        {
+            var item = await dbContext.Items
+                .Include(i => i.Children)
+                .FirstOrDefaultAsync(i => i.Id == id && !i.IsFile);
+
+            if (item == null) return false;
+
+            if (item.Children != null && item.Children.Any())
+            {
+                throw new InvalidOperationException($"Mappen '{item.Name}' kan inte raderas eftersom den innehåller filer eller undermappar.");
+            }
+
+            dbContext.Items.Remove(item);
+            await dbContext.SaveChangesAsync();
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException($"Ett fel uppstod vid radering av mapp {id}.", ex);
+        }
+
     }
 
     private async Task<FolderResponse> BuildFolderResponseAsync(FolderProjection folder, int remainingDepth)
