@@ -1,6 +1,7 @@
 using Backend.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
+using Server.Helpers;
 using Server.Interfaces;
 using Server.Models;
 
@@ -71,63 +72,16 @@ public class FolderServiceStub(AppDbContext dbContext) : IFolderService
 
     public async Task<FolderResponse?> UpdateFolderAsync(long id, UpdateFolderRequest request)
     {
-        // TODO: hämta item → uppdatera Name/ParentId → SaveChangesAsync → mappa svar
-        try
-        {
-            var item = await dbContext.Items.FirstOrDefaultAsync(i => i.Id == id && !i.IsFile);
-            if (item == null) return null;
+        var item = await GetFolderEntityAsync(id);
+        if (item is null)
+            return null;
 
-            // Uppdatera namn
-            if (!string.IsNullOrWhiteSpace(request.Name))
-            {
-                item.Name = request.Name;
-            }
+        ApplyNameUpdate(item, request);
+        await ApplyParentUpdateAsync(item, request);
 
-            // Uppdatera parentId och path om det ändras
-            if (request.ParentId.HasValue && request.ParentId.Value != item.ParentId)
-            {
-                item.ParentId = request.ParentId.Value;
-                // PathHelper för att räkna ut den nya path'en
-                item.Path = await Server.Shared.PathHelper.BuildPathAsync(item.ParentId, item.Id, dbContext);
-            }
+        await dbContext.SaveChangesAsync();
 
-            await dbContext.SaveChangesAsync();
-
-            // Bygger svaret med TreeTraversalHelper 
-            Func<long, CancellationToken, Task<IReadOnlyCollection<(long Id, string Name)>>> getChildren = async (parentId, ct) =>
-            {
-                var children = await dbContext.Items
-                     .Where(i => i.ParentId == parentId && !i.IsFile)
-                     .Select(i => new { i.Id, i.Name })
-                     .ToListAsync(ct);
-                return children.Select(c => (c.Id, c.Name)).ToList();
-            };
-
-            var tree = await Server.Helpers.TreeTraversalHelper.BuildTreeAsync(
-                rootId: item.Id,
-                 rootName: item.Name,
-                 getChildrenAsync: getChildren,
-                 maxDepth: 2
-            );
-
-            return Server.Helpers.TreeTraversalHelper.ProjectTree<long, FolderResponse>(tree, (node, children) =>
-            {
-                bool isRoot = node.Id == item.Id;
-                return new FolderResponse(
-                    Id: node.Id,
-                    Name: node.Name,
-                     CreatedAt: isRoot ? item.CreatedAt : default,
-                     Path: isRoot ? item.Path : string.Empty, // Returnerar den nya pathen om den uppdaterades
-                     ParentId: isRoot ? item.ParentId : default,
-                     Children: children.ToList()
-                );
-
-            });
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException($"Ett fel uppstod vid uppdatering av mapp {id}.", ex);
-        }
+        return await GetFolderAsync(id);
     }
 
     public async Task<bool> DeleteFolderAsync(long id)
@@ -180,6 +134,27 @@ public class FolderServiceStub(AppDbContext dbContext) : IFolderService
             folder.Path,
             folder.ParentId,
             children);
+    }
+
+    private Task<Item?> GetFolderEntityAsync(long id)
+    {
+        return dbContext.Items
+            .FirstOrDefaultAsync(i => i.Id == id && !i.IsFile);
+    }
+
+    private static void ApplyNameUpdate(Item item, UpdateFolderRequest request)
+    {
+        if (!string.IsNullOrWhiteSpace(request.Name))
+            item.Name = request.Name;
+    }
+
+    private async Task ApplyParentUpdateAsync(Item item, UpdateFolderRequest request)
+    {
+        if (!request.ParentId.HasValue || request.ParentId.Value == item.ParentId)
+            return;
+
+        item.ParentId = request.ParentId.Value;
+        item.Path = await PathHelper.BuildPathAsync(item.ParentId, item.Id, dbContext);
     }
 
     private Task<FolderProjection?> GetFolderProjectionByIdAsync(long id)
