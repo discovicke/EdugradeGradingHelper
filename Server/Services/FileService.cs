@@ -50,7 +50,7 @@ public class FileService(AppDbContext dbContext) : IFileService
         return new FileResponse(item.Id, item.Name, item.CreatedAt, item.ParentId);
     }
 
-    public Task<FileResponse?> GetFileAsync(long id)
+    public async Task<FileResponse?> GetFileAsync(long id)
     {
         throw new NotImplementedException();
     }
@@ -60,7 +60,7 @@ public class FileService(AppDbContext dbContext) : IFileService
         throw new NotImplementedException();
     }
 
-    public Task<List<FileResponse>> GetAllFilesAsync()
+    public async Task<List<FileResponse>> GetAllFilesAsync()
     {
         throw new NotImplementedException();
     }
@@ -70,7 +70,7 @@ public class FileService(AppDbContext dbContext) : IFileService
         throw new NotImplementedException();
     }
 
-    public Task<bool> DeleteFileAsync(long id)
+    public async Task<bool> DeleteFileAsync(long id)
     {
         throw new NotImplementedException();
     }
