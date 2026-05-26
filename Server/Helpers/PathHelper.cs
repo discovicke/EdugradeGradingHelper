@@ -83,8 +83,11 @@ public static class PathHelper
             return null;
 
         // Om redan lagrad i DB, returnera den
-        if (!string.IsNullOrEmpty(item.Path))
+        // Eftersom vi skippar caching så kommer inte detta användas, kommenterar ut det tills vidare
+        /* 
+            if (!string.IsNullOrEmpty(item.Path))
             return item.Path;
+        */
 
         // Annars beräkna från parent-id
         return await BuildPathAsync(item.ParentId, itemId, db, ct);

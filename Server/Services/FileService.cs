@@ -2,6 +2,7 @@ using Backend.Infrastructure;
 using Server.Dtos;
 using Server.Interfaces;
 using Server.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Server.Services;
 
@@ -50,28 +51,69 @@ public class FileService(AppDbContext dbContext) : IFileService
         return new FileResponse(item.Id, item.Name, item.CreatedAt, item.ParentId);
     }
 
-    public async Task<FileResponse?> GetFileAsync(long id)
+public async Task<FileResponse?> GetFileAsync(long id)
     {
-        throw new NotImplementedException();
+        var files = await dbContext.Items.FirstOrDefaultAsync(file => file.Id == id);
+ 
+        if (files is null)
+            return null;
+ 
+        var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
+        var fullPath = Path.Combine(uploadPath, files.Id.ToString());
+ 
+        if (!File.Exists(fullPath))
+            return null;
+ 
+        return new FileResponse(
+            files.Id,
+            files.Name,
+            files.CreatedAt,
+            files.ParentId
+        );
     }
-
+ 
     public Task<List<FileResponse>> GetFolderFilesAsync(long folderId)
     {
+        // TODO: hämta Items från db (ParentId == folderId && IsFile) → mappa utan ContentPath (lista)
         throw new NotImplementedException();
     }
-
+ 
+/// <summary> Hämtar alla filer </summary>
+ 
     public async Task<List<FileResponse>> GetAllFilesAsync()
     {
-        throw new NotImplementedException();
+        var files = await dbContext.Items.Where(file => file.IsFile).ToListAsync();
+ 
+        return files.Select(file => new FileResponse(
+            file.Id,
+            file.Name,
+            file.CreatedAt,
+            file.ParentId
+            )).ToList();
     }
-
+ 
     public Task<FileResponse?> UpdateFileAsync(long id, UpdateFileRequest request)
     {
+        // TODO: hämta item → uppdatera Name/ParentId → SaveChangesAsync → mappa
         throw new NotImplementedException();
     }
-
+ 
     public async Task<bool> DeleteFileAsync(long id)
     {
-        throw new NotImplementedException();
+        var file = await dbContext.Items.FirstOrDefaultAsync(file => file.Id == id && file.IsFile);
+        if (file is null)
+            return false;
+ 
+        dbContext.Items.Remove(file);
+        await dbContext.SaveChangesAsync();
+ 
+        var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
+        var fullPath = Path.Combine(uploadPath, file.Id.ToString());
+ 
+        if (File.Exists(fullPath))
+        {
+            File.Delete(fullPath);
+        }
+        return true;
     }
 }
