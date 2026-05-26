@@ -35,7 +35,6 @@ public class FileService(AppDbContext dbContext) : IFileService
             Name = request.Name,
             IsFile = true,
             ParentId = request.ParentId,
-            Path = fileName,
         };
 
         dbContext.Add(item);
@@ -52,8 +51,6 @@ public class FileService(AppDbContext dbContext) : IFileService
             item.Id,
             null,
             item.CreatedAt,
-            null,
-            null,
             null
         );
     }
