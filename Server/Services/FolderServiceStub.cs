@@ -12,45 +12,44 @@ public class FolderServiceStub(AppDbContext dbContext) : IFolderService
 
     private const int FolderTreeDepth = 2;
     private const int ChildrenTreeDepth = 1;
-
-
+    
     public async Task<FolderResponse> CreateFolderAsync(CreateFolderRequest request)
     {
         try
         {
-        // Kolla om namnet redan finns i samma parent-mapp
-        var folderExists = await dbContext.Items.AnyAsync(i =>
-            i.ParentId == request.ParentId &&
-            i.Name.ToLower() == request.Name.ToLower() &&
-            !i.IsFile);
+            // Kolla om namnet redan finns i samma parent-mapp
+            var folderExists = await dbContext.Items.AnyAsync(i =>
+                i.ParentId == request.ParentId &&
+                i.Name.ToLower() == request.Name.ToLower() &&
+                !i.IsFile);
 
-        if (folderExists)
-        {
-            throw new InvalidOperationException($"En mapp med namnet '{request.Name}' finns redan på denna plats.");
-        }
+            if (folderExists)
+            {
+                throw new InvalidOperationException($"En mapp med namnet '{request.Name}' finns redan på denna plats.");
+            }
 
-        // Skapa mappen i minnet
-        var item = new Item
-        {
-            Name = request.Name,
-            IsFile = false,
-            ParentId = request.ParentId,
-            CreatedAt = DateTime.UtcNow
-        };
+            // Skapa mappen i minnet
+            var item = new Item
+            {
+                Name = request.Name,
+                IsFile = false,
+                ParentId = request.ParentId,
+                CreatedAt = DateTime.UtcNow
+            };
 
-        // Lägg till och spara första gången för att få ett databas-genererat ID
-        dbContext.Items.Add(item);
-        await dbContext.SaveChangesAsync();
+            // Lägg till och spara första gången för att få ett databas-genererat ID
+            dbContext.Items.Add(item);
+            await dbContext.SaveChangesAsync();
 
-        // Bygg Path baserat på det nya ID't
-        item.Path = await PathHelper.BuildPathAsync(item.ParentId, item.Id, dbContext);
+            // Bygg Path baserat på det nya ID't
+            item.Path = await PathHelper.BuildPathAsync(item.ParentId, item.Id, dbContext);
 
-        // Spara till databasen
-        await dbContext.SaveChangesAsync();
+            // Spara till databasen
+            await dbContext.SaveChangesAsync();
 
-        // Hämta och returnera FolderResponse
-        var response = await GetFolderAsync(item.Id);
-        return response!;
+            // Hämta och returnera FolderResponse
+            var response = await GetFolderAsync(item.Id);
+            return response!;
         }
         catch (InvalidOperationException)
         {
@@ -61,7 +60,6 @@ public class FolderServiceStub(AppDbContext dbContext) : IFolderService
             throw new InvalidOperationException("Ett oväntat fel uppstod när mappen skulle skapas.", ex);
         }
     }
-    
 
     public async Task<FolderResponse?> GetFolderAsync(long id)
     {
