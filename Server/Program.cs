@@ -23,7 +23,7 @@ var app = builder.Build();
 // Skapa Uploads/_root om de inte finns vid start
 Directory.CreateDirectory(Path.Combine(app.Environment.ContentRootPath, "Uploads", "_root"));
 
-using(var scope = app.Services.CreateScope())
+using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.EnsureCreated();
@@ -49,6 +49,6 @@ if (app.Environment.IsDevelopment())
 app.MapGet("/api/health", () => Results.Ok("I'm fine"));
 
 app.ConfigureFolderEndpoints();
-FileEndpoints.ConfigureFileEndpoints(app);
+app.ConfigureFileEndpoints();
 
 app.Run();
