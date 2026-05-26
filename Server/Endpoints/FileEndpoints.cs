@@ -24,6 +24,10 @@ public static class FileEndpoints
             {
                 return Results.Problem(detail: ex.Message, statusCode: 400);
             }
+            catch (ArgumentException ex)
+            {
+                return Results.Problem(detail: ex.Message, statusCode: 400);
+            }
         }).DisableAntiforgery();
 
         // TODO - GET: hämta filmetadata → returnera 404 om inte fil eller folder finns
