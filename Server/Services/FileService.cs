@@ -53,10 +53,13 @@ public class FileService(AppDbContext dbContext) : IFileService
             item.CreatedAt,
             null,
             null
-
         );
     }
 
+    /// <summary>
+    /// Hämtar metadatan från en specifik fil baserat på dess ID. 
+    /// Den returnerar null om filen inte finns eller om den inte är en fil.  
+    /// </summary>
     public async Task<FileResponse?> GetFileAsync(long id)
     {
         var files = await dbContext.Items.FirstOrDefaultAsync(file => file.Id == id);
@@ -78,13 +81,15 @@ public class FileService(AppDbContext dbContext) : IFileService
             files.ParentId
         );
     }
-
     public Task<List<FileResponse>> GetFolderFilesAsync(long folderId)
     {
         // TODO: hämta Items från db (ParentId == folderId && IsFile) → mappa utan ContentPath (lista)
         throw new NotImplementedException();
     }
 
+    /// <summary> 
+    /// Hämtar alla filer, vet inte om vi behöver den just nu men vi får se.
+    ///  </summary>
     public async Task<List<FileResponse>> GetAllFilesAsync()
     {
         var files = await dbContext.Items.Where(file => file.IsFile).ToListAsync();
@@ -104,6 +109,10 @@ public class FileService(AppDbContext dbContext) : IFileService
         throw new NotImplementedException();
     }
 
+    /// <summary>
+    /// Raderar en fil baserat på dess ID. Den tar bort både filen från disk och dess metadata från databasen. 
+    /// Returnerar true om raderingen lyckas
+    /// </summary>
     public async Task<bool> DeleteFileAsync(long id)
     {
         var file = await dbContext.Items.FirstOrDefaultAsync(file => file.Id == id && file.IsFile);
@@ -119,7 +128,6 @@ public class FileService(AppDbContext dbContext) : IFileService
         if (File.Exists(fullPath))
         {
             File.Delete(fullPath);
-
         }
         return true;
     }
