@@ -1,33 +1,69 @@
 using Backend.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
 using Server.Interfaces;
 
 namespace Server.Services;
 
-public class FolderServiceStub : IFolderService
+public class FolderServiceStub(AppDbContext dbContext) : IFolderService
 {
+    private const int FolderTreeDepth = 2;
+    private const int ChildrenTreeDepth = 1;
+
     public Task<FolderResponse> CreateFolderAsync(CreateFolderRequest request)
     {
-        // TODO: validera → bygg Item → dbContext.Items.Add → SaveChangesAsync → mappa svar
         throw new NotImplementedException();
     }
 
-    public Task<FolderResponse?> GetFolderAsync(long id)
+    public async Task<FolderResponse?> GetFolderAsync(long id)
     {
-        // TODO: dbContext.Items.Include(Children).FirstOrDefaultAsync → mappa
-        throw new NotImplementedException();
+        var root = await GetFolderProjectionByIdAsync(id);
+        if (root is null)
+            return null;
+
+        return await BuildFolderResponseAsync(root, FolderTreeDepth);
     }
 
-    public Task<List<FolderResponse>> GetFolderChildrenAsync(long parentId)
+    public async Task<List<FolderResponse>> GetFolderChildrenAsync(long parentId)
     {
-        // TODO: dbContext.Items.Where(ParentId == parentId).Include(Children).ToListAsync → mappa
-        throw new NotImplementedException();
+        var parentExists = await dbContext.Items
+            .AsNoTracking()
+            .AnyAsync(i => i.Id == parentId && !i.IsFile);
+
+        if (!parentExists)
+            return [];
+
+        var directChildren = await GetChildFolderProjectionsAsync(parentId);
+        var result = new List<FolderResponse>(directChildren.Count);
+
+        foreach (var child in directChildren)
+        {
+            var mappedChild = await BuildFolderResponseAsync(child, ChildrenTreeDepth);
+            result.Add(mappedChild);
+        }
+
+        return result;
     }
 
-    public Task<List<FolderResponse>> GetRootFoldersAsync()
+    public async Task<List<FolderResponse>> GetRootFoldersAsync()
     {
-        // TODO: dbContext.Items.Where(ParentId == null).Include(Children).ToListAsync → mappa
-        throw new NotImplementedException();
+        var roots = await dbContext.Items
+            .AsNoTracking()
+            .Where(i => i.ParentId == null && !i.IsFile)
+            .OrderBy(i => i.Name)
+            .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.Path, i.ParentId))
+            .ToListAsync();
+
+        // Root-listan bör vara lättviktig; barn hämtas via GetFolder/GetFolderChildren.
+        return roots
+            .Select(root => new FolderResponse(
+                root.Id,
+                root.Name,
+                root.CreatedAt,
+                root.Path,
+                root.ParentId,
+                []))
+            .ToList();
     }
 
     public Task<FolderResponse?> UpdateFolderAsync(long id, UpdateFolderRequest request)
@@ -41,4 +77,50 @@ public class FolderServiceStub : IFolderService
         // TODO: hämta item → ta bort → SaveChangesAsync → returnera true/false
         throw new NotImplementedException();
     }
+
+    private async Task<FolderResponse> BuildFolderResponseAsync(FolderProjection folder, int remainingDepth)
+    {
+        List<FolderResponse> children = [];
+
+        if (remainingDepth > 0)
+        {
+            var childProjections = await GetChildFolderProjectionsAsync(folder.Id);
+            children = new List<FolderResponse>(childProjections.Count);
+
+            foreach (var child in childProjections)
+            {
+                var childResponse = await BuildFolderResponseAsync(child, remainingDepth - 1);
+                children.Add(childResponse);
+            }
+        }
+
+        return new FolderResponse(
+            folder.Id,
+            folder.Name,
+            folder.CreatedAt,
+            folder.Path,
+            folder.ParentId,
+            children);
+    }
+    
+    private Task<FolderProjection?> GetFolderProjectionByIdAsync(long id)
+    {
+        return dbContext.Items
+            .AsNoTracking()
+            .Where(i => i.Id == id && !i.IsFile)
+            .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.Path, i.ParentId))
+            .FirstOrDefaultAsync();
+    }
+
+    private Task<List<FolderProjection>> GetChildFolderProjectionsAsync(long parentId)
+    {
+        return dbContext.Items
+            .AsNoTracking()
+            .Where(i => i.ParentId == parentId && !i.IsFile)
+            .OrderBy(i => i.Name)
+            .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.Path, i.ParentId))
+            .ToListAsync();
+    }
+
+    private sealed record FolderProjection(long Id, string Name, DateTime CreatedAt, string Path, long? ParentId);
 }

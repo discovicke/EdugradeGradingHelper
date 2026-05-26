@@ -1,0 +1,17 @@
+.qa-option {
+  margin: 0 !important;
+  white-space: nowrap;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  align-self: stretch;
+  min-height: calc(
+    (var(--pico-form-element-spacing-vertical) * 2) + 1.5em
+  );
+
+  padding: 0 12px;
+  border-radius: var(--pico-border-radius);
+  box-sizing: border-box;
+}

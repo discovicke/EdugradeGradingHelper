@@ -10,15 +10,6 @@
           <button class="qa-option" type="button" (click)="setState('showCreateView')">Skapa mapp</button>
           <button class="qa-option" type="button" (click)="setState('showEditView')">Redigera mapp</button>
           <button class="qa-option" type="button" (click)="setState('showDeleteView')">Radera mapp</button>
-          <input
-          #photoInput
-          type="file"
-          accept="image/*"
-          capture="environment"
-          hidden
-          (change)="onFileSelected($event)"
-        />
-          <button class="qa-option" type="button" (click)="photoInput.click()">Ta foto</button>
         </nav>
       }
 
