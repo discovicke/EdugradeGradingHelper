@@ -104,9 +104,23 @@ public class FileService(AppDbContext dbContext) : IFileService
         throw new NotImplementedException();
     }
 
-    public Task<bool> DeleteFileAsync(long id)
+    public async Task<bool> DeleteFileAsync(long id)
     {
-        // TODO: hämta item → ta bort fil från disk + db → SaveChangesAsync → returnera true/false
-        throw new NotImplementedException();
+        var file = await dbContext.Items.FirstOrDefaultAsync(file => file.Id == id && file.IsFile);
+        if (file is null)
+            return false;
+
+        dbContext.Items.Remove(file);
+        await dbContext.SaveChangesAsync();
+
+        var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
+        var fullPath = Path.Combine(uploadPath, file.Path);
+
+        if (File.Exists(fullPath))
+        {
+            File.Delete(fullPath);
+
+        }
+        return true;
     }
 }
