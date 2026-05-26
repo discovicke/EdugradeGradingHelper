@@ -2,15 +2,16 @@ using Backend.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
 using Server.Interfaces;
-using Microsoft.EntityFrameworkCore;
 using Server.Models;
 
 namespace Server.Services;
 
 public class FolderServiceStub(AppDbContext dbContext) : IFolderService
 {
+    
     private const int FolderTreeDepth = 2;
     private const int ChildrenTreeDepth = 1;
+   
 
     public Task<FolderResponse> CreateFolderAsync(CreateFolderRequest request)
     {
@@ -73,7 +74,7 @@ public class FolderServiceStub(AppDbContext dbContext) : IFolderService
         // TODO: hämta item → uppdatera Name/ParentId → SaveChangesAsync → mappa svar
         try
         {
-            var item = await _dbContext.Items.FirstOrDefaultAsync(i => i.Id == id && !i.IsFile);
+            var item = await dbContext.Items.FirstOrDefaultAsync(i => i.Id == id && !i.IsFile);
 
              if (item == null)
             {
@@ -90,7 +91,7 @@ public class FolderServiceStub(AppDbContext dbContext) : IFolderService
                 item.ParentId = request.ParentId.Value;
             }
 
-            await _dbContext.SaveChangesAsync();
+            await dbContext.SaveChangesAsync();
 
             // Viktors mappning här:
             throw new NotImplementedException("Väntar på Viktors mappning av Item → FolderResponse");
