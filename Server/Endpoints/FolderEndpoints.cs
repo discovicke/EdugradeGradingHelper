@@ -1,5 +1,5 @@
-using System.IO.Pipelines;
-using System.Security.Cryptography.X509Certificates;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
 using Server.Interfaces;
 
@@ -7,11 +7,32 @@ namespace Server.Endpoints;
 
 public static class FolderEndpoints
 {
+    private static IResult HandleFolderException(Exception ex)
+    {
+        return ex switch
+        {
+            NotImplementedException => Results.StatusCode(StatusCodes.Status501NotImplemented),
+            ArgumentException argumentException => Results.BadRequest(argumentException.Message),
+            DbUpdateConcurrencyException => Results.NotFound(),
+            DbUpdateException => Results.Problem(
+                title: "Databasen är tillfälligt otillgänglig.",
+                detail: "Kunde inte slutföra databasoperationen. Försök igen om en stund.",
+                statusCode: StatusCodes.Status503ServiceUnavailable),
+            SqliteException => Results.Problem(
+                title: "Databasen är tillfälligt otillgänglig.",
+                detail: "Kunde inte slutföra databasoperationen. Försök igen om en stund.",
+                statusCode: StatusCodes.Status503ServiceUnavailable),
+            _ => Results.Problem(
+                title: "Ett oväntat fel uppstod.",
+                detail: "Något gick fel vid hantering av mappar.",
+                statusCode: StatusCodes.Status500InternalServerError)
+        };
+    }
+
     public static void ConfigureFolderEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/folders");
 
-        // TODO - POST: skapa folder → returnera id + createdAt (ej hela foldern)
         group.MapPost("/", async (IFolderService FolderService, CreateFolderRequest request) =>
         {
             if(request == null || string.IsNullOrWhiteSpace(request.Name))
@@ -25,13 +46,12 @@ public static class FolderEndpoints
                 
                 return Results.Created($"/api/folders/{folder.Id}", new {id = folder.Id, CreatedAt = folder.CreatedAt});
             }
-            catch (NotImplementedException)
+            catch (Exception ex)
             {
-                return Results.StatusCode(501);
+                return HandleFolderException(ex);
             }
         });
 
-        // TODO - GET: hämta folder (inkl. children) → returnera 404 om inte folder finns
         group.MapGet("/{id:long}", async (IFolderService FolderService, long id) =>
         {
             if(id <= 0)
@@ -44,13 +64,12 @@ public static class FolderEndpoints
                 var folder = await FolderService.GetFolderAsync(id);
                 return folder is not null ? Results.Ok(folder) : Results.NotFound();
             }
-            catch (NotImplementedException)
+            catch (Exception ex)
             {
-                return Results.StatusCode(501);
+                return HandleFolderException(ex);
             }
         });
 
-        // TODO - GET: Hämta alla children → returnera 404 om inte folder finns
         group.MapGet("/{id:long}/children", async (IFolderService FolderService, long id) =>
         {
             if(id <= 0)
@@ -60,16 +79,21 @@ public static class FolderEndpoints
 
             try
             {
+                var folder = await FolderService.GetFolderAsync(id);
+                if (folder is null)
+                {
+                    return Results.NotFound();
+                }
+
                 var children = await FolderService.GetFolderChildrenAsync(id);
-                return children is not null ? Results.Ok(children) : Results.NotFound();
+                return Results.Ok(children);
             }
-            catch (NotImplementedException)
+            catch (Exception ex)
             {
-                return Results.StatusCode(501);
+                return HandleFolderException(ex);
             }
         });
 
-        // TODO - GET: Hämta alla root-folders → returnera lista med id, namn, createdAt, path, parentId
         group.MapGet("/", async (IFolderService FolderService) =>
         {
             try
@@ -77,13 +101,12 @@ public static class FolderEndpoints
                 var folders = await FolderService.GetRootFoldersAsync();
                 return Results.Ok(folders);
             }
-            catch (NotImplementedException)
+            catch (Exception ex)
             {
-                return Results.StatusCode(501);
+                return HandleFolderException(ex);
             }
         });
 
-        // TODO - PUT: uppdatera folder → returnera 200 + uppdaterad folder eller 404
         group.MapPut("/{id:long}", async (IFolderService FolderService, long id, UpdateFolderRequest request) =>
         {
              if(id <= 0)
@@ -92,20 +115,19 @@ public static class FolderEndpoints
              }
              if (request == null || string.IsNullOrWhiteSpace(request.Name))
              {
-                 return Results.BadRequest("Mappnament får inte vara tomt.");
+                 return Results.BadRequest("Mappnamnet får inte vara tomt.");
              }
              try
              {
                  var folder = await FolderService.UpdateFolderAsync(id, request);
                  return folder is not null ? Results.Ok(folder) : Results.NotFound();
              }
-             catch (NotImplementedException)
+             catch (Exception ex)
              {
-                 return Results.StatusCode(501);
+                   return HandleFolderException(ex);
              }
         });
 
-        // TODO - DELETE: ta bort folder → returnera 204 eller 404
         group.MapDelete("/{id:long}", async (IFolderService FolderService, long id) =>
         {
             if(id <= 0)
@@ -118,9 +140,9 @@ public static class FolderEndpoints
                 var deleted = await FolderService.DeleteFolderAsync(id);
                 return deleted ? Results.NoContent() : Results.NotFound();
             }
-            catch (NotImplementedException)
+            catch (Exception ex)
             {
-                return Results.StatusCode(501);
+                return HandleFolderException(ex);
             }
         });
     }

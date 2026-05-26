@@ -7,7 +7,7 @@ using Backend.Infrastructure;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
-builder.Services.AddScoped<IFolderService, FolderServiceStub>();
+builder.Services.AddScoped<IFolderService, FolderService>();
 builder.Services.AddScoped<IFileService, FileServiceStub>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -43,6 +43,6 @@ if (app.Environment.IsDevelopment())
 app.MapGet("/api/health", () => Results.Ok("I'm fine"));
 
 app.ConfigureFolderEndpoints();
-FileEndpoints.ConfigureFileEndpoints(app);
+app.ConfigureFileEndpoints();
 
 app.Run();
