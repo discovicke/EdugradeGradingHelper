@@ -8,10 +8,10 @@ namespace Server.Services;
 
 public class FolderServiceStub(AppDbContext dbContext) : IFolderService
 {
-    
+
     private const int FolderTreeDepth = 2;
     private const int ChildrenTreeDepth = 1;
-   
+
 
     public Task<FolderResponse> CreateFolderAsync(CreateFolderRequest request)
     {
@@ -75,34 +75,59 @@ public class FolderServiceStub(AppDbContext dbContext) : IFolderService
         try
         {
             var item = await dbContext.Items.FirstOrDefaultAsync(i => i.Id == id && !i.IsFile);
+            if (item == null) return null;
 
-             if (item == null)
-            {
-                return null;
-            }
-
-             if (!string.IsNullOrWhiteSpace(request.Name))
+            // Uppdatera namn
+            if (!string.IsNullOrWhiteSpace(request.Name))
             {
                 item.Name = request.Name;
             }
 
-             if (request.ParentId.HasValue)
+            // Uppdatera parentId och path om det ändras
+            if (request.ParentId.HasValue && request.ParentId.Value != item.ParentId)
             {
                 item.ParentId = request.ParentId.Value;
+                // PathHelper för att räkna ut den nya path'en
+                item.Path = await Server.Shared.PathHelper.BuildPathAsync(item.ParentId, item.Id, dbContext);
             }
 
             await dbContext.SaveChangesAsync();
 
-            // Viktors mappning här:
-            throw new NotImplementedException("Väntar på Viktors mappning av Item → FolderResponse");
-            //
-           
+            // Bygger svaret med TreeTraversalHelper 
+            Func<long, CancellationToken, Task<IReadOnlyCollection<(long Id, string Name)>>> getChildren = async (parentId, ct) =>
+            {
+                var children = await dbContext.Items
+                     .Where(i => i.ParentId == parentId && !i.IsFile)
+                     .Select(i => new { i.Id, i.Name })
+                     .ToListAsync(ct);
+                return children.Select(c => (c.Id, c.Name)).ToList();
+            };
+
+            var tree = await Server.Helpers.TreeTraversalHelper.BuildTreeAsync(
+                rootId: item.Id,
+                 rootName: item.Name,
+                 getChildrenAsync: getChildren,
+                 maxDepth: 2
+            );
+
+            return Server.Helpers.TreeTraversalHelper.ProjectTree<long, FolderResponse>(tree, (node, children) =>
+            {
+                bool isRoot = node.Id == item.Id;
+                return new FolderResponse(
+                    Id: node.Id,
+                    Name: node.Name,
+                     CreatedAt: isRoot ? item.CreatedAt : default,
+                     Path: isRoot ? item.Path : string.Empty, // Returnerar den nya pathen om den uppdaterades
+                     ParentId: isRoot ? item.ParentId : default,
+                     Children: children.ToList()
+                );
+
+            });
         }
         catch (Exception ex)
         {
             throw new InvalidOperationException($"Ett fel uppstod vid uppdatering av mapp {id}.", ex);
         }
-       
     }
 
     public async Task<bool> DeleteFolderAsync(long id)
@@ -135,7 +160,7 @@ public class FolderServiceStub(AppDbContext dbContext) : IFolderService
             folder.ParentId,
             children);
     }
-    
+
     private Task<FolderProjection?> GetFolderProjectionByIdAsync(long id)
     {
         return dbContext.Items
