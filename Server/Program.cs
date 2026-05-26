@@ -4,11 +4,15 @@ using Server.Services;
 using Server.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Backend.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<IFolderService, FolderService>();
-builder.Services.AddScoped<IFileService, FileServiceStub>();
+builder.Services.AddScoped<IFileService, FileService>();
+builder.Services.AddAntiforgery();
+
+
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite("Data Source=Infrastructure/app.db"));
@@ -19,7 +23,7 @@ var app = builder.Build();
 // Skapa Uploads/_root om de inte finns vid start
 Directory.CreateDirectory(Path.Combine(app.Environment.ContentRootPath, "Uploads", "_root"));
 
-using(var scope = app.Services.CreateScope())
+using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.EnsureCreated();
@@ -27,6 +31,8 @@ using(var scope = app.Services.CreateScope())
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
+app.UseAntiforgery();
+
 
 app.MapFallbackToFile("index.html");
 

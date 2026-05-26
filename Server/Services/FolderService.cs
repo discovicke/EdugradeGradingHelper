@@ -42,7 +42,7 @@ public class FolderService(AppDbContext dbContext) : IFolderService
             await dbContext.SaveChangesAsync();
 
             // Bygg Path baserat på det nya ID't
-            item.Path = await PathHelper.BuildPathAsync(item.ParentId, item.Id, dbContext);
+            // item.Path = await PathHelper.BuildPathAsync(item.ParentId, item.Id, dbContext);
 
             // Spara till databasen
             await dbContext.SaveChangesAsync();
@@ -97,7 +97,7 @@ public class FolderService(AppDbContext dbContext) : IFolderService
             .AsNoTracking()
             .Where(i => i.ParentId == null && !i.IsFile)
             .OrderBy(i => i.Name)
-            .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.Path, i.ParentId))
+            .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
             .ToListAsync();
 
         // Root-listan bör vara lättviktig; barn hämtas via GetFolder/GetFolderChildren.
@@ -106,7 +106,6 @@ public class FolderService(AppDbContext dbContext) : IFolderService
                 root.Id,
                 root.Name,
                 root.CreatedAt,
-                root.Path,
                 root.ParentId,
                 []))
             .ToList();
@@ -173,7 +172,6 @@ public class FolderService(AppDbContext dbContext) : IFolderService
             folder.Id,
             folder.Name,
             folder.CreatedAt,
-            folder.Path,
             folder.ParentId,
             children);
     }
@@ -196,7 +194,7 @@ public class FolderService(AppDbContext dbContext) : IFolderService
             return;
 
         item.ParentId = request.ParentId.Value;
-        item.Path = await PathHelper.BuildPathAsync(item.ParentId, item.Id, dbContext);
+        // item.Path = await PathHelper.BuildPathAsync(item.ParentId, item.Id, dbContext);
     }
 
     private Task<FolderProjection?> GetFolderProjectionByIdAsync(long id)
@@ -204,7 +202,7 @@ public class FolderService(AppDbContext dbContext) : IFolderService
         return dbContext.Items
             .AsNoTracking()
             .Where(i => i.Id == id && !i.IsFile)
-            .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.Path, i.ParentId))
+            .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
             .FirstOrDefaultAsync();
     }
 
@@ -214,9 +212,9 @@ public class FolderService(AppDbContext dbContext) : IFolderService
             .AsNoTracking()
             .Where(i => i.ParentId == parentId && !i.IsFile)
             .OrderBy(i => i.Name)
-            .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.Path, i.ParentId))
+            .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
             .ToListAsync();
     }
 
-    private sealed record FolderProjection(long Id, string Name, DateTime CreatedAt, string Path, long? ParentId);
+    private sealed record FolderProjection(long Id, string Name, DateTime CreatedAt, long? ParentId);
 }

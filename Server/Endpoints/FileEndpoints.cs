@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.StaticFiles;
 using Server.Dtos;
 using Server.Interfaces;
 
@@ -11,27 +13,28 @@ public static class FileEndpoints
 
         // TODO - POST: acceptera multipart/form-data med IFormFile, streama till disk, returnera id + createdAt
         // TODO - använd .DisableAntiforgery() om nödvändigt
-        group.MapPost("/", async (IFileService FileService, CreateFileRequest request) =>
-        {   if(request == null || string.IsNullOrWhiteSpace(request.Name))
-            {
-                return Results.BadRequest("Filnamn saknas eller är ogiltigt.");
-            }
+        group.MapPost("/", async (IFileService FileService, [FromForm] string name, [FromForm] long? parentId, IFormFile fileData) =>
+        {
             try
             {
-                var file = await FileService.CreateFileAsync(request);
+                var request = new CreateFileRequest(name, parentId);
+                var file = await FileService.CreateFileAsync(request, fileData);
                 return Results.Created($"/api/files/{file.Id}", new { file.Id, file.CreatedAt });
             }
-            catch (NotImplementedException)
+            catch (KeyNotFoundException ex)
             {
-                return Results.StatusCode(501);
+                return Results.Problem(detail: ex.Message, statusCode: 400);
             }
-        });
+            catch (ArgumentException ex)
+            {
+                return Results.Problem(detail: ex.Message, statusCode: 400);
+            }
+        }).DisableAntiforgery();
 
         // TODO - GET: hämta filmetadata → returnera 404 om inte fil eller folder finns
-        // TODO - lägg till separat GET /{id}/content som streamar filen från disk (Results.Stream/File)
         group.MapGet("/{id:long}", async (IFileService FileService, long id) =>
         {
-            if(id <= 0 )
+            if (id <= 0)
             {
                 return Results.BadRequest("Ogiltigt ID.");
             }
@@ -46,10 +49,39 @@ public static class FileEndpoints
             }
         });
 
+        // TODO - lägg till separat GET /{id}/content som streamar filen från disk (Results.Stream/File)
+        group.MapGet("/{id:long}/content", async (IFileService FileService, long id) =>
+        {
+            try
+            {
+                var file = await FileService.GetFileAsync(id);
+                if (file is null)
+                {
+                    return Results.NotFound();
+                }
+                var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
+
+                var fullPath = Path.Combine(uploadPath);
+                if (!File.Exists(fullPath)) return Results.NotFound();
+
+                var provider = new FileExtensionContentTypeProvider();
+                if (!provider.TryGetContentType(fullPath, out var contentType))
+                {
+                    contentType = "application/octet-stream";
+                }
+                var stream = File.OpenRead(fullPath);
+                return Results.Stream(stream, contentType);
+            }
+            catch
+            {
+                return Results.StatusCode(501);
+            }
+        });
+
         // TODO - GET: hämta alla filer i en folder (utan innehåll) → returnera lista med id, namn, createdAt, path, parentId
         group.MapGet("/by-folder/{folderId:long}", async (IFileService FileService, long folderId) =>
         {
-            if(folderId <= 0 )
+            if (folderId <= 0)
             {
                 return Results.BadRequest("Ogiltigt mapp-ID.");
             }
@@ -81,15 +113,15 @@ public static class FileEndpoints
         // TODO - PUT: uppdatera fil (ENDAST NAMN på filen) → returnera 200 + uppdaterad fil eller 404
         group.MapPut("/{id:long}", async (IFileService FileService, long id, UpdateFileRequest request) =>
         {
-            if(id <= 0 ) return Results.BadRequest("Ogiltig ID.");
-            
-            if(request == null || string.IsNullOrWhiteSpace(request.Name))
+            if (id <= 0) return Results.BadRequest("Ogiltig ID.");
+
+            if (request == null || string.IsNullOrWhiteSpace(request.Name))
             {
                 return Results.BadRequest("Nytt filnamn måste anges.");
             }
             try
             {
-                var file = await FileService.UpdateFileAsync(id, request);
+                var file = await FileService.UpdateFileAsync(request);
                 return file is not null ? Results.Ok(file) : Results.NotFound();
             }
             catch (NotImplementedException)
@@ -101,7 +133,7 @@ public static class FileEndpoints
         // TODO - DELETE: ta bort fil → returnera 204 eller 404
         group.MapDelete("/{id:long}", async (IFileService FileService, long id) =>
         {
-            if(id <= 0)
+            if (id <= 0)
             {
                 return Results.BadRequest("Ogiltigt ID.");
             }
