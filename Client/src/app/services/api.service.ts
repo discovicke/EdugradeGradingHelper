@@ -5,7 +5,10 @@ import { firstValueFrom } from 'rxjs';
 export interface Folder {
   id: number;
   name: string;
+  createdAt: Date;
   path: string;
+  parentId: number;
+  children: Folder[];
 }
 
 @Injectable({
@@ -23,7 +26,7 @@ export class ApiService {
 
     const folder = await firstValueFrom(
       this.http.post<Folder>(
-        '/api/folder',
+        '/api/folders',
         { name: folderName }
       )
     );
@@ -31,5 +34,18 @@ export class ApiService {
     return folder;
   }
 
+  async getRootFolders(): Promise<Folder[]> {
+
+    const folders = await firstValueFrom(this.http.get<Folder[]>(
+        '/api/folders',
+      )
+    );
+
+    if (folders.length === 0) {
+      return [];
+    }
+
+    return folders;
+  }
 
 }
