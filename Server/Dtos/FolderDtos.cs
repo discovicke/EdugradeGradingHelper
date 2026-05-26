@@ -14,7 +14,6 @@ public record FolderResponse(
     long Id,
     string Name,
     DateTime CreatedAt,
-    string Path,
     long? ParentId,
     List<FolderResponse>? Children
 );

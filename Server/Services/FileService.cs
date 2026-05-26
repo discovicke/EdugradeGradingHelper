@@ -1,57 +1,58 @@
 using Backend.Infrastructure;
-using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
 using Server.Interfaces;
 using Server.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Server.Services;
 
 public class FileService(AppDbContext dbContext) : IFileService
 {
+
+    /// <summary>
+    /// Skapar en ny fil. Den tar emot en CreateFileRequest som innehåller namnet på filen och dess parentId, samt själva filströmmen som en IFormFile.
+    /// Filen sparas på disk i en mapp som heter Uploads, dess metadata sparas i databasen, returnerar filen id och createdAt.
+    /// </summary>
     public async Task<FileResponse> CreateFileAsync(CreateFileRequest request, IFormFile fileData)
     {
-        if (request.ParentId.HasValue)
-        {
-            var parentExists = await dbContext.Items.AnyAsync(i => i.Id == request.ParentId.Value);
-            if (!parentExists)
-            {
-                throw new KeyNotFoundException($"ParentId {request.ParentId} finns inte i databasen.");
-            }
-        }
+        if (fileData is null)
+            throw new ArgumentException("Fildata saknas.");
 
         var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
+        Directory.CreateDirectory(uploadPath);
 
-        // Här kollar den helt enkelt om det finns en referens till parentId och om inte så antar den att vi vill till _root.
-        var subPath = request.ParentId?.ToString() ?? "_root";
-        var fileName = $"{subPath}/{request.Name}";
-        var finalContentPath = Path.Combine(uploadPath, fileName);
+        var ext = Path.GetExtension(request.Name);
 
-        // TODO: Se till att den inte kan skapa directories, utan den bara säger NEJEJE! om mappen inte finns.
-        // DEN tillåter dock att lägga saker i specifikt _root ofc.
-        Directory.CreateDirectory(Path.GetDirectoryName(finalContentPath)!); // TODO: Fixa null checken ordentligt istället för att silencea den.
+        var tempName = $"{Guid.NewGuid()}{ext}";
+        var tempPath = Path.Combine(uploadPath, tempName);
+
+        await using (var stream = new FileStream(tempPath, FileMode.CreateNew))
+        {
+            await fileData.CopyToAsync(stream);
+        }
 
         var item = new Item
         {
             Name = request.Name,
             IsFile = true,
             ParentId = request.ParentId,
-            Path = fileName,
         };
 
-        dbContext.Add(item);
-        await dbContext.SaveChangesAsync();
-
-        await using (var stream =
-        new FileStream(finalContentPath, FileMode.CreateNew))
+        try
         {
-            await fileData.CopyToAsync(stream);
+            dbContext.Add(item);
+            await dbContext.SaveChangesAsync();
+        }
+        catch
+        {
+            File.Delete(tempPath);
+            throw;
         }
 
         return new FileResponse(
             item.Id,
             null,
             item.CreatedAt,
-            null,
             null
         );
     }
@@ -68,7 +69,7 @@ public class FileService(AppDbContext dbContext) : IFileService
             return null;
 
         var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
-        var fullPath = Path.Combine(uploadPath, files.Path);
+        var fullPath = Path.Combine(uploadPath, files.Id.ToString());
 
         if (!File.Exists(fullPath))
             return null;
@@ -77,14 +78,27 @@ public class FileService(AppDbContext dbContext) : IFileService
             files.Id,
             files.Name,
             files.CreatedAt,
-            files.Path,
             files.ParentId
         );
     }
-    public Task<List<FileResponse>> GetFolderFilesAsync(long folderId)
+
+    /// <summary>
+    /// Hämtar alla filer som finns i en specifik folder baserat på folderns ID. Returnerar en lista med filernas metadatan. 
+    /// Returnerar en tom lista om foldern inte finns eller om den inte innehåller några filer.
+    /// </summary>
+
+    public async Task<List<FileResponse>> GetFolderFilesAsync(long parentId)
     {
-        // TODO: hämta Items från db (ParentId == folderId && IsFile) → mappa utan ContentPath (lista)
-        throw new NotImplementedException();
+        var folder = await dbContext.Items.FirstOrDefaultAsync(item => item.Id == parentId && !item.IsFile);
+        if (folder is null)
+            return new List<FileResponse>();
+
+        return folder.Children.Where(item => item.IsFile).Select(file => new FileResponse(
+            file.Id,
+            file.Name,
+            file.CreatedAt,
+            file.ParentId
+            )).ToList();
     }
 
     /// <summary> 
@@ -93,20 +107,38 @@ public class FileService(AppDbContext dbContext) : IFileService
     public async Task<List<FileResponse>> GetAllFilesAsync()
     {
         var files = await dbContext.Items.Where(file => file.IsFile).ToListAsync();
+        if (files is null || !files.Any())
+            return new List<FileResponse>();
 
         return files.Select(file => new FileResponse(
             file.Id,
             file.Name,
             file.CreatedAt,
-            file.Path,
             file.ParentId
             )).ToList();
     }
 
-    public Task<FileResponse?> UpdateFileAsync(long id, UpdateFileRequest request)
+    /// <summary>
+    /// Uppdaterar en fil baserat på dess ID. Och returnerar namnet och parentId. 
+    /// Returnerar null om filen inte finns eller om den inte är en fil.
+    /// </summary>
+
+    public async Task<FileResponse?> UpdateFileAsync(UpdateFileRequest request)
     {
-        // TODO: hämta item → uppdatera Name/ParentId → SaveChangesAsync → mappa
-        throw new NotImplementedException();
+        var item = await dbContext.Items.Where(i => i.Id == request.Id && i.IsFile).FirstOrDefaultAsync();
+        if (item is null)
+            return null;
+
+        item.Name = request.Name;
+        item.ParentId = request.ParentId;
+        await dbContext.SaveChangesAsync();
+
+        return new FileResponse(
+            null,
+            item.Name,
+            item.CreatedAt,
+            item.ParentId
+        );
     }
 
     /// <summary>
@@ -123,7 +155,7 @@ public class FileService(AppDbContext dbContext) : IFileService
         await dbContext.SaveChangesAsync();
 
         var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
-        var fullPath = Path.Combine(uploadPath, file.Path);
+        var fullPath = Path.Combine(uploadPath, file.Id.ToString());
 
         if (File.Exists(fullPath))
         {

@@ -8,7 +8,7 @@ using Backend.Infrastructure;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
-builder.Services.AddScoped<IFolderService, FolderServiceStub>();
+builder.Services.AddScoped<IFolderService, FolderService>();
 builder.Services.AddScoped<IFileService, FileService>();
 builder.Services.AddAntiforgery();
 
@@ -20,12 +20,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 var app = builder.Build();
 
-
-// skapa Uploads/ om den inte finns vid start
-if (!Directory.Exists("Uploads"))
-{
-    Directory.CreateDirectory("Uploads");
-}
+// Skapa Uploads/_root om de inte finns vid start
+Directory.CreateDirectory(Path.Combine(app.Environment.ContentRootPath, "Uploads", "_root"));
 
 using(var scope = app.Services.CreateScope())
 {
@@ -50,12 +46,9 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.MapGet("/api/health", () =>
-{
-    return Results.Ok("I'm fine");
-});
+app.MapGet("/api/health", () => Results.Ok("I'm fine"));
 
-FolderEndpoints.ConfigureFolderEndpoints(app);
+app.ConfigureFolderEndpoints();
 FileEndpoints.ConfigureFileEndpoints(app);
 
 app.Run();
