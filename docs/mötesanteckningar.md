@@ -228,9 +228,9 @@ Viktor tackar för sig och önskar lycka till inför följande sprintar, och Lin
 **Scrum master:** Marcus Löf
 
 ### Sprintplanering
-
-#### Måndag (2026-06-01)
-
+Planerat upp sprint 2, vi har plockat från backlog och lagt in i aktuell sprint där vi satt labels och milestone på det vi tror att vi hinner på sprint 2, räknat på ca 190 timmar arbetstid. 
+#### Måndag (2026-05-25)
+sprintplanering plockat lappar från backlog samt gjort en tidsline för att se arbetsflöde och vilka lappar som har kopplingar till varandra. 
 ### Frågor till Johan
 
 ### Frågor till Oscar
@@ -241,13 +241,13 @@ Viktor tackar för sig och önskar lycka till inför följande sprintar, och Lin
 
 | Person            | Gjorde igår | Gör idag | Blockers |
 |-------------------|-------------|----------|----------|
-| André Pontén      |             |          |          |
-| Astrid Skoglund   |             |          |          |
-| Christian Gennari |             |          |          |
-| Linus Lönn        |             |          |          |
-| Marcus Löf        |             |          |          |
-| Mathilda Elfström |             |          |          |
-| Viktor Johansson  |             |          |          |
+| André Pontén      |folderservice| Kodreview innan ny lapp| påbörjat ej hunnit klart.|
+| Astrid Skoglund   |snabbkommentar lapp, flyttat kamera ikon, searchbar| spike röst/til text, checklista| promblem med styling pico.|
+| Christian Gennari |fileservice / ladda upp fil| kolla igenom fileservice så koden stämmer.|--|
+| Linus Lönn        |fileservice| skriva klart fileservice| inget just nu|
+| Marcus Löf        |Endpoints för folder och files|map state| folderservice måste bli klar först|
+| Mathilda Elfström |fileservice|forstätta med fileservice|--|
+| Viktor Johansson  |folderservice, metod bygger upp mappträdet, get för folder| forstsätta med folderservice så klar|--|
 
 #### Onsdag (2026-05-27)
 
