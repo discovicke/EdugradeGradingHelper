@@ -1,18 +1,64 @@
 using Backend.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
+using Server.Helpers;
 using Server.Interfaces;
+using Server.Models;
 
 namespace Server.Services;
 
 public class FolderService(AppDbContext dbContext) : IFolderService
 {
+
     private const int FolderTreeDepth = 2;
     private const int ChildrenTreeDepth = 1;
-
-    public Task<FolderResponse> CreateFolderAsync(CreateFolderRequest request)
+    
+    public async Task<FolderResponse> CreateFolderAsync(CreateFolderRequest request)
     {
-        throw new NotImplementedException();
+        try
+        {
+            // Kolla om namnet redan finns i samma parent-mapp
+            var folderExists = await dbContext.Items.AnyAsync(i =>
+                i.ParentId == request.ParentId &&
+                i.Name.ToLower() == request.Name.ToLower() &&
+                !i.IsFile);
+
+            if (folderExists)
+            {
+                throw new InvalidOperationException($"En mapp med namnet '{request.Name}' finns redan på denna plats.");
+            }
+
+            // Skapa mappen i minnet
+            var item = new Item
+            {
+                Name = request.Name,
+                IsFile = false,
+                ParentId = request.ParentId,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            // Lägg till och spara första gången för att få ett databas-genererat ID
+            dbContext.Items.Add(item);
+            await dbContext.SaveChangesAsync();
+
+            // Bygg Path baserat på det nya ID't
+            // item.Path = await PathHelper.BuildPathAsync(item.ParentId, item.Id, dbContext);
+
+            // Spara till databasen
+            await dbContext.SaveChangesAsync();
+
+            // Hämta och returnera FolderResponse
+            var response = await GetFolderAsync(item.Id);
+            return response!;
+        }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException("Ett oväntat fel uppstod när mappen skulle skapas.", ex);
+        }
     }
 
     public async Task<FolderResponse?> GetFolderAsync(long id)
@@ -60,22 +106,50 @@ public class FolderService(AppDbContext dbContext) : IFolderService
                 root.Id,
                 root.Name,
                 root.CreatedAt,
-
                 root.ParentId,
                 []))
             .ToList();
     }
 
-    public Task<FolderResponse?> UpdateFolderAsync(long id, UpdateFolderRequest request)
+    public async Task<FolderResponse?> UpdateFolderAsync(long id, UpdateFolderRequest request)
     {
-        // TODO: hämta item → uppdatera Name/ParentId → SaveChangesAsync → mappa svar
-        throw new NotImplementedException();
+        var item = await GetFolderEntityAsync(id);
+        if (item is null)
+            return null;
+
+        ApplyNameUpdate(item, request);
+        await ApplyParentUpdateAsync(item, request);
+
+        await dbContext.SaveChangesAsync();
+
+        return await GetFolderAsync(id);
     }
 
-    public Task<bool> DeleteFolderAsync(long id)
+    public async Task<bool> DeleteFolderAsync(long id)
     {
-        // TODO: hämta item → ta bort → SaveChangesAsync → returnera true/false
-        throw new NotImplementedException();
+        try
+        {
+            var item = await dbContext.Items
+                .Include(i => i.Children)
+                .FirstOrDefaultAsync(i => i.Id == id && !i.IsFile);
+
+            if (item == null) return false;
+
+            if (item.Children != null && item.Children.Any())
+            {
+                throw new InvalidOperationException($"Mappen '{item.Name}' kan inte raderas eftersom den innehåller filer eller undermappar.");
+            }
+
+            dbContext.Items.Remove(item);
+            await dbContext.SaveChangesAsync();
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException($"Ett fel uppstod vid radering av mapp {id}.", ex);
+        }
+
     }
 
     private async Task<FolderResponse> BuildFolderResponseAsync(FolderProjection folder, int remainingDepth)
@@ -101,7 +175,28 @@ public class FolderService(AppDbContext dbContext) : IFolderService
             folder.ParentId,
             children);
     }
-    
+
+    private Task<Item?> GetFolderEntityAsync(long id)
+    {
+        return dbContext.Items
+            .FirstOrDefaultAsync(i => i.Id == id && !i.IsFile);
+    }
+
+    private static void ApplyNameUpdate(Item item, UpdateFolderRequest request)
+    {
+        if (!string.IsNullOrWhiteSpace(request.Name))
+            item.Name = request.Name;
+    }
+
+    private async Task ApplyParentUpdateAsync(Item item, UpdateFolderRequest request)
+    {
+        if (!request.ParentId.HasValue || request.ParentId.Value == item.ParentId)
+            return;
+
+        item.ParentId = request.ParentId.Value;
+        // item.Path = await PathHelper.BuildPathAsync(item.ParentId, item.Id, dbContext);
+    }
+
     private Task<FolderProjection?> GetFolderProjectionByIdAsync(long id)
     {
         return dbContext.Items
