@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.StaticFiles;
 using Server.Dtos;
 using Server.Interfaces;
 
@@ -27,7 +28,6 @@ public static class FileEndpoints
         }).DisableAntiforgery();
 
         // TODO - GET: hämta filmetadata → returnera 404 om inte fil eller folder finns
-        // TODO - lägg till separat GET /{id}/content som streamar filen från disk (Results.Stream/File)
         group.MapGet("/{id:long}", async (IFileService FileService, long id) =>
         {
             try
@@ -36,6 +36,35 @@ public static class FileEndpoints
                 return file is not null ? Results.Ok(file) : Results.NotFound();
             }
             catch (NotImplementedException)
+            {
+                return Results.StatusCode(501);
+            }
+        });
+
+        // TODO - lägg till separat GET /{id}/content som streamar filen från disk (Results.Stream/File)
+        group.MapGet("/{id:long}/content", async (IFileService FileService, long id) =>
+        {
+            try
+            {
+                var file = await FileService.GetFileAsync(id);
+                if (file is null)
+                {
+                    return Results.NotFound();
+                }
+                var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
+
+                var fullPath = Path.Combine(uploadPath, file.Path!);
+                if (!File.Exists(fullPath)) return Results.NotFound();
+
+                var provider = new FileExtensionContentTypeProvider();
+                if (!provider.TryGetContentType(fullPath, out var contentType))
+                {
+                    contentType = "application/octet-stream";
+                }
+                var stream = File.OpenRead(fullPath);
+                return Results.Stream(stream, contentType);
+            }
+            catch
             {
                 return Results.StatusCode(501);
             }
