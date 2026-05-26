@@ -7,7 +7,7 @@ using Server.Models;
 
 namespace Server.Services;
 
-public class FolderServiceStub(AppDbContext dbContext) : IFolderService
+public class FolderService(AppDbContext dbContext) : IFolderService
 {
 
     private const int FolderTreeDepth = 2;
