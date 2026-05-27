@@ -11,6 +11,18 @@ export interface Folder {
   children: Folder[];
 }
 
+export interface ServerFile {
+  id: number;
+  name: string;
+  createdAt: string;
+  parentId: number | null;
+}
+
+export interface UploadFileResponse {
+  id: number;
+  createdAt: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -46,6 +58,25 @@ export class ApiService {
     }
 
     return folders;
+  }
+
+  async getAllFiles(): Promise<ServerFile[]> {
+    return firstValueFrom(this.http.get<ServerFile[]>('/api/files'));
+  }
+
+  async uploadFile(file: File, parentId: number | null = null): Promise<UploadFileResponse> {
+    if (!file) {
+      throw new Error('File is required');
+    }
+
+    const formData = new FormData();
+    formData.append('name', file.name);
+    if (parentId !== null) {
+      formData.append('parentId', String(parentId));
+    }
+    formData.append('fileData', file, file.name);
+
+    return firstValueFrom(this.http.post<UploadFileResponse>('/api/files', formData));
   }
 
 }
