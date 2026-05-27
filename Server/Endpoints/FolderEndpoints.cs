@@ -13,6 +13,11 @@ public static class FolderEndpoints
         {
             NotImplementedException => Results.StatusCode(StatusCodes.Status501NotImplemented),
             ArgumentException argumentException => Results.BadRequest(argumentException.Message),
+            KeyNotFoundException => Results.NotFound(),
+            InvalidOperationException invalidOperationException => Results.Conflict(new
+            {
+                error = invalidOperationException.Message
+            }),
             DbUpdateConcurrencyException => Results.NotFound(),
             DbUpdateException => Results.Problem(
                 title: "Databasen är tillfälligt otillgänglig.",
@@ -63,6 +68,24 @@ public static class FolderEndpoints
             {
                 var folder = await FolderService.GetFolderAsync(id);
                 return folder is not null ? Results.Ok(folder) : Results.NotFound();
+            }
+            catch (Exception ex)
+            {
+                return HandleFolderException(ex);
+            }
+        });
+
+        group.MapGet("/{id:long}/view", async (IFileService fileService, long id) =>
+        {
+            if (id <= 0)
+            {
+                return Results.BadRequest("Ogiltigt ID.");
+            }
+
+            try
+            {
+                var files = await fileService.GetRelevantFilesForFolderAsync(id);
+                return Results.Ok(files);
             }
             catch (Exception ex)
             {

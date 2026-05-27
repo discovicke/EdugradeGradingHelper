@@ -3,13 +3,11 @@ using Server.Dtos;
 using Server.Interfaces;
 using Server.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace Server.Services;
 
 public class FileService(AppDbContext dbContext) : IFileService
 {
-
     /// <summary>
     /// Skapar en ny fil. Den tar emot en CreateFileRequest som innehåller namnet på filen och dess parentId, samt själva filströmmen som en IFormFile.
     /// Filen sparas på disk i en mapp som heter Uploads, dess metadata sparas i databasen, returnerar filen id och createdAt.
@@ -107,6 +105,64 @@ public class FileService(AppDbContext dbContext) : IFileService
             .ToListAsync();
     }
 
+    /// <summary>
+    /// Hämtar alla filer som är relevanta för en mappvy:
+    /// filer i nuvarande mapp, alla parent-mappar upp till root och alla undermappar.
+    /// Resultatet dedupliceras på fil-id.
+    /// </summary>
+    public async Task<List<FileResponse>> GetRelevantFilesForFolderAsync(long folderId)
+    {
+        var folderExists = await dbContext.Items
+            .AsNoTracking()
+            .AnyAsync(i => i.Id == folderId && !i.IsFile);
+
+        if (!folderExists)
+            throw new KeyNotFoundException("Mappen hittades inte.");
+
+        // Kör uppåt och nedåt som separata CTE:er så vi inte råkar traversera ned från ancestors.
+        var relevantFolderIds = await dbContext.Database.SqlQuery<long>($"""
+            WITH RECURSIVE
+            Ancestors(Id, ParentId) AS (
+                SELECT Id, ParentId
+                FROM Items
+                WHERE Id = {folderId} AND IsFile = 0
+
+                UNION
+
+                SELECT i.Id, i.ParentId
+                FROM Items i
+                INNER JOIN Ancestors a ON i.Id = a.ParentId
+                WHERE i.IsFile = 0
+            ),
+            Descendants(Id, ParentId) AS (
+                SELECT Id, ParentId
+                FROM Items
+                WHERE Id = {folderId} AND IsFile = 0
+
+                UNION
+
+                SELECT i.Id, i.ParentId
+                FROM Items i
+                INNER JOIN Descendants d ON i.ParentId = d.Id
+                WHERE i.IsFile = 0
+            )
+            SELECT Id FROM Ancestors
+            UNION
+            SELECT Id FROM Descendants
+            """)
+            .ToListAsync();
+
+        var files = await dbContext.Items
+            .AsNoTracking()
+            .Where(i => i.IsFile && i.ParentId.HasValue && relevantFolderIds.Contains(i.ParentId.Value))
+            .OrderBy(i => i.ParentId)
+            .ThenBy(i => i.Name)
+            .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId))
+            .ToListAsync();
+
+        return files;
+    }
+
     /// <summary> 
     /// Hämtar alla filer, vet inte om vi behöver den just nu men vi får se.
     ///  </summary>
@@ -169,4 +225,6 @@ public class FileService(AppDbContext dbContext) : IFileService
         }
         return true;
     }
+
 }
+
