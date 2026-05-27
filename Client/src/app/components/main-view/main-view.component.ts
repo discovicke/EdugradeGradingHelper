@@ -16,6 +16,10 @@ import { PreviewWindowComponent } from '../preview-window/preview-window.compone
   styleUrl: './main-view.component.scss',
 })
 export class MainViewComponent {
+  private readonly textExtensions = new Set([
+    'txt', 'md', 'json', 'xml', 'csv', 'yml', 'yaml', 'log',
+    'html', 'css', 'js', 'ts', 'sql', 'cs', 'sh', 'ps1'
+  ]);
 
   previewState = inject(PreviewStateService);
   apiService = inject(ApiService);
@@ -252,17 +256,23 @@ export class MainViewComponent {
     try {
       const blob = await this.apiService.getFileContent(file.id);
       const ext = (file.extension ?? '').toLowerCase();
+      const blobUrl = URL.createObjectURL(blob);
 
-      if (['txt', 'md', 'json', 'xml', 'csv', 'log'].includes(ext)) {
+      // Keep a download URL for all files shown in preview.
+      this.previewUrl.set(blobUrl);
+
+      if (this.isTextLikeFile(ext, blob.type)) {
         this.previewText.set(await blob.text());
-      } else {
-        this.previewUrl.set(URL.createObjectURL(blob));
       }
     } catch (e) {
       this.previewError.set('Kunde inte läsa filen för förhandsvisning.');
     } finally {
       this.isLoadingPreview.set(false);
     }
+  }
+
+  private isTextLikeFile(extension: string, mimeType: string) {
+    return this.textExtensions.has(extension) || mimeType.startsWith('text/');
   }
 
   closePreview() {
