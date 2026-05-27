@@ -8,8 +8,6 @@ namespace Server.Services;
 
 public class FileService(AppDbContext dbContext) : IFileService
 {
-    private sealed record ItemProjection(long Id, string Name, DateTime CreatedAt, bool IsFile, long? ParentId);
-
     /// <summary>
     /// Skapar en ny fil. Den tar emot en CreateFileRequest som innehåller namnet på filen och dess parentId, samt själva filströmmen som en IFormFile.
     /// Filen sparas på disk i en mapp som heter Uploads, dess metadata sparas i databasen, returnerar filen id och createdAt.
@@ -109,31 +107,53 @@ public class FileService(AppDbContext dbContext) : IFileService
     /// </summary>
     public async Task<List<FileResponse>> GetRelevantFilesForFolderAsync(long folderId)
     {
-        var items = await dbContext.Items
+        var folderExists = await dbContext.Items
             .AsNoTracking()
-            .Select(i => new ItemProjection(i.Id, i.Name, i.CreatedAt, i.IsFile, i.ParentId))
-            .ToListAsync();
+            .AnyAsync(i => i.Id == folderId && !i.IsFile);
 
-        var foldersById = items
-            .Where(i => !i.IsFile)
-            .ToDictionary(i => i.Id);
-
-        if (!foldersById.ContainsKey(folderId))
+        if (!folderExists)
             throw new KeyNotFoundException("Mappen hittades inte.");
 
-        var relevantFolderIds = new HashSet<long>();
+        // Kör uppåt och nedåt som separata CTE:er så vi inte råkar traversera ned från ancestors.
+        var relevantFolderIds = await dbContext.Database.SqlQuery<long>($"""
+            WITH RECURSIVE
+            Ancestors(Id, ParentId) AS (
+                SELECT Id, ParentId
+                FROM Items
+                WHERE Id = {folderId} AND IsFile = 0
 
-        AddAncestorsAndCurrent(folderId, foldersById, relevantFolderIds);
-        AddDescendants(folderId, foldersById, relevantFolderIds);
+                UNION
 
-        var files = items
+                SELECT i.Id, i.ParentId
+                FROM Items i
+                INNER JOIN Ancestors a ON i.Id = a.ParentId
+                WHERE i.IsFile = 0
+            ),
+            Descendants(Id, ParentId) AS (
+                SELECT Id, ParentId
+                FROM Items
+                WHERE Id = {folderId} AND IsFile = 0
+
+                UNION
+
+                SELECT i.Id, i.ParentId
+                FROM Items i
+                INNER JOIN Descendants d ON i.ParentId = d.Id
+                WHERE i.IsFile = 0
+            )
+            SELECT Id FROM Ancestors
+            UNION
+            SELECT Id FROM Descendants
+            """)
+            .ToListAsync();
+
+        var files = await dbContext.Items
+            .AsNoTracking()
             .Where(i => i.IsFile && i.ParentId.HasValue && relevantFolderIds.Contains(i.ParentId.Value))
-            .GroupBy(i => i.Id)
-            .Select(g => g.First())
             .OrderBy(i => i.ParentId)
             .ThenBy(i => i.Name)
             .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId))
-            .ToList();
+            .ToListAsync();
 
         return files;
     }
@@ -201,62 +221,5 @@ public class FileService(AppDbContext dbContext) : IFileService
         return true;
     }
 
-    /// <summary>
-    /// Lägger till startmappen och alla dess föräldrar upp till root i uppsättningen av relevanta mapp-id:n.
-    /// Har cirkelskydd via visited-set.
-    /// </summary>
-    private static void AddAncestorsAndCurrent(
-        long startFolderId,
-        IReadOnlyDictionary<long, ItemProjection> foldersById,
-        ISet<long> relevantFolderIds)
-    {
-        var visited = new HashSet<long>();
-        long? currentId = startFolderId;
-
-        while (currentId.HasValue && visited.Add(currentId.Value))
-        {
-            if (!foldersById.TryGetValue(currentId.Value, out var folder))
-                break;
-
-            relevantFolderIds.Add(folder.Id);
-            currentId = folder.ParentId;
-        }
-    }
-
-    /// <summary>
-    /// Lägger till startmappen och hela dess subtree (alla descendants) i uppsättningen av relevanta mapp-id:n.
-    /// Traverseringen görs breadth-first och har cirkelskydd via visited-set.
-    /// </summary>
-    private static void AddDescendants(
-        long startFolderId,
-        IReadOnlyDictionary<long, ItemProjection> foldersById,
-        ISet<long> relevantFolderIds)
-    {
-        var childrenByParent = foldersById.Values
-            .Where(f => f.ParentId.HasValue)
-            .GroupBy(f => f.ParentId!.Value)
-            .ToDictionary(g => g.Key, g => g.Select(f => f.Id).ToList());
-
-        var queue = new Queue<long>();
-        var visited = new HashSet<long>();
-        queue.Enqueue(startFolderId);
-
-        while (queue.Count > 0)
-        {
-            var currentId = queue.Dequeue();
-            if (!visited.Add(currentId))
-                continue;
-
-            relevantFolderIds.Add(currentId);
-
-            if (!childrenByParent.TryGetValue(currentId, out var children))
-                continue;
-
-            foreach (var childId in children)
-            {
-                queue.Enqueue(childId);
-            }
-        }
-    }
 }
 
