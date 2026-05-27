@@ -38,6 +38,7 @@ export class Quickaction {
   stateService = inject(PreviewStateService);
 
   currentFolder: Folder | null = null;
+  createErrorMessage = '';
 
   isOpen = input.required<boolean>();
   readonly close = output<void>();
@@ -47,24 +48,28 @@ export class Quickaction {
     this.currentState = actionToState[action];
   }
 
-  protected async onCreateSubmit(dirName: string) {
-    if (!dirName) {
+  protected async createFolderFromInput(dirName: string) {
+    const trimmedName = dirName.trim();
+    if (!trimmedName) {
       return;
     }
 
-    this.currentFolder = await this.apiService.createFolder(dirName);
+    this.createErrorMessage = '';
 
-    const currentFolderCard: CardItem = {
-      title: this.currentFolder.name,
-      type: 'folder'
-    };
+    try {
+      this.currentFolder = await this.apiService.createFolder(trimmedName);
 
-    queueMicrotask(() => {
-      this.stateService.folderView.update(current => [
-        ...current,
-        currentFolderCard
-      ]);
-    });
+      const currentFolderCard: CardItem = {
+        title: this.currentFolder.name,
+        type: 'folder'
+      };
+
+      this.stateService.addFolderCard(currentFolderCard);
+      this.setState('showOverview');
+    } catch (error) {
+      console.error('Kunde inte skapa mappen', error);
+      this.createErrorMessage = 'Kunde inte skapa mappen. Försök igen.';
+    }
   }
 
   closeMenu() {

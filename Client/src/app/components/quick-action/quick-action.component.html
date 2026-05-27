@@ -21,8 +21,11 @@
             type="text"
             placeholder="Ny mapp..."
             #directoryName
-            (keyup.enter)="onCreateSubmit(directoryName.value); directoryName.value = ''"
+            (keyup.enter)="createFolderFromInput(directoryName.value); directoryName.value = ''"
           />
+          @if (createErrorMessage) {
+            <p class="qa-error">{{ createErrorMessage }}</p>
+          }
         </section>
       }
 
