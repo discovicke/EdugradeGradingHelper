@@ -5,9 +5,8 @@ import { firstValueFrom } from 'rxjs';
 export interface Folder {
   id: number;
   name: string;
-  createdAt: Date;
-  path: string;
-  parentId: number;
+  createdAt: string;
+  parentId: number | null;
   children: Folder[];
 }
 

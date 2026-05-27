@@ -40,10 +40,10 @@ export class TakePhotoComponent {
       };
 
       this.previewState.prependFileCard(newFileCard);
-      this.uploadStatusMessage.set('Uppladdning klar. Filen finns nu i tidslinjen.');
+      this.uploadStatusMessage.set('Uppladdning klar.');
     } catch (error) {
-      console.error('Filuppladdning misslyckades', error);
-      this.uploadStatusMessage.set('Kunde inte ladda upp filen. Försok igen.');
+      console.error('Uppladdning misslyckades', error);
+      this.uploadStatusMessage.set('Kunde inte ladda upp filen. Försök igen.');
     } finally {
       this.isUploading.set(false);
       input.value = '';

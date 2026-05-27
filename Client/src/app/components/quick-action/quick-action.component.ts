@@ -65,7 +65,7 @@ export class Quickaction {
       };
 
       this.stateService.addFolderCard(currentFolderCard);
-      this.setState('showOverview');
+      this.closeMenu();
     } catch (error) {
       console.error('Kunde inte skapa mappen', error);
       this.createErrorMessage = 'Kunde inte skapa mappen. Försök igen.';
