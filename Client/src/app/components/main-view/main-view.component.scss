@@ -214,6 +214,16 @@ h2 {
   cursor: pointer;
 }
 
+.file-card-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
 .file-item {
   display: flex;
   flex-direction: column;

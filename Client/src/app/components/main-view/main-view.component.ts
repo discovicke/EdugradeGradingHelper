@@ -7,10 +7,11 @@ import { TakePhotoComponent } from '../take-photo/take-photo.component';
 import { SearchbarComponent } from '../searchbar/searchbar.component';
 import { ApiService, Folder, ServerFile } from '../../services/api.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { PreviewWindowComponent } from '../preview-window/preview-window.component';
 
 @Component({
   selector: 'app-main-view.component',
-  imports: [Card, TextNoteComponent, Quickaction, SearchbarComponent, TakePhotoComponent],
+  imports: [Card, TextNoteComponent, Quickaction, SearchbarComponent, TakePhotoComponent, PreviewWindowComponent],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
 })
@@ -217,15 +218,72 @@ export class MainViewComponent {
     await this.router.navigate(['/folders', parentFolder.id]);
   }
 
-  openFile(fileTitle: string) {
-    console.log(`Filen ${fileTitle} är öppnad`);
-  }
-
   openQuickActions() {
     this.isQuickActionOpen.set(true);
   }
 
   handleDirectoryCreated(name: string) {
     console.log(name);
+  }
+
+  // Preview-state
+  isPreviewOpen = signal(false);
+  isLoadingPreview = signal(false);
+  previewError = signal<string | null>(null);
+  previewItem = signal<CardItem | null>(null);
+  previewUrl = signal<string | null>(null);
+  previewText = signal<string | null>(null);
+
+  canPreviewCurrentFile = computed(() => {
+    const item = this.previewItem();
+    return !!item && item.type === 'file' && item.extension !== 'log';
+  });
+
+  async openFile(file: CardItem) {
+    if (!file.id || file.extension === 'log') return;
+
+    this.previewItem.set(file);
+    this.previewError.set(null);
+    this.previewText.set(null);
+    this.previewUrl.set(null);
+    this.isPreviewOpen.set(true);
+    this.isLoadingPreview.set(true);
+
+    try {
+      const blob = await this.apiService.getFileContent(file.id);
+      const ext = (file.extension ?? '').toLowerCase();
+
+      if (['txt', 'md', 'json', 'xml', 'csv', 'log'].includes(ext)) {
+        this.previewText.set(await blob.text());
+      } else {
+        this.previewUrl.set(URL.createObjectURL(blob));
+      }
+    } catch (e) {
+      this.previewError.set('Kunde inte läsa filen för förhandsvisning.');
+    } finally {
+      this.isLoadingPreview.set(false);
+    }
+  }
+
+  closePreview() {
+    const url = this.previewUrl();
+    if (url) URL.revokeObjectURL(url);
+
+    this.isPreviewOpen.set(false);
+    this.previewItem.set(null);
+    this.previewUrl.set(null);
+    this.previewText.set(null);
+    this.previewError.set(null);
+  }
+
+  downloadPreviewFile() {
+    const item = this.previewItem();
+    const url = this.previewUrl();
+    if (!item || !url) return;
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = item.title;
+    a.click();
   }
 }
