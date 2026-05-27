@@ -6,6 +6,7 @@ import { Quickaction } from '../quick-action/quick-action.component';
 import { TakePhotoComponent } from '../take-photo/take-photo.component';
 import { SearchbarComponent } from '../searchbar/searchbar.component';
 import { ApiService, Folder, ServerFile } from '../../services/api.service';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-main-view.component',
@@ -17,6 +18,8 @@ export class MainViewComponent {
 
   previewState = inject(PreviewStateService);
   apiService = inject(ApiService);
+  route = inject(ActivatedRoute);
+  router = inject(Router);
   isQuickActionOpen = signal(false);
   folderStack = signal<Array<{ id: number; name: string }>>([]);
   canGoBack = computed(() => this.folderStack().length > 0);
@@ -52,7 +55,47 @@ export class MainViewComponent {
   });
 
   async ngOnInit() {
-    await this.loadFolderContext(null);
+    this.route.paramMap.subscribe((params) => {
+      void this.syncRouteToFolderContext(params.get('folderId'));
+    });
+  }
+
+  private async syncRouteToFolderContext(folderIdParam: string | null) {
+    if (!folderIdParam) {
+      this.folderStack.set([]);
+      await this.loadFolderContext(null);
+      return;
+    }
+
+    const folderId = Number(folderIdParam);
+    if (!Number.isInteger(folderId) || folderId <= 0) {
+      await this.router.navigate(['/']);
+      return;
+    }
+
+    try {
+      const stack = await this.buildFolderStack(folderId);
+      this.folderStack.set(stack);
+      await this.loadFolderContext(folderId);
+    } catch (error) {
+      console.error('Kunde inte läsa mapp från URL', error);
+      await this.router.navigate(['/']);
+    }
+  }
+
+  private async buildFolderStack(folderId: number) {
+    const stack: Array<{ id: number; name: string }> = [];
+    let currentId: number | null = folderId;
+    let safetyCounter = 0;
+
+    while (currentId !== null && safetyCounter < 50) {
+      const folder = await this.apiService.getFolderById(currentId);
+      stack.push({ id: folder.id, name: folder.name });
+      currentId = folder.parentId;
+      safetyCounter += 1;
+    }
+
+    return stack.reverse();
   }
 
   private async loadFolderContext(folderId: number | null) {
@@ -156,8 +199,7 @@ export class MainViewComponent {
       return;
     }
 
-    this.folderStack.update((current) => [...current, { id: folder.id!, name: folder.title }]);
-    await this.loadFolderContext(folder.id);
+    await this.router.navigate(['/folders', folder.id]);
   }
 
   async goBackOneLevel() {
@@ -166,11 +208,13 @@ export class MainViewComponent {
       return;
     }
 
-    const nextStack = currentStack.slice(0, -1);
-    this.folderStack.set(nextStack);
+    if (currentStack.length === 1) {
+      await this.router.navigate(['/']);
+      return;
+    }
 
-    const targetFolderId = nextStack.length > 0 ? nextStack[nextStack.length - 1].id : null;
-    await this.loadFolderContext(targetFolderId);
+    const parentFolder = currentStack[currentStack.length - 2];
+    await this.router.navigate(['/folders', parentFolder.id]);
   }
 
   openFile(fileTitle: string) {
