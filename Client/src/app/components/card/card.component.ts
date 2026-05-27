@@ -6,6 +6,8 @@ import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
 export type CardItemType = 'file' | 'folder';
 
 export interface CardItem {
+  id?: number;
+  parentId?: number | null;
   title: string;
   description?: string;
   fileSize?: string;

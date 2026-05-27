@@ -48,8 +48,8 @@ public static class FolderEndpoints
             try
             {
                 var folder = await FolderService.CreateFolderAsync(request);
-                
-                return Results.Created($"/api/folders/{folder.Id}", new {id = folder.Id, CreatedAt = folder.CreatedAt});
+
+                return Results.Created($"/api/folders/{folder.Id}", folder);
             }
             catch (Exception ex)
             {

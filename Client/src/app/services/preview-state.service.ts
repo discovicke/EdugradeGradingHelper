@@ -11,6 +11,15 @@ export class PreviewStateService {
   folderView = signal(<CardItem[]>([]));
 
   fileView = signal<CardItem[]>([]);
+  selectedFolderId = signal<number | null>(null);
+
+  addFolderCard(folder: CardItem) {
+    this.folderView.update((folders) => [...folders, folder]);
+  }
+
+  prependFileCard(file: CardItem) {
+    this.fileView.update((files) => [file, ...files]);
+  }
 
   addQuickLogFile(noteText: string) {
     const trimmedNote = noteText.trim();
@@ -25,6 +34,6 @@ export class PreviewStateService {
       createdAt: new Date(),
     };
 
-    this.fileView.update((files) => [newQuickLog, ...files]);
+    this.prependFileCard(newQuickLog);
   }
 }
