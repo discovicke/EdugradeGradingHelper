@@ -52,12 +52,15 @@ export function getIcon(type: IconType, extension?: string): string {
   }
 
   const ext = normalizeExtension(extension);
-  if (!ext){
+  if (!ext) {
     return ICONS.file.default;
   }
 
-  if (ext === 'log') {
+  if (ext === '.log') {
     return ICONS.file.log;
+  }
+  if(IMAGE_EXTENSIONS.includes(ext as any) ){
+    return ICONS.file.image
   }
 
   return EXTENSION_TO_ICON[ext] ?? ICONS.file.default;
