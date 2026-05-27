@@ -5,10 +5,21 @@ import { firstValueFrom } from 'rxjs';
 export interface Folder {
   id: number;
   name: string;
-  createdAt: Date;
-  path: string;
-  parentId: number;
+  createdAt: string;
+  parentId: number | null;
   children: Folder[];
+}
+
+export interface ServerFile {
+  id: number;
+  name: string;
+  createdAt: string;
+  parentId: number | null;
+}
+
+export interface UploadFileResponse {
+  id: number;
+  createdAt: string;
 }
 
 @Injectable({
@@ -18,7 +29,7 @@ export class ApiService {
 
   http = inject(HttpClient);
 
-  async createFolder(folderName: string): Promise<Folder> {
+  async createFolder(folderName: string, parentId: number | null = null): Promise<Folder> {
 
     if (!folderName) {
       throw new Error('Folder name is required');
@@ -27,7 +38,7 @@ export class ApiService {
     const folder = await firstValueFrom(
       this.http.post<Folder>(
         '/api/folders',
-        { name: folderName }
+        { name: folderName, parentId }
       )
     );
 
@@ -46,6 +57,37 @@ export class ApiService {
     }
 
     return folders;
+  }
+
+  async getAllFiles(): Promise<ServerFile[]> {
+    return firstValueFrom(this.http.get<ServerFile[]>('/api/files'));
+  }
+
+  async getFolderChildren(folderId: number): Promise<Folder[]> {
+    return firstValueFrom(this.http.get<Folder[]>(`/api/folders/${folderId}/children`));
+  }
+
+  async getFolderById(folderId: number): Promise<Folder> {
+    return firstValueFrom(this.http.get<Folder>(`/api/folders/${folderId}`));
+  }
+
+  async getFilesByFolder(folderId: number): Promise<ServerFile[]> {
+    return firstValueFrom(this.http.get<ServerFile[]>(`/api/files/by-folder/${folderId}`));
+  }
+
+  async uploadFile(file: File, parentId: number | null = null): Promise<UploadFileResponse> {
+    if (!file) {
+      throw new Error('File is required');
+    }
+
+    const formData = new FormData();
+    formData.append('name', file.name);
+    if (parentId !== null) {
+      formData.append('parentId', String(parentId));
+    }
+    formData.append('fileData', file, file.name);
+
+    return firstValueFrom(this.http.post<UploadFileResponse>('/api/files', formData));
   }
 
 }
