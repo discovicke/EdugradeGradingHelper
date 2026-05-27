@@ -10,7 +10,12 @@
           </svg>
           </button>
         </div>
-        <h4><span class="recent-path">2024 &gt; FIB &gt; </span> <strong>{{ currentPathLabel() }} </strong><span class="dropdown">▼</span></h4>
+        <h4>
+          @if (parentPathLabel()) {
+            <span class="recent-path">{{ parentPathLabel() }} &gt; </span>
+          }
+          <strong>{{ currentPathLabel() }} </strong><span class="dropdown">▼</span>
+        </h4>
       </div>
     <div class="right-header-holder">
 

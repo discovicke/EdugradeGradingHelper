@@ -28,10 +28,27 @@ export class MainViewComponent {
   currentPathLabel = computed(() => {
     const stack = this.folderStack();
     if (stack.length === 0) {
-      return 'A1:26';
+      return 'Start';
     }
 
     return stack[stack.length - 1].name;
+  });
+
+  // Skriver ut pathen i header. Skär av två nivåer upp så att det blir "..>mapp1>mapp2>NUVARANDE MAPP"
+  parentPathLabel = computed(() => {
+    const stack = this.folderStack();
+    const parentNames = stack.slice(0, -1).map((folder) => folder.name);
+
+    // Root visar bara "Start" i currentPathLabel.
+    if (stack.length === 0) {
+      return '';
+    }
+
+    if (parentNames.length <= 2) {
+      return ['Start', ...parentNames].join(' > ');
+    }
+
+    return ['Start', '..', ...parentNames.slice(-2)].join(' > ');
   });
 
   async ngOnInit() {
