@@ -7,10 +7,36 @@
     <main class="qa-content">
       @if (currentState === 'quickActionOverview') {
         <nav class="qa-options" aria-label="Menyval">
+          <button class="qa-option" type="button" (click)="setState('showUploadFileView')">Ladda upp fil</button>
           <button class="qa-option" type="button" (click)="setState('showCreateView')">Skapa mapp</button>
           <button class="qa-option" type="button" (click)="setState('showEditView')">Redigera mapp</button>
           <button class="qa-option" type="button" (click)="setState('showDeleteView')">Radera mapp</button>
         </nav>
+      }
+
+      @if (currentState === 'uploadFileView') {
+        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
+        <section class="qa-panel" aria-label="Ladda upp fil">
+          <h2 id="white-h2">Ladda upp fil</h2>
+
+          <input
+            #fileInput
+            type="file"
+            (change)="onFileSelected($event)"
+          />
+
+          @if (isUploading) {
+            <p class="qa-info">Laddar upp...</p>
+          }
+
+          @if (uploadSuccessMessage) {
+            <p class="qa-info">{{ uploadSuccessMessage }}</p>
+          }
+
+          @if (uploadErrorMessage) {
+            <p class="qa-error">{{ uploadErrorMessage }}</p>
+          }
+        </section>
       }
 
       @if (currentState === 'createDirectoryView') {

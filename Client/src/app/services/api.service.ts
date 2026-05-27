@@ -29,7 +29,7 @@ export class ApiService {
 
   http = inject(HttpClient);
 
-  async createFolder(folderName: string): Promise<Folder> {
+  async createFolder(folderName: string, parentId: number | null = null): Promise<Folder> {
 
     if (!folderName) {
       throw new Error('Folder name is required');
@@ -38,7 +38,7 @@ export class ApiService {
     const folder = await firstValueFrom(
       this.http.post<Folder>(
         '/api/folders',
-        { name: folderName }
+        { name: folderName, parentId }
       )
     );
 
@@ -61,6 +61,14 @@ export class ApiService {
 
   async getAllFiles(): Promise<ServerFile[]> {
     return firstValueFrom(this.http.get<ServerFile[]>('/api/files'));
+  }
+
+  async getFolderChildren(folderId: number): Promise<Folder[]> {
+    return firstValueFrom(this.http.get<Folder[]>(`/api/folders/${folderId}/children`));
+  }
+
+  async getFilesByFolder(folderId: number): Promise<ServerFile[]> {
+    return firstValueFrom(this.http.get<ServerFile[]>(`/api/files/by-folder/${folderId}`));
   }
 
   async uploadFile(file: File, parentId: number | null = null): Promise<UploadFileResponse> {

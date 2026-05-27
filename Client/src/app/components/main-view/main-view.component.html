@@ -4,13 +4,13 @@
   <div class="header-container">
       <div class="left-header-holder">
         <div>
-          <button class="left-headerBtn">
+          <button class="left-headerBtn" type="button" [disabled]="!canGoBack()" (click)="goBackOneLevel()">
             <svg width="50px" height="50px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M6 12H18M6 12L11 7M6 12L11 17" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           </button>
         </div>
-        <h4><span class="recent-path">2024 &gt; FIB &gt; </span> <strong>A1:26 </strong><span class="dropdown">▼</span></h4>
+        <h4><span class="recent-path">2024 &gt; FIB &gt; </span> <strong>{{ currentPathLabel() }} </strong><span class="dropdown">▼</span></h4>
       </div>
     <div class="right-header-holder">
 
@@ -32,15 +32,17 @@
     @if (foldersShown()) {
       <h2>Mappar</h2>
       <div class="folder-item">
-        @for (item of folderView(); track item.title) {
-          <app-card [item]="item"></app-card>
+        @for (item of folderView(); track item.id ?? item.title) {
+          <button class="folder-card-button" type="button" (click)="openFolder(item)">
+            <app-card [item]="item"></app-card>
+          </button>
         }
       </div>
     }
 
     <h2>Filer</h2>
     <div class="file-item">
-      @for (file of fileView(); track file.title + (file.createdAt ?? '')) {
+      @for (file of fileView(); track file.id ?? (file.title + (file.createdAt ?? ''))) {
         <app-card [item]="file"></app-card>
       }
     </div>

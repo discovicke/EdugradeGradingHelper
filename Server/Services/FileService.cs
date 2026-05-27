@@ -94,12 +94,17 @@ public class FileService(AppDbContext dbContext) : IFileService
         if (folder is null)
             throw new KeyNotFoundException("Mappen hittades inte.");
 
-        return folder.Children.Where(item => item.IsFile).Select(file => new FileResponse(
-            file.Id,
-            file.Name,
-            file.CreatedAt,
-            file.ParentId
-            )).ToList();
+        return await dbContext.Items
+            .AsNoTracking()
+            .Where(item => item.IsFile && item.ParentId == parentId)
+            .OrderBy(item => item.Name)
+            .Select(file => new FileResponse(
+                file.Id,
+                file.Name,
+                file.CreatedAt,
+                file.ParentId
+            ))
+            .ToListAsync();
     }
 
     /// <summary> 

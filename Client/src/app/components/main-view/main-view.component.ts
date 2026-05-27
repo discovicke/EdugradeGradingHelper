@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { Card, CardItem } from '../card/card.component';
 import { TextNoteComponent } from '../text-note/text-note.component';
@@ -18,15 +18,40 @@ export class MainViewComponent {
   previewState = inject(PreviewStateService);
   apiService = inject(ApiService);
   isQuickActionOpen = signal(false);
+  folderStack = signal<Array<{ id: number; name: string }>>([]);
+  canGoBack = computed(() => this.folderStack().length > 0);
 
   foldersShown = this.previewState.showFolder;
   folderView = this.previewState.folderView;
   fileView = this.previewState.fileView;
 
+  currentPathLabel = computed(() => {
+    const stack = this.folderStack();
+    if (stack.length === 0) {
+      return 'A1:26';
+    }
+
+    return stack[stack.length - 1].name;
+  });
+
   async ngOnInit() {
+    await this.loadFolderContext(null);
+  }
+
+  private async loadFolderContext(folderId: number | null) {
+    this.previewState.selectedFolderId.set(folderId);
+
+    if (folderId === null) {
+      await Promise.all([
+        this.loadRootFolders(),
+        this.loadRootFiles(),
+      ]);
+      return;
+    }
+
     await Promise.all([
-      this.loadRootFolders(),
-      this.loadFiles(),
+      this.loadChildFolders(folderId),
+      this.loadFilesForFolder(folderId),
     ]);
   }
 
@@ -40,10 +65,21 @@ export class MainViewComponent {
     }
   }
 
-  private async loadFiles() {
+  private async loadChildFolders(folderId: number) {
+    try {
+      const folders = await this.apiService.getFolderChildren(folderId);
+      this.previewState.folderView.set(folders.map((folder) => this.mapFolderToCard(folder)));
+    } catch (error) {
+      console.error('Kunde inte hämta undermappar', error);
+      this.previewState.folderView.set([]);
+    }
+  }
+
+  private async loadRootFiles() {
     try {
       const files = await this.apiService.getAllFiles();
       const mappedFiles = files
+        .filter((file) => file.parentId === null)
         .map((file) => this.mapFileToCard(file))
         .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime());
 
@@ -54,8 +90,24 @@ export class MainViewComponent {
     }
   }
 
+  private async loadFilesForFolder(folderId: number) {
+    try {
+      const files = await this.apiService.getFilesByFolder(folderId);
+      const mappedFiles = files
+        .map((file) => this.mapFileToCard(file))
+        .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime());
+
+      this.previewState.fileView.set(mappedFiles);
+    } catch (error) {
+      console.error('Kunde inte hämta filer för mappen', error);
+      this.previewState.fileView.set([]);
+    }
+  }
+
   private mapFolderToCard(folder: Folder): CardItem {
     return {
+      id: folder.id,
+      parentId: folder.parentId,
       title: folder.name,
       type: 'folder',
     };
@@ -65,6 +117,8 @@ export class MainViewComponent {
     const extension = file.name?.split('.').pop()?.toLowerCase() ?? 'file';
 
     return {
+      id: file.id,
+      parentId: file.parentId,
       title: file.name,
       type: 'file',
       extension,
@@ -80,9 +134,26 @@ export class MainViewComponent {
     this.previewState.showFolder.set(false);
   }
 
-  openFolder(fileName: any) {
-    //TODO: klickevent finns inte kopplat i html efter att kortkomponent lagts in istället för mockdata
-    console.log(`${fileName} är öppnad`);
+  async openFolder(folder: CardItem) {
+    if (!folder.id) {
+      return;
+    }
+
+    this.folderStack.update((current) => [...current, { id: folder.id!, name: folder.title }]);
+    await this.loadFolderContext(folder.id);
+  }
+
+  async goBackOneLevel() {
+    const currentStack = this.folderStack();
+    if (currentStack.length === 0) {
+      return;
+    }
+
+    const nextStack = currentStack.slice(0, -1);
+    this.folderStack.set(nextStack);
+
+    const targetFolderId = nextStack.length > 0 ? nextStack[nextStack.length - 1].id : null;
+    await this.loadFolderContext(targetFolderId);
   }
 
   openFile(fileTitle: string) {
