@@ -67,6 +67,7 @@
     (close)="isQuickActionOpen.set(false)"></app-quickaction>
 
   <app-preview-window [isOpen]="isPreviewOpen()" [fileName]="previewItem()?.title ?? ''"
+                      [fileExtension]="previewItem()?.extension ?? ''"
                       [isLoading]="isLoadingPreview()" [previewUrl]="previewUrl()" [previewText]="previewText()"
                       [errorMessage]="previewError()" [canPreview]="canPreviewCurrentFile()"
                       (close)="closePreview()" (download)="downloadPreviewFile()"></app-preview-window>

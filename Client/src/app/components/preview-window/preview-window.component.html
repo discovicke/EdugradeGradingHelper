@@ -15,6 +15,8 @@
           <p>Den här filtypen kan inte förhandsvisas.</p>
         } @else if (previewText()) {
           <pre>{{ previewText() }}</pre>
+        } @else if (fileExtension().toLowerCase() === 'pdf' && safePdfUrl()) {
+          <iframe class="pdf-frame" [src]="safePdfUrl()!" title="PDF-förhandsvisning"></iframe>
         } @else if (previewUrl()) {
           <img [src]="previewUrl()!" alt="Förhandsvisning"/>
         } @else {

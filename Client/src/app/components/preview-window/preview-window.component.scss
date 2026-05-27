@@ -71,6 +71,14 @@
     margin: 0 auto;
   }
 
+  .pdf-frame {
+    display: block;
+    width: 100%;
+    min-height: 60dvh;
+    border: 0;
+    background: #f4f6fb;
+  }
+
   pre {
     margin: 0;
     white-space: pre-wrap;
@@ -93,13 +101,4 @@
   .preview-modal {
     max-height: calc(100dvh - 48px);
   }
-}
-.preview-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgb(0 0 0 / 75%);
-  margin: 0;
-  display: grid;
-  place-items: center;
-  z-index: 999;
 }
