@@ -37,11 +37,6 @@ export class MainViewComponent {
   folderView = this.previewState.folderView;
   fileView = this.previewState.fileView;
 
-  recentFiles = computed(() => {
-    if (this.previewState.selectedFolderId() !== null) return [];
-    return this.fileView().slice(0, 4);
-  });
-
   currentPathLabel = computed(() => {
     const stack = this.folderStack();
     if (stack.length === 0) {

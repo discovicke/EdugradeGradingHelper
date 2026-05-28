@@ -252,7 +252,7 @@
 @media (min-width: 1100px) {
   .qa-modal {
     inset: auto auto 0 0;
-    top: 60px;
+    top: 40px;
     width: 320px;
     height: calc(100dvh - 60px);
     padding: 14px 12px;
@@ -261,21 +261,21 @@
     background: var(--qa-primary);
     color: var(--qa-on-primary);
     border-right: 1px solid rgb(255 255 255 / 16%);
+    border-top: none;
     box-shadow: 8px 0 20px rgb(11 28 48 / 18%);
     animation: none;
     overflow: visible;
-    z-index: 40;
+    z-index: 40; // Base z-index for sidebar
   }
 
   .qa-modal--expanded {
-    width: 320px; // Maintain base width
-    // The content will handle the expansion visual
+    width: 320px;
   }
 
   .qa-desktop-backdrop {
     display: block;
     position: fixed;
-    top: 60px;
+    top: 40px;
     left: 0;
     width: 100vw;
     height: calc(100dvh - 60px);
@@ -337,7 +337,6 @@
     &:hover {
       background: rgb(255 255 255 / 12%);
       border-color: rgb(255 255 255 / 30%);
-      // transform: translateX(4px); // REMOVED to fix scroll
     }
 
     &.active {
@@ -390,7 +389,7 @@
       }
     }
 
-    #white-h2, h3, h4, #yes-button {
+    #white-h2, h3, h4, {
       color: var(--qa-on-background);
     }
 
@@ -398,7 +397,8 @@
       color: var(--qa-outline);
     }
 
-    #yes-button { font-size: 1.5rem; }
+    #yes-button { font-size: 1.5rem;
+    color: var(--qa-primary);}
   }
 
   .qa-back-button {
@@ -437,4 +437,3 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
-

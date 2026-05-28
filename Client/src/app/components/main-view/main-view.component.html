@@ -15,8 +15,8 @@
     @if (!previewState.selectedFolderId()) {
       <div class="dashboard-container">
         <header class="dashboard-hero">
-          <h1>Välkommen tillbaka</h1>
-          <p class="subtitle">Här är dina huvudmappar och filer på toppnivå.</p>
+          <h1>Välkommen till startsidan, Johan</h1>
+          <p class="subtitle">Här är dina mappar och filer på molnet.</p>
         </header>
       </div>
     }
@@ -60,16 +60,13 @@
     </div>
   </div>
 
-  <!-- Desktop Quick Note Bar -->
-  @if (isDesktopLayout()) {
-    <div class="desktop-note-bar">
-      <app-text-note-component></app-text-note-component>
-    </div>
-  }
+  <!-- Desktop Note Bar removed to save space, integrated into Sidebar -->
 
   <div class="footer-container">
     <app-take-photo></app-take-photo>
-    <app-text-note-component></app-text-note-component>
+    @if (!isDesktopLayout()) {
+      <app-text-note-component></app-text-note-component>
+    }
   </div>
   <app-quickaction
     [isOpen]="quickActionVisible()"

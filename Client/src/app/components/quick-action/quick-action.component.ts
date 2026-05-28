@@ -3,6 +3,7 @@ import { ApiService } from '../../services/api.service';
 import { Folder } from '../../services/api.service';
 import { CardItem } from '../card/card.component';
 import { PreviewStateService } from '../../services/preview-state.service';
+import { TextNoteComponent } from '../text-note/text-note.component';
 
 export type activeMenuView =
   | 'quickActionOverview'
@@ -11,6 +12,7 @@ export type activeMenuView =
   | 'deleteDirectoryView'
   | 'uploadFileView'
   | 'deletedInfoView'
+  | 'noteView'
 
 export type activeMenuAction =
   | 'showOverview'
@@ -19,6 +21,7 @@ export type activeMenuAction =
   | 'showDeleteView'
   | 'showUploadFileView'
   | 'showDeletedInfoView'
+  | 'showNoteView'
 
 
 const actionToState: Record<activeMenuAction, activeMenuView> = {
@@ -28,11 +31,12 @@ const actionToState: Record<activeMenuAction, activeMenuView> = {
   showDeleteView: 'deleteDirectoryView',
   showUploadFileView: 'uploadFileView',
   showDeletedInfoView: 'deletedInfoView',
+  showNoteView: 'noteView',
 };
 
 @Component({
   selector: 'app-quickaction',
-  imports: [],
+  imports: [TextNoteComponent],
   templateUrl: './quick-action.component.html',
   styleUrl: './quick-action.component.scss',
 })
@@ -96,19 +100,6 @@ export class Quickaction {
     }
 
     this.close.emit();
-  }
-
-  triggerMobileAction(type: 'photo' | 'note') {
-    // These actions are currently handled by standalone components in the footer.
-    // In a real SaaS app, we'd trigger a service event here that the footer components listen to,
-    // or we'd move the logic into a shared service.
-    if (type === 'photo') {
-      const input = document.querySelector('app-take-photo input[type="file"]') as HTMLInputElement;
-      input?.click();
-    } else if (type === 'note') {
-      const input = document.querySelector('app-text-note-component input') as HTMLInputElement;
-      input?.focus();
-    }
   }
 
   onEditSubmit(dirName: string) {
