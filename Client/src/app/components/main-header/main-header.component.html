@@ -30,18 +30,15 @@
         }
 
         <span class="current-group">
-          <span class="current-folder">{{ currentPathLabel() }}</span>
-
           @if (siblings().length > 0) {
-            <button class="expand-btn" type="button" (click)="$event.stopPropagation(); toggleSiblingMenu()">
-              ▼
+            <button class="current-folder-btn" type="button" (click)="$event.stopPropagation(); toggleSiblingMenu()">
+              <span class="current-folder-text">{{ currentPathLabel() }}</span>
+              <span class="expand-btn">▼</span>
             </button>
+          } @else {
+            <span class="current-folder">{{ currentPathLabel() }}</span>
           }
         </span>
-      } @else if (siblings().length > 0) {
-        <button class="expand-btn" type="button" (click)="$event.stopPropagation(); toggleSiblingMenu()">
-          ▼
-        </button>
       }
     </div>
 
