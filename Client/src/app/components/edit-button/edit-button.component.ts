@@ -68,3 +68,27 @@ export class EditButtonComponent {
     this.isMenuOpen.set(false);
   }
 
+  //  visa bekräftelse, anropa API och ta bort från PreviewState
+
+  async deleteItem() {
+    const item = this.item();
+    if (!item.id) return;
+
+    if (confirm(`Är du säker på att du vill radera ${item.title}?`)) {
+      try {
+        if (item.type === 'file') {
+          await this.apiService.deleteFile(item.id!);
+          this.previewState.removeFileCard(item.id);
+        } else {
+          await this.apiService.deleteFolder(item.id!);
+          this.previewState.removeFolderCard(item.id);
+          console.log('Radering lyckades!');
+        }
+      } catch (error) {
+        console.error('Kunder inte raderas:', error);
+        alert('Ett fel uppstod vid radering.');
+      }
+    }
+    this.isMenuOpen.set(false);
+  }
+}
