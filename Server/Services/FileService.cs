@@ -3,13 +3,11 @@ using Server.Dtos;
 using Server.Interfaces;
 using Server.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace Server.Services;
 
 public class FileService(AppDbContext dbContext) : IFileService
 {
-
     /// <summary>
     /// Skapar en ny fil. Den tar emot en CreateFileRequest som innehåller namnet på filen och dess parentId, samt själva filströmmen som en IFormFile.
     /// Filen sparas på disk i en mapp som heter Uploads, dess metadata sparas i databasen, returnerar filen id och createdAt.
@@ -25,6 +23,7 @@ public class FileService(AppDbContext dbContext) : IFileService
         var ext = Path.GetExtension(request.Name);
 
         var tempName = $"{Guid.NewGuid()}{ext}";
+        var relativeContentPath = Path.Combine("Uploads", tempName);
         var tempPath = Path.Combine(uploadPath, tempName);
 
         await using (var stream = new FileStream(tempPath, FileMode.CreateNew))
@@ -35,6 +34,7 @@ public class FileService(AppDbContext dbContext) : IFileService
         var item = new Item
         {
             Name = request.Name,
+            ContentPath = relativeContentPath,
             IsFile = true,
             ParentId = request.ParentId,
         };
@@ -52,9 +52,10 @@ public class FileService(AppDbContext dbContext) : IFileService
 
         return new FileResponse(
             item.Id,
-            null,
+            item.Name,
             item.CreatedAt,
-            null
+            item.ParentId,
+            item.ContentPath
         );
     }
 
@@ -64,13 +65,15 @@ public class FileService(AppDbContext dbContext) : IFileService
     /// </summary>
     public async Task<FileResponse?> GetFileAsync(long id)
     {
-        var files = await dbContext.Items.FirstOrDefaultAsync(file => file.Id == id);
+        var files = await dbContext.Items.FirstOrDefaultAsync(file => file.Id == id && file.IsFile);
 
         if (files is null)
             throw new KeyNotFoundException("Filen hittades inte.");
 
-        var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
-        var fullPath = Path.Combine(uploadPath, files.Id.ToString());
+        if (string.IsNullOrWhiteSpace(files.ContentPath))
+            throw new KeyNotFoundException("Filens contentPath saknas.");
+
+        var fullPath = ResolveContentPath(files.ContentPath);
 
         if (!File.Exists(fullPath))
             throw new KeyNotFoundException("Filen hittades inte.");
@@ -79,7 +82,8 @@ public class FileService(AppDbContext dbContext) : IFileService
             files.Id,
             files.Name,
             files.CreatedAt,
-            files.ParentId
+            files.ParentId,
+            files.ContentPath
         );
     }
 
@@ -94,12 +98,76 @@ public class FileService(AppDbContext dbContext) : IFileService
         if (folder is null)
             throw new KeyNotFoundException("Mappen hittades inte.");
 
-        return folder.Children.Where(item => item.IsFile).Select(file => new FileResponse(
-            file.Id,
-            file.Name,
-            file.CreatedAt,
-            file.ParentId
-            )).ToList();
+        return await dbContext.Items
+            .AsNoTracking()
+            .Where(item => item.IsFile && item.ParentId == parentId)
+            .OrderBy(item => item.Name)
+            .Select(file => new FileResponse(
+                file.Id,
+                file.Name,
+                file.CreatedAt,
+                file.ParentId,
+                file.ContentPath
+            ))
+            .ToListAsync();
+    }
+
+    /// <summary>
+    /// Hämtar alla filer som är relevanta för en mappvy:
+    /// filer i nuvarande mapp, alla parent-mappar upp till root och alla undermappar.
+    /// Resultatet dedupliceras på fil-id.
+    /// </summary>
+    public async Task<List<FileResponse>> GetRelevantFilesForFolderAsync(long folderId)
+    {
+        var folderExists = await dbContext.Items
+            .AsNoTracking()
+            .AnyAsync(i => i.Id == folderId && !i.IsFile);
+
+        if (!folderExists)
+            throw new KeyNotFoundException("Mappen hittades inte.");
+
+        // Kör uppåt och nedåt som separata CTE:er så vi inte råkar traversera ned från ancestors.
+        var relevantFolderIds = await dbContext.Database.SqlQuery<long>($"""
+            WITH RECURSIVE
+            Ancestors(Id, ParentId) AS (
+                SELECT Id, ParentId
+                FROM Items
+                WHERE Id = {folderId} AND IsFile = 0
+
+                UNION
+
+                SELECT i.Id, i.ParentId
+                FROM Items i
+                INNER JOIN Ancestors a ON i.Id = a.ParentId
+                WHERE i.IsFile = 0
+            ),
+            Descendants(Id, ParentId) AS (
+                SELECT Id, ParentId
+                FROM Items
+                WHERE Id = {folderId} AND IsFile = 0
+
+                UNION
+
+                SELECT i.Id, i.ParentId
+                FROM Items i
+                INNER JOIN Descendants d ON i.ParentId = d.Id
+                WHERE i.IsFile = 0
+            )
+            SELECT Id FROM Ancestors
+            UNION
+            SELECT Id FROM Descendants
+            """)
+            .ToListAsync();
+
+        var files = await dbContext.Items
+            .AsNoTracking()
+            .Where(i => i.IsFile && i.ParentId.HasValue && relevantFolderIds.Contains(i.ParentId.Value))
+            .OrderBy(i => i.ParentId)
+            .ThenBy(i => i.Name)
+            .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath))
+            .ToListAsync();
+
+        return files;
     }
 
     /// <summary> 
@@ -115,7 +183,8 @@ public class FileService(AppDbContext dbContext) : IFileService
             file.Id,
             file.Name,
             file.CreatedAt,
-            file.ParentId
+            file.ParentId,
+            file.ContentPath
             )).ToList();
     }
 
@@ -138,7 +207,8 @@ public class FileService(AppDbContext dbContext) : IFileService
             null,
             item.Name,
             item.CreatedAt,
-            item.ParentId
+            item.ParentId,
+            item.ContentPath
         );
     }
 
@@ -152,16 +222,26 @@ public class FileService(AppDbContext dbContext) : IFileService
         if (file is null)
             throw new KeyNotFoundException("Filen hittades inte.");
 
+        var fullPath = string.IsNullOrWhiteSpace(file.ContentPath)
+            ? null
+            : ResolveContentPath(file.ContentPath);
+
         dbContext.Items.Remove(file);
         await dbContext.SaveChangesAsync();
 
-        var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
-        var fullPath = Path.Combine(uploadPath, file.Id.ToString());
-
-        if (File.Exists(fullPath))
+        if (!string.IsNullOrWhiteSpace(fullPath) && File.Exists(fullPath))
         {
             File.Delete(fullPath);
         }
         return true;
     }
+
+    private static string ResolveContentPath(string contentPath)
+    {
+        return Path.IsPathRooted(contentPath)
+            ? contentPath
+            : Path.Combine(Directory.GetCurrentDirectory(), contentPath);
+    }
+
 }
+

@@ -253,13 +253,13 @@ sprintplanering plockat lappar från backlog samt gjort en tidsline för att se 
 
 | Person            | Gjorde igår | Gör idag | Blockers |
 |-------------------|-------------|----------|----------|
-| André Pontén      |             |          |          |
-| Astrid Skoglund   |             |          |          |
-| Christian Gennari |             |          |          |
-| Linus Lönn        |             |          |          |
-| Marcus Löf        |             |          |          |
-| Mathilda Elfström |             |          |          |
-| Viktor Johansson  |             |          |          |
+| André Pontén      |Folderlogik,personvy|fortsätta med personvy,api lapp||
+| Astrid Skoglund   |spike tal/text, state,checklistor|forstätta med checklistor||
+| Christian Gennari |fileservice|checklistorn||
+| Linus Lönn        |fileservice,Api klickevent textnote komponent|fortsätter med Api klickevent textnote komponent||
+| Marcus Löf        |state,Api klickevent textnote komponent|fortsätta med Api klickevent textnote komponent|krångel med github|
+| Mathilda Elfström |fileservice,började på användarvänlighet|fortsätta med användarvänlighet||
+| Viktor Johansson  |Folderlogik, aggrigerade personvy|skriva om i sql|          |
 
 #### Torsdag (2026-05-28)
 

@@ -166,6 +166,18 @@
   opacity: 0.3;
 }
 
+.qa-error {
+  margin-top: 8px;
+  color: #ffd7d7;
+  font-size: 0.875rem;
+}
+
+.qa-info {
+  margin-top: 8px;
+  color: var(--qa-on-primary);
+  font-size: 0.875rem;
+}
+
 @media (max-width: 767px) {
   .qa-modal,
   .qa-top-bar,

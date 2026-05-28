@@ -9,6 +9,7 @@ export type activeMenuView =
   | 'createDirectoryView'
   | 'editDirectoryView'
   | 'deleteDirectoryView'
+  | 'uploadFileView'
   | 'deletedInfoView'
 
 export type activeMenuAction =
@@ -16,6 +17,7 @@ export type activeMenuAction =
   | 'showCreateView'
   | 'showEditView'
   | 'showDeleteView'
+  | 'showUploadFileView'
   | 'showDeletedInfoView'
 
 
@@ -24,6 +26,7 @@ const actionToState: Record<activeMenuAction, activeMenuView> = {
   showCreateView: 'createDirectoryView',
   showEditView: 'editDirectoryView',
   showDeleteView: 'deleteDirectoryView',
+  showUploadFileView: 'uploadFileView',
   showDeletedInfoView: 'deletedInfoView',
 };
 
@@ -38,6 +41,10 @@ export class Quickaction {
   stateService = inject(PreviewStateService);
 
   currentFolder: Folder | null = null;
+  createErrorMessage = '';
+  uploadErrorMessage = '';
+  uploadSuccessMessage = '';
+  isUploading = false;
 
   isOpen = input.required<boolean>();
   readonly close = output<void>();
@@ -47,24 +54,30 @@ export class Quickaction {
     this.currentState = actionToState[action];
   }
 
-  protected async onCreateSubmit(dirName: string) {
-    if (!dirName) {
+  protected async createFolderFromInput(dirName: string) {
+    const trimmedName = dirName.trim();
+    if (!trimmedName) {
       return;
     }
 
-    this.currentFolder = await this.apiService.createFolder(dirName);
+    this.createErrorMessage = '';
 
-    const currentFolderCard: CardItem = {
-      title: this.currentFolder.name,
-      type: 'folder'
-    };
+    try {
+      this.currentFolder = await this.apiService.createFolder(trimmedName, this.stateService.selectedFolderId());
 
-    queueMicrotask(() => {
-      this.stateService.folderView.update(current => [
-        ...current,
-        currentFolderCard
-      ]);
-    });
+      const currentFolderCard: CardItem = {
+        id: this.currentFolder.id,
+        parentId: this.currentFolder.parentId,
+        title: this.currentFolder.name,
+        type: 'folder'
+      };
+
+      this.stateService.addFolderCard(currentFolderCard);
+      this.closeMenu();
+    } catch (error) {
+      console.error('Kunde inte skapa mappen', error);
+      this.createErrorMessage = 'Kunde inte skapa mappen. Försök igen.';
+    }
   }
 
   closeMenu() {
@@ -87,5 +100,39 @@ export class Quickaction {
     console.log('Nu har du raderat mappen!');
 
     this.setState('showDeletedInfoView');
+  }
+
+  async onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const selectedFile = input.files?.[0];
+
+    if (!selectedFile) {
+      return;
+    }
+
+    this.uploadErrorMessage = '';
+    this.uploadSuccessMessage = '';
+    this.isUploading = true;
+
+    try {
+      const uploadResult = await this.apiService.uploadFile(selectedFile, this.stateService.selectedFolderId());
+
+      const extension = selectedFile.name.split('.').pop()?.toLowerCase() ?? 'file';
+      this.stateService.prependFileCard({
+        title: selectedFile.name,
+        type: 'file',
+        extension,
+        createdAt: uploadResult.createdAt,
+      });
+
+      this.uploadSuccessMessage = 'Uppladdning klar! Filen finns nu i tidslinjen.';
+      this.closeMenu();
+    } catch (error) {
+      console.error('Kunde inte ladda upp filen', error);
+      this.uploadErrorMessage = 'Kunde inte ladda upp filen. Försök igen.';
+    } finally {
+      this.isUploading = false;
+      input.value = '';
+    }
   }
 }
