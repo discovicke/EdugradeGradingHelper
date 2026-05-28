@@ -38,3 +38,33 @@ export class EditButtonComponent {
       this.isMenuOpen.set(false);
     }
   }
+  //  öppna en prompt/dialog, anropa API och uppdatera PreviewState
+
+  async editName() {
+    const item = this.item();
+    if (!item.id) return;
+
+    const newName = prompt('Ange nytt namn:', item.title);
+
+    // Fortsätt bara om användaren skrev ett namn och det är annorlunda än det gamla
+    if (newName && newName.trim() !== item.title) {
+      try {
+        const trimmedName = newName.trim();
+
+        if (item.type === 'file') {
+          await this.apiService.updateFileName(item.id, trimmedName);
+          this.previewState.updateFileName(item.id, trimmedName);
+        } else {
+          await this.apiService.updateFolderName(item.id, trimmedName);
+          this.previewState.updateFolderName(item.id, trimmedName);
+        }
+
+        console.log('Namnet har uppdaterats!');
+      } catch (error) {
+        console.error('Kunde inte uppdatera namn:', error);
+        alert('Ett fel uppstod när namnet skulle ändras.');
+      }
+    }
+    this.isMenuOpen.set(false);
+  }
+
