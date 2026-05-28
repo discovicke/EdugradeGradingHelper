@@ -66,16 +66,24 @@ export class ChecklistInstanceService {
     return this.toChecklistInstance(response);
   }
 
-  /*async editCheckListInstance(currentChecklistInstance: ChecklistInstance, newChecklistInstanceItems: Create ): Promise<ChecklistInstance> {
+ async editCheckListInstance(
+    currentChecklistInstance: ChecklistInstance,
+    newItems: CreateChecklistItemInstanceRequest[],
+  ): Promise<ChecklistInstance> {
     const id = currentChecklistInstance.id;
 
     const request: UpdateChecklistInstanceRequest = {
       name: currentChecklistInstance.name,
-      newItems: newChecklistInstanceItems,
-      existingItems: currentChecklistInstance.items.map((item)) => this.toUpdateChecklistInstanceItemRequest(item)),
+      isCompleted: currentChecklistInstance.isCompleted,
+      comments: currentChecklistInstance.comments,
+      newItems: newItems.length > 0 ? newItems : null,
+      existingItems: (currentChecklistInstance.itemInstances ?? []).map(
+        (item) => this.toUpdateItemRequest(item)
+      ),
     };
+
     const response = await firstValueFrom(
-      this.http.put<ChecklistInstanceResponse>(`api/checklist-instances/${id}`, request),
+      this.http.put<ChecklistInstanceResponse>(`/api/checklist-instances/${id}`, request),
     );
 
     if (!response) {
@@ -84,13 +92,13 @@ export class ChecklistInstanceService {
 
     const updated = this.toChecklistInstance(response);
     this.checklistInstances.update((list) =>
-      list.map((cli) => (cli.id === updated.id ? updated: cli))
+      list.map((cli) => (cli.id === updated.id ? updated : cli))
     );
     this.currentChecklistInstance.update((current) =>
       current?.id === updated.id ? updated : current
     );
     return updated;
-  }*/
+  }
 
   async createChecklistInstance(request: CreateChecklistInstanceRequest): Promise<ChecklistInstance> {
     const response = await firstValueFrom(
@@ -107,3 +115,4 @@ export class ChecklistInstanceService {
     return checklistInstance;
   }
 }
+

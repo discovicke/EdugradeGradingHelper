@@ -3,11 +3,27 @@ export interface CreateChecklistInstanceRequest {
   folderId: number;
 }
 
+// Nya items som ska skapas (inget Id)
+export interface CreateChecklistItemInstanceRequest {
+  name: string;
+  isCompleted: boolean;
+  comments: string[] | null;
+}
+
+// Befintliga items som ska uppdateras (har Id)
+export interface UpdateChecklistItemInstanceRequest {
+  id: number;
+  name: string;
+  isCompleted: boolean;
+  comments: string[] | null;
+}
+
 export interface UpdateChecklistInstanceRequest {
   name: string;
   isCompleted: boolean;
   comments: string[] | null;
-  items: ChecklistItemInstanceResponse[];
+  newItems: CreateChecklistItemInstanceRequest[] | null;
+  existingItems: UpdateChecklistItemInstanceRequest[] | null;
 }
 
 export interface ChecklistItemInstanceResponse {
@@ -26,5 +42,4 @@ export interface ChecklistInstanceResponse {
   createdAt: string;
   editedAt: string;
   itemInstances?: ChecklistItemInstanceResponse[];
-  comments: string[] | null;
 }
