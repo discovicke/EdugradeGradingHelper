@@ -1,6 +1,7 @@
 import {Component, computed, input} from '@angular/core';
 import { getIcon } from './icon.constants';
 import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
+import { EditButtonComponent } from '../edit-button/edit-button.component';
 
 
 export type CardItemType = 'file' | 'folder';
@@ -18,7 +19,7 @@ export interface CardItem {
 
 @Component({
   selector: 'app-card',
-  imports: [PreviewDatePipe],
+  imports: [PreviewDatePipe,EditButtonComponent],
   templateUrl: './card.component.html',
   styleUrl: './card.component.scss',
 })
