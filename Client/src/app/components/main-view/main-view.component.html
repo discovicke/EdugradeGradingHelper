@@ -1,30 +1,15 @@
 <div class="main-view">
-
-  <!-- Här ska header komponenten vara --->
-  <div class="header-container">
-      <div class="left-header-holder">
-        <div>
-          <button class="left-headerBtn" type="button" [disabled]="!canGoBack()" (click)="goBackOneLevel()">
-            <svg width="50px" height="50px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M6 12H18M6 12L11 7M6 12L11 17" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          </button>
-        </div>
-        <h4>
-          @if (parentPathLabel()) {
-            <span class="recent-path">{{ parentPathLabel() }} &gt; </span>
-          }
-          <strong>{{ currentPathLabel() }} </strong><span class="dropdown">▼</span>
-        </h4>
-      </div>
-    <div class="right-header-holder">
-
-  <button type="button" (click)="openQuickActions()" class="icon-button">☰</button>
-
-
-
-</div>
-  </div>
+  <app-main-header
+    [canGoBack]="canGoBack()"
+    [parentPathLabel]="parentPathLabel()"
+    [showCollapsedPathMarker]="showCollapsedPathMarker()"
+    [currentPathLabel]="currentPathLabel()"
+    [siblings]="siblingFolders()"
+    (backClicked)="goBackOneLevel()"
+    (rootClicked)="navigateToRootFromHeader()"
+    (quickActionsClicked)="openQuickActions()"
+    (siblingSelected)="navigateToSiblingFolder($event)">
+  </app-main-header>
 
   <div class="scroll-panel">
     <app-searchbar></app-searchbar>
@@ -39,7 +24,7 @@
       <div class="folder-item">
         @for (item of folderView(); track item.id ?? item.title) {
           <button class="folder-card-button" type="button" (click)="openFolder(item)">
-            <app-card [item]="item"></app-card>
+            <app-card class="is-interactive" [item]="item"></app-card>
           </button>
         }
       </div>
@@ -48,7 +33,13 @@
     <h2>Filer</h2>
     <div class="file-item">
       @for (file of fileView(); track file.id ?? (file.title + (file.createdAt ?? ''))) {
-        <app-card [item]="file"></app-card>
+        @if (file.extension !== 'log') {
+          <button type="button" class="file-card-button" (click)="openFile(file)">
+            <app-card class="is-interactive" [item]="file"></app-card>
+          </button>
+        } @else {
+          <app-card [item]="file"></app-card>
+        }
       }
     </div>
   </div>
@@ -57,6 +48,12 @@
     <app-text-note-component></app-text-note-component>
   </div>
   <app-quickaction
-[isOpen]="isQuickActionOpen()"
-(close)="isQuickActionOpen.set(false)"></app-quickaction>
+    [isOpen]="isQuickActionOpen()"
+    (close)="isQuickActionOpen.set(false)"></app-quickaction>
+
+  <app-preview-window [isOpen]="isPreviewOpen()" [fileName]="previewItem()?.title ?? ''"
+                      [fileExtension]="previewItem()?.extension ?? ''"
+                      [isLoading]="isLoadingPreview()" [previewUrl]="previewUrl()" [previewText]="previewText()"
+                      [errorMessage]="previewError()" [canPreview]="canPreviewCurrentFile()"
+                      (close)="closePreview()" (download)="downloadPreviewFile()"></app-preview-window>
 </div>

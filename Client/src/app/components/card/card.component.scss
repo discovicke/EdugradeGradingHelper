@@ -16,6 +16,25 @@
   font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
 }
 
+:host(.is-interactive) {
+  display: block;
+  border-radius: var(--qa-radius-xl);
+}
+
+:host(.is-interactive) .card {
+  transition: box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+:host(.is-interactive):hover .card {
+  border-color: #7ca6ec;
+  box-shadow: 0 4px 12px rgb(11 28 48 / 10%);
+}
+
+:host(.is-interactive):active .card {
+  border-color: #628fdd;
+  box-shadow: 0 2px 6px rgb(11 28 48 / 9%);
+}
+
 .card {
   display: flex;
   justify-content: space-between;
@@ -59,6 +78,24 @@
     font-weight: 700;
     color: var(--qa-title);
     margin: 0;
+  }
+
+  .title-middle-truncate {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+
+    &.is-truncated {
+      .title-truncate-marker {
+        color: var(--qa-outline);
+        letter-spacing: 0.04em;
+        font-weight: 600;
+      }
+    }
   }
 
   p {
