@@ -1,23 +1,8 @@
 <div class="checklist">
-<label>
-  <input
-    type="checkbox"
-    [checked]="isCompleted()"
-    name="checkbox"
-    class="checkbox-input-item"
-  />
-{{ name() }}
-<ul>
-  @for (item of items(); track item.id) {
-    <li>
-      <input
-        type="checkbox"
-        [checked]="item.isCompleted"
-        
-      />
-      {{ item.name }}
-    </li>
-  }
-</ul>
-</label>
+  {{ name() }}
+  <ul>
+    @for (item of items(); track item.id) {
+      <li>{{ item.name }}</li>
+    }
+  </ul>
 </div>

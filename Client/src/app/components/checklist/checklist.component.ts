@@ -14,22 +14,4 @@ export class ChecklistComponent {
 
   name = computed(() => this.item().name);
   items = computed(() => this.item().items ?? []);
-  isCompleted = computed(() => this.item().isCompleted);
-
-  // async onItemToggle(toggledItem: ChecklistItem) {
-  //   if (!toggledItem) return;
-
-  //   const updatedItems = this.items().map((i) =>
-  //     i.id === toggledItem.id
-  //       ? { ...i, isCompleted: !i.isCompleted }
-  //       : i,
-  //   );
-
-  //   const updated: Checklist = {
-  //     ...this.item(),
-  //     items: updatedItems,
-  //     isCompleted: updatedItems.every((i) => i.isCompleted),
-  //   };
-  //   await this.service.editChecklist(this.item().id, updated);
-  // }
 }

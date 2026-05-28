@@ -1,7 +1,6 @@
 // ChecklistInstanceEndpoints.cs — stubbed
 
 using Server.Dtos;
-using Server.Models;
 
 namespace Server.Endpoints;
 
@@ -9,9 +8,11 @@ public static class ChecklistInstanceEndpoints
 {
     public static void MapChecklistInstanceEndpoints(this WebApplication app)
     {
+        var group = app.MapGroup("/api/checklists/instances");
+
         // Skapa instans från mall
-        app.MapPost(
-            "/api/checklist-instance",
+        group.MapPost(
+            "/",
             async (CreateChecklistInstanceRequest request) =>
             {
                 // TODO: Ersätt med ChecklistInstanceService.CreateFromTemplateAsync
@@ -19,10 +20,11 @@ public static class ChecklistInstanceEndpoints
                     new ChecklistInstanceResponse(
                         Id: 1,
                         Name: "Brandcheck",
-                        IsCompleted = false,
-                        FolderId = request.FolderId,
-                        CreatedAt = DateTime.UtcNow,
-                        EditedAt = DateTime.UtcNow,
+                        IsCompleted: false,
+                        Comments: null,
+                        FolderId: request.FolderId,
+                        CreatedAt: DateTime.UtcNow,
+                        EditedAt: DateTime.UtcNow,
                         ItemInstances:
                         [
                             new ChecklistItemInstanceResponse(1, "Brandlarm testat", false, []),
@@ -34,8 +36,8 @@ public static class ChecklistInstanceEndpoints
         );
 
         // Hämta alla instanser för en mapp
-        app.MapGet(
-            "/api/checklist-instance/{folderId}",
+        group.MapGet(
+            "/{folderId:long}",
             async (long folderId) =>
             {
                 // TODO: Ersätt med ChecklistInstanceService.GetByFolderAsync
@@ -46,11 +48,19 @@ public static class ChecklistInstanceEndpoints
                             1,
                             "Brandcheck",
                             false,
+                            [
+                                "Larmet fungerade inte vid första försöket, testade igen och det gick.",
+                            ],
                             folderId,
                             DateTime.UtcNow,
                             DateTime.UtcNow,
                             [
-                                new(1, "Brandlarm testat", false, []),
+                                new(
+                                    1,
+                                    "Brandlarm testat",
+                                    true,
+                                    ["Fungerade efter andra försöket"]
+                                ),
                                 new(2, "Räddningsväg klar", false, []),
                             ]
                         ),
@@ -60,8 +70,8 @@ public static class ChecklistInstanceEndpoints
         );
 
         // Uppdatera hela instans
-        app.MapPut(
-            "/api/checklist-instance/{id}",
+        group.MapPut(
+            "/{id:long}",
             async (long id, UpdateChecklistInstanceRequest request) =>
             {
                 // TODO: Ersätt med ChecklistInstanceService.UpdateAsync
@@ -69,10 +79,11 @@ public static class ChecklistInstanceEndpoints
                     new ChecklistInstanceResponse(
                         Id: id,
                         Name: request.Name,
-                        IsCompleted = request.IsCompleted,
+                        IsCompleted: request.IsCompleted,
+                        Comments: request.Comments,
                         FolderId: 1,
-                        CreatedAt = DateTime.UtcNow,
-                        EditedAt = DateTime.UtcNow,
+                        CreatedAt: DateTime.UtcNow.AddDays(-1), // Stub: i verkligheten behålls originalvärdet
+                        EditedAt: DateTime.UtcNow,
                         ItemInstances: request.Items
                     )
                 );
@@ -80,8 +91,8 @@ public static class ChecklistInstanceEndpoints
         );
 
         // Ta bort instans
-        app.MapDelete(
-            "/api/checklist-instance/{id}",
+        group.MapDelete(
+            "/{id:long}",
             async (long id) =>
             {
                 // TODO: Ersätt med ChecklistInstanceService.DeleteAsync

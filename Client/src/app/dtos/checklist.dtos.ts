@@ -7,18 +7,15 @@ export interface CreateChecklistRequest {
 
 export interface CreateChecklistItemRequest {
   name: string;
-  isCompleted: boolean;
 }
 
 export interface UpdateChecklistItemRequest {
   id: number;
   name: string;
-  isCompleted: boolean;
 }
 
 export interface UpdateChecklistRequest {
   name: string;
-  isCompleted: boolean;
   newItems: CreateChecklistItemRequest[];
   existingItems: UpdateChecklistItemRequest[];
 }
@@ -28,13 +25,11 @@ export interface UpdateChecklistRequest {
 export interface ChecklistItemResponse {
   id: number;
   name: string;
-  isCompleted: boolean;
 }
 
 export interface ChecklistResponse {
   id: number;
   name: string;
-  isCompleted: boolean;
   createdAt: string;
   editedAt: string;
   items: ChecklistItemResponse[];

@@ -53,7 +53,6 @@ export class ModifyChecklistComponent {
 
     const newItem: CreateChecklistItemRequest = {
       name,
-      isCompleted: false,
     };
 
     this.newChecklistItems.update(items => [...items, newItem]);
