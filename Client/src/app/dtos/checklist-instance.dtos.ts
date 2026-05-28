@@ -26,4 +26,5 @@ export interface ChecklistInstanceResponse {
   createdAt: string;
   editedAt: string;
   itemInstances?: ChecklistItemInstanceResponse[];
+  comments: string[] | null;
 }
