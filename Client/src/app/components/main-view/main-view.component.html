@@ -27,8 +27,8 @@
   </div>
 
   <div class="scroll-panel">
-    <app-searchbar></app-searchbar>
-    <div class="search-container"></div>
+    
+    <div class="search-container"><app-searchbar></app-searchbar></div>
     <div class="toggle-container">
       <button [class.active]="foldersShown()" (click)="showFolders()">Visa mappar</button>
       <button [class.active]="!foldersShown()" (click)="hideFolders()">Göm mappar</button>

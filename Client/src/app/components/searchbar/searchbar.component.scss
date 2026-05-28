@@ -5,11 +5,11 @@
   width: calc(100% - 16px);
   height: 60px;
 
-  margin: 8px;
+  margin: 0;
 
-  padding: 0.4rem 0.6rem;
+ // padding: 0.4rem 0.6rem;
 
-  border: 0.15em solid var(--qa-outline-variant);
+ border: 0.15em solid var(--qa-outline-variant);
   border-radius: var(--qa-radius-xl);
 
   background-color: var(--qa-surface-container-high);
