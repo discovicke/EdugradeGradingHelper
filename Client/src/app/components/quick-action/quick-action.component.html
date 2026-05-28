@@ -1,11 +1,20 @@
 @if (isOpen()) {
-  <section class="qa-modal" aria-label="Quick actions">
-    <header class="qa-top-bar">
+  <section class="qa-modal" [class.qa-modal--expanded]="isDesktopExpanded()" aria-label="Quick actions">
+    @if (isDesktopExpanded()) {
+      <button
+        class="qa-desktop-backdrop"
+        type="button"
+        aria-label="Stäng quick action-panel"
+        (click)="setState('showOverview')"
+      ></button>
+    }
+
+    <header class="qa-top-bar" [class.qa-top-bar-hidden]="forceOverview()">
       <button class="icon-button" type="button" aria-label="Stäng" (click)="closeMenu()">×</button>
     </header>
 
     <main class="qa-content">
-      @if (currentState === 'quickActionOverview') {
+      @if (currentState === 'quickActionOverview' || forceOverview()) {
         <nav class="qa-options" aria-label="Menyval">
           <button class="qa-option" type="button" (click)="setState('showUploadFileView')">Ladda upp fil</button>
           <button class="qa-option" type="button" (click)="setState('showCreateView')">Skapa mapp</button>
@@ -15,7 +24,7 @@
       }
 
       @if (currentState === 'uploadFileView') {
-        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
+        <button class="icon-button qa-back-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="Ladda upp fil">
           <h2 id="white-h2">Ladda upp fil</h2>
 
@@ -40,7 +49,7 @@
       }
 
       @if (currentState === 'createDirectoryView') {
-        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
+        <button class="icon-button qa-back-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="Skapa mapp">
           <h2 id="white-h2">Skapa mapp</h2>
           <input
@@ -56,7 +65,7 @@
       }
 
        @if (currentState === 'editDirectoryView') {
-        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
+        <button class="icon-button qa-back-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="Redigera mapp">
           <h2 id="white-h2">Redigera mapp</h2>
           <input
@@ -69,7 +78,7 @@
       }
 
       @if (currentState === 'deleteDirectoryView') {
-        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
+        <button class="icon-button qa-back-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="Radera mapp">
           <h2 id="white-h2">Radera mapp</h2>
           <h3 id="grey-description">Är du säker på att du vill radera denna mapp?</h3>
@@ -80,13 +89,13 @@
       }
 
       @if (currentState === 'deletedInfoView') {
-        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
+        <button class="icon-button qa-back-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="">
           <h2 id="white-h2">Mappen är raderad!</h2>
         </section>
       }
     </main>
 
-    <footer class="qa-footer">Quick Actions</footer>
+    <footer class="qa-footer" [class.qa-footer-hidden]="forceOverview()">Quick Actions</footer>
   </section>
 }

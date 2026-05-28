@@ -45,6 +45,12 @@
   line-height: 1;
 }
 
+@media (min-width: 1100px) {
+  .quickaction-btn {
+    display: none;
+  }
+}
+
 .breadcrumb-row {
   position: relative;
   min-width: 0;

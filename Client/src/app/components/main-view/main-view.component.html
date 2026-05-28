@@ -1,4 +1,4 @@
-<div class="main-view">
+<div class="main-view" [class.desktop-layout]="isDesktopLayout()">
   <app-main-header
     [canGoBack]="canGoBack()"
     [parentPathLabel]="parentPathLabel()"
@@ -12,11 +12,12 @@
   </app-main-header>
 
   <div class="scroll-panel">
-    
-    <div class="search-container"><app-searchbar></app-searchbar></div>
-    <div class="toggle-container">
-      <button [class.active]="foldersShown()" (click)="showFolders()">Visa mappar</button>
-      <button [class.active]="!foldersShown()" (click)="hideFolders()">Göm mappar</button>
+    <div class="top-controls">
+      <div class="search-container"><app-searchbar></app-searchbar></div>
+      <div class="toggle-container">
+        <button [class.active]="foldersShown()" (click)="showFolders()">Visa mappar</button>
+        <button [class.active]="!foldersShown()" (click)="hideFolders()">Göm mappar</button>
+      </div>
     </div>
 
     @if (foldersShown()) {
@@ -24,7 +25,7 @@
       <div class="folder-item">
         @for (item of folderView(); track item.id ?? item.title) {
           <button class="folder-card-button" type="button" (click)="openFolder(item)">
-            <app-card class="is-interactive" [item]="item"></app-card>
+            <app-card class="is-interactive grid-card" [item]="item"></app-card>
           </button>
         }
       </div>
@@ -35,10 +36,10 @@
       @for (file of fileView(); track file.id ?? (file.title + (file.createdAt ?? ''))) {
         @if (file.extension !== 'log') {
           <button type="button" class="file-card-button" (click)="openFile(file)">
-            <app-card class="is-interactive" [item]="file"></app-card>
+            <app-card class="is-interactive grid-card" [item]="file"></app-card>
           </button>
         } @else {
-          <app-card [item]="file"></app-card>
+          <app-card class="grid-card" [item]="file"></app-card>
         }
       }
     </div>
@@ -48,8 +49,9 @@
     <app-text-note-component></app-text-note-component>
   </div>
   <app-quickaction
-    [isOpen]="isQuickActionOpen()"
-    (close)="isQuickActionOpen.set(false)"></app-quickaction>
+    [isOpen]="quickActionVisible()"
+    [forceOverview]="isDesktopLayout()"
+    (close)="closeQuickActions()"></app-quickaction>
 
   <app-preview-window [isOpen]="isPreviewOpen()" [fileName]="previewItem()?.title ?? ''"
                       [fileExtension]="previewItem()?.extension ?? ''"

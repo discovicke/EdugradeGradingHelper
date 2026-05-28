@@ -47,11 +47,16 @@ export class Quickaction {
   isUploading = false;
 
   isOpen = input.required<boolean>();
+  forceOverview = input(false);
   readonly close = output<void>();
   currentState: activeMenuView = 'quickActionOverview';
 
   setState(action: activeMenuAction) {
     this.currentState = actionToState[action];
+  }
+
+  isDesktopExpanded() {
+    return this.forceOverview() && this.currentState !== 'quickActionOverview';
   }
 
   protected async createFolderFromInput(dirName: string) {
@@ -81,6 +86,15 @@ export class Quickaction {
   }
 
   closeMenu() {
+    if (this.forceOverview() && this.currentState !== 'quickActionOverview') {
+      this.currentState = 'quickActionOverview';
+      return;
+    }
+
+    if (this.forceOverview()) {
+      return;
+    }
+
     this.close.emit();
   }
 
