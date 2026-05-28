@@ -7,10 +7,11 @@ import { TakePhotoComponent } from '../take-photo/take-photo.component';
 import { SearchbarComponent } from '../searchbar/searchbar.component';
 import { ApiService, Folder, ServerFile } from '../../services/api.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import {AddChecklistToFolderComponent} from '../checklist/add-checklist-to-folder/add-checklist-to-folder.component';
 
 @Component({
   selector: 'app-main-view.component',
-  imports: [Card, TextNoteComponent, Quickaction, SearchbarComponent, TakePhotoComponent],
+  imports: [Card, TextNoteComponent, Quickaction, SearchbarComponent, TakePhotoComponent, AddChecklistToFolderComponent],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
 })

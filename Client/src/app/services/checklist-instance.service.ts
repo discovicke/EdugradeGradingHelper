@@ -6,7 +6,8 @@ import {
   ChecklistInstanceResponse,
   CreateChecklistInstanceRequest,
   CreateChecklistItemInstanceRequest,
-  UpdateChecklistInstanceRequest
+  UpdateChecklistInstanceRequest,
+  UpdateChecklistItemInstanceRequest
 } from '../dtos/checklist-instance.dtos';
 
 @Injectable({
@@ -32,6 +33,22 @@ export class ChecklistInstanceService {
       comments: dto.comments,
     }
   }
+
+  // ==== Mapping Domän -> Request DTOs =====
+
+toUpdateItemRequest(item: {
+  id: number;
+  name: string;
+  isCompleted: boolean;
+  comments: string[] | null;
+}): UpdateChecklistItemInstanceRequest {
+  return {
+    id: item.id,
+    name: item.name,
+    isCompleted: item.isCompleted,
+    comments: item.comments,
+  };
+}
 
   async deleteChecklistInstance(id: number) {
     if (!id) return;
