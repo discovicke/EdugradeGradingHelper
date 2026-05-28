@@ -111,6 +111,35 @@ public class FolderService(AppDbContext dbContext) : IFolderService
             .ToList();
     }
 
+    public async Task<List<FolderResponse>> GetSiblingFoldersAsync(long id)
+    {
+        var currentFolder = await dbContext.Items
+            .AsNoTracking()
+            .Where(i => i.Id == id && !i.IsFile)
+            .Select(i => new { i.Id, i.ParentId })
+            .FirstOrDefaultAsync();
+
+        if (currentFolder is null)
+            throw new KeyNotFoundException("Mappen hittades inte.");
+
+        var siblingRows = await dbContext.Items
+            .AsNoTracking()
+            .Where(i => !i.IsFile && i.ParentId == currentFolder.ParentId && i.Id != id)
+            .OrderBy(i => i.Name)
+            .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
+            .ToListAsync();
+
+        return siblingRows
+            .Select(sibling => new FolderResponse(
+                sibling.Id,
+                sibling.Name,
+                sibling.CreatedAt,
+                sibling.ParentId,
+                []
+            ))
+            .ToList();
+    }
+
     public async Task<FolderResponse?> UpdateFolderAsync(long id, UpdateFolderRequest request)
     {
         var item = await GetFolderEntityAsync(id);
