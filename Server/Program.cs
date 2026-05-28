@@ -11,9 +11,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddScoped<IFolderService, FolderService>();
 builder.Services.AddScoped<IFileService, FileService>();
 builder.Services.AddScoped<IChecklistService, ChecklistService>();
+builder.Services.AddScoped<IChecklistInstanceService, ChecklistInstanceService>();
 builder.Services.AddAntiforgery();
-
-
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite("Data Source=Infrastructure/app.db")
@@ -34,7 +33,6 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseAntiforgery();
 
-
 app.MapFallbackToFile("index.html");
 
 if (app.Environment.IsDevelopment())
@@ -52,5 +50,5 @@ app.MapGet("/api/health", () => Results.Ok("I'm fine"));
 app.ConfigureFolderEndpoints();
 app.ConfigureFileEndpoints();
 app.ConfigureChecklistEndpoints();
-
+app.ConfigureInstanceEndpoints();
 app.Run();
