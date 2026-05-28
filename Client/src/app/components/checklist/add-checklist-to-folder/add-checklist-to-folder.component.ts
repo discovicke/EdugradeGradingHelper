@@ -35,5 +35,6 @@ export class AddChecklistToFolderComponent {
     }
 
     await this.checklistInstanceService.createChecklistInstance(instance);
+    this.showChecklists = signal(false);
   }
 }
