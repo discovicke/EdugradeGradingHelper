@@ -1,5 +1,5 @@
 import {Component, computed, input} from '@angular/core';
-import { getIcon, TEXT_EXTENSIONS } from './icon.constants';
+import { getIcon, IMAGE_EXTENSIONS, TEXT_EXTENSIONS } from './icon.constants';
 import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
 
 
@@ -35,6 +35,12 @@ export class Card {
     const ext = this.extension().toLowerCase();
     return TEXT_EXTENSIONS.includes(ext as any);
    });
+   
+   isImage = computed(() => {
+    const ext = this.extension().toLowerCase();
+    return IMAGE_EXTENSIONS.includes(ext as any)
+   });
+
   title = computed(() => this.item().title);
   description = computed(() => this.item().description);
   fileSize = computed(() => this.item().fileSize);
