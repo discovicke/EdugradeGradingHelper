@@ -1,8 +1,8 @@
-import {inject, Injectable} from '@angular/core';
+import {inject, Injectable, signal} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {firstValueFrom} from 'rxjs';
 import {ChecklistInstance} from '../models/checklist-instance-models';
-import {ChecklistInstanceResponse} from '../dtos/checklist-instance.dtos';
+import {ChecklistInstanceResponse, UpdateChecklistInstanceRequest} from '../dtos/checklist-instance.dtos';
 
 @Injectable({
   providedIn: 'root',
@@ -10,40 +10,81 @@ import {ChecklistInstanceResponse} from '../dtos/checklist-instance.dtos';
 export class ChecklistInstanceService {
   http = inject(HttpClient);
 
- // ==== Mapping DTO -> Domän =====
+  checklistInstances = signal<ChecklistInstance[]>([]);
+  currentChecklistInstance = signal<ChecklistInstance | null>(null);
 
- toChecklistInstance(dto: ChecklistInstanceResponse): ChecklistInstance {
-   return {
-     id: dto.id,
-     name: dto.name,
-     isCompleted: dto.isCompleted,
-     folderId: dto.folderId,
-     createdAt: dto.createdAt,
-     editedAt: dto.editedAt,
-     itemInstances: dto.itemInstances,
-     comments: dto.comments,
-   }
- }
+  // ==== Mapping DTO -> Domän =====
 
-async deleteChecklistInstance(id: number) {
-  if (!id) return;
-
-  await firstValueFrom(
-    this.http.delete(`/api/checklists/instances/${id}`),
-  );
-
-  await this.getChecklistInstances();
-}
-
-async getChecklistInstances(): Promise<ChecklistInstance[]> {
-  const response = await firstValueFrom(
-    this.http.get<ChecklistInstanceResponse[]>(`/api/checklists/instances`),
-  );
-
-  if(!response) {
-    throw new Error('Failed to get ChecklistInstances');
+  toChecklistInstance(dto: ChecklistInstanceResponse): ChecklistInstance {
+    return {
+      id: dto.id,
+      name: dto.name,
+      isCompleted: dto.isCompleted,
+      folderId: dto.folderId,
+      createdAt: dto.createdAt,
+      editedAt: dto.editedAt,
+      itemInstances: dto.itemInstances,
+      comments: dto.comments,
+    }
   }
-  return this.toChecklistInstance(response);
-}
 
+  async deleteChecklistInstance(id: number) {
+    if (!id) return;
+
+    await firstValueFrom(
+      this.http.delete(`/api/checklist-instances/${id}`),
+    );
+
+    await this.getChecklistInstances();
+  }
+
+  async getChecklistInstances(): Promise<ChecklistInstance[]> {
+    const response = await firstValueFrom(
+      this.http.get<ChecklistInstanceResponse[]>(`/api/checklist-instances`),
+    );
+
+    if (!response) {
+      throw new Error('Failed to get ChecklistInstances');
+    }
+
+    const checklistsInstances = response.map((dto) => this.toChecklistInstance(dto));
+    this.checklistInstances.set(checklistsInstances);
+    return checklistsInstances;
+  }
+
+  async getChecklistInstanceById(id: number): Promise<ChecklistInstance> {
+    const response = await firstValueFrom(
+      this.http.get<ChecklistInstanceResponse>(`/api/checklist-instances/${id}`)
+    );
+    if (!response) {
+      throw new Error('Failed to get ChecklistInstanceById');
+    }
+    return this.toChecklistInstance(response);
+  }
+
+  async editCheckListInstance(currentChecklistInstance: ChecklistInstance, newChecklistInstanceItems: Create ): Promise<ChecklistInstance> {
+    const id = currentChecklistInstance.id;
+
+    const request: UpdateChecklistInstanceRequest = {
+      name: currentChecklistInstance.name,
+      newItems: newChecklistInstanceItems,
+      existingItems: currentChecklistInstance.items.map((item)) => this.toUpdateChecklistInstanceItemRequest(item)),
+    };
+    const response = await firstValueFrom(
+      this.http.put<ChecklistInstanceResponse>(`api/checklist-instances/${id}`, request),
+    );
+
+    if (!response) {
+      throw new Error('Failed to update ChecklistInstance');
+    }
+
+    const updated = this.toChecklistInstance(response);
+    this.checklistInstances.update((list) =>
+      list.map((cli) => (cli.id === updated.id ? updated: cli))
+    );
+    this.currentChecklistInstance.update((current) =>
+      current?.id === updated.id ? updated : current
+    );
+    return updated;
+  }
 }
