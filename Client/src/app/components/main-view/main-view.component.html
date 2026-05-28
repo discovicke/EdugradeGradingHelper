@@ -39,7 +39,7 @@
       <div class="folder-item">
         @for (item of folderView(); track item.id ?? item.title) {
           <button class="folder-card-button" type="button" (click)="openFolder(item)">
-            <app-card [item]="item"></app-card>
+            <app-card class="is-interactive" [item]="item"></app-card>
           </button>
         }
       </div>
@@ -50,7 +50,7 @@
       @for (file of fileView(); track file.id ?? (file.title + (file.createdAt ?? ''))) {
         @if (file.extension !== 'log') {
           <button type="button" class="file-card-button" (click)="openFile(file)">
-            <app-card [item]="file"></app-card>
+            <app-card class="is-interactive" [item]="file"></app-card>
           </button>
         } @else {
           <app-card [item]="file"></app-card>
