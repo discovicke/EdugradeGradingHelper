@@ -8,6 +8,7 @@ public class AppDbContext : DbContext
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
     public DbSet<Item> Items => Set<Item>();
+    public DbSet<Checklist> Checklists => Set<Checklist>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -22,5 +23,11 @@ public class AppDbContext : DbContext
                   .HasForeignKey(e => e.ParentId)
                   .OnDelete(DeleteBehavior.Restrict);
         });
+
+        modelBuilder.Entity<Checklist>()
+            .HasMany(c => c.Items)
+            .WithOne(i => i.Checklist)
+            .HasForeignKey(i => i.ChecklistId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -1,0 +1,30 @@
+<div class="checklist">
+<label>
+  <input
+    type="checkbox"
+    [checked]="isCompleted()"
+    name="checkbox"
+    class="checkbox-input-item"
+  />
+{{ name() }}
+<ul>
+  @for (item of items(); track item.id) {
+    <li>
+      <input
+        type="checkbox"
+        [checked]="item.isCompleted"
+        
+      />
+      {{ item.name }}
+      @if (item.comments.length) {
+        <ul>
+          @for (comment of item.comments; track comment) {
+            <li>{{ comment }}</li>
+          }
+        </ul>
+      }
+    </li>
+  }
+</ul>
+</label>
+</div>

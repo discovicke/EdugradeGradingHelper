@@ -67,3 +67,4 @@ secrets.json
 wwwroot/*
 !wwwroot/.gitkeep
 /Server/Stored/
+dotnet-tools.json

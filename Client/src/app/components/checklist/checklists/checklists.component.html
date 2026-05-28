@@ -1,0 +1,13 @@
+<div class="container">
+  <h2>Tillgängliga checklistor</h2>
+  <ul>
+    @for (checklist of checklists(); track checklist) {
+      <li>{{ checklist.name }} 
+        <button (click)="onEditChecklist(checklist)">Redigera</button>
+        <button (click)="onDeleteChecklist(checklist)">Ta bort</button>
+    </li>
+    }
+  </ul>
+</div>
+
+<button (click)="onCreateChecklist()">Skapa ny checklista</button>
