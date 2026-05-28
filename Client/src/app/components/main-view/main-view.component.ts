@@ -42,18 +42,15 @@ export class MainViewComponent {
   // Visar parent path i headern. Start renderas i header-komponenten.
   parentPathLabel = computed(() => {
     const stack = this.folderStack();
-    const parentNames = stack.slice(0, -1).map((folder) => folder.name);
-
-    if (stack.length === 0) {
+    if (stack.length < 2) {
       return '';
     }
 
-    if (parentNames.length <= 1) {
-      return parentNames.join(' > ');
-    }
-
-    return ['..', ...parentNames.slice(-1)].join(' > ');
+    // Show only the direct parent name; deeper levels are represented by a single ellipsis marker.
+    return stack[stack.length - 2].name;
   });
+
+  showCollapsedPathMarker = computed(() => this.folderStack().length > 2);
 
   async ngOnInit() {
     this.route.paramMap.subscribe((params) => {

@@ -19,6 +19,11 @@
       @if (currentPathLabel() !== 'Start') {
         <span class="trail separator">&gt;</span>
 
+        @if (showCollapsedPathMarker()) {
+          <span class="trail">..</span>
+          <span class="trail separator">&gt;</span>
+        }
+
         @if (parentPathLabel()) {
           <span class="trail parent-trail">{{ parentPathLabel() }}</span>
           <span class="trail separator">&gt;</span>

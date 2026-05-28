@@ -14,6 +14,7 @@ export interface HeaderSiblingFolder {
 export class MainHeaderComponent {
   canGoBack = input(false);
   parentPathLabel = input('');
+  showCollapsedPathMarker = input(false);
   currentPathLabel = input('Start');
   siblings = input<HeaderSiblingFolder[]>([]);
 

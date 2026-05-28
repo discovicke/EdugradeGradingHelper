@@ -96,6 +96,7 @@
 }
 
 .parent-trail {
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -103,12 +104,12 @@
 }
 
 .current-group {
-  min-width: 0;
-  margin-left: auto;
+  margin-left: 0;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  flex: 0 1 90%;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .current-folder {
@@ -127,11 +128,11 @@
 }
 
 .expand-btn {
-  margin-left: 2px;
+  margin-left: 0;
   border: 0;
   background: transparent;
   color: #ffffff;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   flex: 0 0 auto;
   cursor: pointer;
 }
