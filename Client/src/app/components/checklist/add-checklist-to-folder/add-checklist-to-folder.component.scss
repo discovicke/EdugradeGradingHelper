@@ -33,6 +33,7 @@
   transform: translate(-50%, -50%);
   z-index: 1000;
   background: var(--qa-on-primary);
+  color: var(--qa-on-background);
   border-radius: var(--qa-radius-xl);
   box-shadow: var(--cl-shadow);
   width: min(90vw, 400px);
