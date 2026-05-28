@@ -1,0 +1,63 @@
+<header class="main-header" (click)="closeSiblingMenu()">
+  <button class="icon-btn" type="button" [disabled]="!canGoBack()" (click)="$event.stopPropagation(); backClicked.emit()">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M6 12H18M6 12L11 7M6 12L11 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  <div class="breadcrumb-row" (click)="$event.stopPropagation()">
+    <div class="breadcrumb-main">
+      <button
+        class="start-link"
+        [class.active]="currentPathLabel() === 'Start'"
+        type="button"
+        (click)="rootClicked.emit()"
+      >
+        Start
+      </button>
+
+      @if (currentPathLabel() !== 'Start') {
+        <span class="trail separator">&gt;</span>
+
+        @if (showCollapsedPathMarker()) {
+          <span class="trail">..</span>
+          <span class="trail separator">&gt;</span>
+        }
+
+        @if (parentPathLabel()) {
+          <span class="trail parent-trail">{{ parentPathLabel() }}</span>
+          <span class="trail separator">&gt;</span>
+        }
+
+        <span class="current-group">
+          @if (siblings().length > 0) {
+            <button class="current-folder-btn" type="button" (click)="$event.stopPropagation(); toggleSiblingMenu()">
+              <span class="current-folder-text">{{ currentPathLabel() }}</span>
+              <span class="expand-btn">▼</span>
+            </button>
+          } @else {
+            <span class="current-folder">{{ currentPathLabel() }}</span>
+          }
+        </span>
+      }
+    </div>
+
+    @if (isSiblingMenuOpen()) {
+      <div class="sibling-menu" (click)="$event.stopPropagation()">
+        <ul>
+          @for (folder of siblings(); track folder.id) {
+            <li>
+              <button type="button" (click)="onSelectSibling(folder.id)">
+                <img src="/assets/icons/folder.svg" alt="" aria-hidden="true" />
+                <span>{{ folder.name }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+
+  <button class="icon-btn quickaction-btn" type="button" (click)="quickActionsClicked.emit()">☰</button>
+</header>
+

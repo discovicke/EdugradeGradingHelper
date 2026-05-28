@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, computed, inject, input, signal } from '@angular/core';
-import { getIcon } from './icon.constants';
+import { getIcon, IMAGE_EXTENSIONS, TEXT_EXTENSIONS } from './icon.constants';
 import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
 
 
@@ -34,6 +34,16 @@ export class Card implements AfterViewInit, OnDestroy {
 
   isFolder = computed(() => this.item().type === 'folder');
   isFile = computed(() => this.item().type === 'file');
+
+   isTextDocument = computed(() => {
+    const ext = this.extension().toLowerCase();
+    return TEXT_EXTENSIONS.includes(ext as any);
+   });
+
+   isImage = computed(() => {
+    const ext = this.extension().toLowerCase();
+    return IMAGE_EXTENSIONS.includes(ext as any)
+   });
 
   title = computed(() => this.item().title);
   description = computed(() => this.item().description);
