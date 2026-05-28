@@ -98,6 +98,19 @@ export class Quickaction {
     this.close.emit();
   }
 
+  triggerMobileAction(type: 'photo' | 'note') {
+    // These actions are currently handled by standalone components in the footer.
+    // In a real SaaS app, we'd trigger a service event here that the footer components listen to,
+    // or we'd move the logic into a shared service.
+    if (type === 'photo') {
+      const input = document.querySelector('app-take-photo input[type="file"]') as HTMLInputElement;
+      input?.click();
+    } else if (type === 'note') {
+      const input = document.querySelector('app-text-note-component input') as HTMLInputElement;
+      input?.focus();
+    }
+  }
+
   onEditSubmit(dirName: string) {
     if (!dirName) {
       return;
