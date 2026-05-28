@@ -2,7 +2,11 @@ import {inject, Injectable, signal} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {firstValueFrom} from 'rxjs';
 import {ChecklistInstance} from '../models/checklist-instance-models';
-import {ChecklistInstanceResponse, UpdateChecklistInstanceRequest} from '../dtos/checklist-instance.dtos';
+import {
+  ChecklistInstanceResponse,
+  CreateChecklistInstanceRequest,
+  UpdateChecklistInstanceRequest
+} from '../dtos/checklist-instance.dtos';
 
 @Injectable({
   providedIn: 'root',
@@ -62,7 +66,7 @@ export class ChecklistInstanceService {
     return this.toChecklistInstance(response);
   }
 
-  async editCheckListInstance(currentChecklistInstance: ChecklistInstance, newChecklistInstanceItems: Create ): Promise<ChecklistInstance> {
+  /*async editCheckListInstance(currentChecklistInstance: ChecklistInstance, newChecklistInstanceItems: Create ): Promise<ChecklistInstance> {
     const id = currentChecklistInstance.id;
 
     const request: UpdateChecklistInstanceRequest = {
@@ -86,5 +90,20 @@ export class ChecklistInstanceService {
       current?.id === updated.id ? updated : current
     );
     return updated;
+  }*/
+
+  async createChecklistInstance(request: CreateChecklistInstanceRequest): Promise<ChecklistInstance> {
+    const response = await firstValueFrom(
+      this.http.post<ChecklistInstance>(`/api/checklist-instances`, request)
+    );
+
+    if (!response) {
+      throw new Error('Failed to create ChecklistInstance');
+    }
+
+    const checklistInstance = this.toChecklistInstance(response);
+    this.checklistInstances.update((list) =>
+      [...list, checklistInstance]);
+    return checklistInstance;
   }
 }
