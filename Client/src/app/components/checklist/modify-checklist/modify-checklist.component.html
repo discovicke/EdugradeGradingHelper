@@ -1,5 +1,5 @@
-<h2>Skapa/redigera checklista</h2>
 <div class="modify-checklist-container">
+  <h2>Skapa/redigera checklista</h2>
   @if (currentChecklist(); as checklist) {
     <input
       class="text"
@@ -9,17 +9,20 @@
       />
       <h3>Punkter på min checklista</h3>
     @for (item of checklist.items; track item.id) {
-      <input
+      <div class="checkbox-holder" >
+        <input
         class="check-box-item"
         name="check-box-item"
         [ngModel]="item.name"
         (ngModelChange)="updateItemName(item.id, $event)"/>
-      <button
+        <button
         class="delete-button"
         (click)="deleteItem(item, checklist)"
-      >
+        >
         Ta bort
       </button>
+    </div>  
+  
     }
     <button
       class="add-item-button"
@@ -63,7 +66,7 @@
               [ngModel]="item.name"
               (ngModelChange)="updateItemName($index, $event)"
             />
-            <button (click)="removeNewItem($index)">Ta bort</button>
+            <button class="delete-button" (click)="removeNewItem($index)">Ta bort</button>
           </div>
         }
       }
@@ -94,21 +97,25 @@
       Skapa checklista
     </button>
   }
+
+  @if (showConfirmation()) {
+  
+      <h2>
+        @if (currentChecklist()) {
+          Checklistan har uppdaterats!
+        }
+        @else {
+          Checklistan har skapats!
+        }
+        <button
+        class="confirmation-button"
+        (click)="routeToMain()"
+        >
+        Fortsätt
+      </button>
+    </h2>
+  }
 </div>
 
-@if (showConfirmation()) {
-  <h2>
-    @if (currentChecklist()) {
-      Checklistan har uppdaterats!
-    }
-    @else {
-      Checklistan har skapats!
-    }
-    <button
-      class="confirmation-button"
-      (click)="routeToMain()"
-    >
-      Fortsätt
-    </button>
-  </h2>
-}
+
+
