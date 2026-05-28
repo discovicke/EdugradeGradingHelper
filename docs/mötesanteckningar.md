@@ -265,13 +265,13 @@ sprintplanering plockat lappar från backlog samt gjort en tidsline för att se 
 
 | Person            | Gjorde igår | Gör idag | Blockers |
 |-------------------|-------------|----------|----------|
-| André Pontén      |             |          |          |
-| Astrid Skoglund   |             |          |          |
-| Christian Gennari |             |          |          |
-| Linus Lönn        |             |          |          |
-| Marcus Löf        |             |          |          |
-| Mathilda Elfström |             |          |          |
-| Viktor Johansson  |             |          |          |
+| André Pontén      |mainview,quickaction| sjuk |          |
+| Astrid Skoglund   | Checkliostor|fortästta med checklistor|startsida för demo |
+| Christian Gennari |checklistor|fortsätta med checklistor|startsida för demo|
+| Linus Lönn        |API textnote, code review, scss i checklista|fortsätta med scss för checklista|väntade in mainview för att slippa conflict|
+| Marcus Löf        |Api textnote, code review, diskussioner kring flödet/ mapstrukt, fixade ikoner| hoppar runt lite där det behövs,kolla bilduppladdning| väntade in mainview för att slippa conflict|
+| Mathilda Elfström |Textstorlek, förhandsvisning | Redigera filnamn, Desktop vy||
+| Viktor Johansson  |api flöde, förhandsvisning, diskussioner om flödet| desktopvy||
 
 #### Fredag (2026-05-29)
 
