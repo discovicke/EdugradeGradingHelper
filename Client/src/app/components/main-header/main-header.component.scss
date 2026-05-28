@@ -7,7 +7,6 @@
 .main-header {
   position: sticky;
   top: 0;
-  z-index: 110; // Increased to stay above sidebar (z-index 100)
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
@@ -16,7 +15,7 @@
   padding: 6px 10px;
   background: var(--qa-primary);
   color: var(--qa-on-primary);
-  border-bottom: 1px solid rgb(255 255 255 / 16%); // Subtle divider
+  border-bottom: 1px solid rgb(255 255 255 / 16%);
 }
 
 .icon-btn {
@@ -46,6 +45,11 @@
 }
 
 @media (min-width: 1100px) {
+  .main-header {
+    padding: 10px 12px;
+    z-index: 110;
+
+  }
   .quickaction-btn {
     display: none;
   }
