@@ -68,6 +68,10 @@ export class ApiService {
     return firstValueFrom(this.http.get<Folder[]>(`/api/folders/${folderId}/children`));
   }
 
+  async getSiblingFolders(folderId: number): Promise<Folder[]> {
+    return firstValueFrom(this.http.get<Folder[]>(`/api/folders/${folderId}/siblings`));
+  }
+
   async getFolderById(folderId: number): Promise<Folder> {
     return firstValueFrom(this.http.get<Folder>(`/api/folders/${folderId}`));
   }
