@@ -1,0 +1,242 @@
+:host {
+  --qa-primary: #004ac6;
+  --qa-on-primary: #ffffff;
+  --qa-outline-variant: #c3c6d7;
+}
+
+.main-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 10px;
+  background: var(--qa-primary);
+  color: var(--qa-on-primary);
+  border-bottom: 1px solid rgb(255 255 255 / 20%);
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  color: inherit;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 1px solid transparent;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.quickaction-btn {
+  width: 42px;
+  height: 42px;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.breadcrumb-row {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow: visible;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.breadcrumb-main {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.start-link {
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+  color: #c3c6d7;
+  padding: 2px 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    background: rgb(255 255 255 / 18%);
+    color: #ffffff;
+  }
+
+  &.active {
+    color: #ffffff;
+    font-weight: 700;
+  }
+}
+
+.trail {
+  color: rgb(195 198 215 / 90%);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.separator {
+  flex: 0 0 auto;
+}
+
+.parent-trail {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.current-group {
+  margin-left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.current-folder {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.03rem;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 14%);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.current-folder-btn {
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 14%);
+  color: #ffffff;
+  cursor: pointer;
+
+  .current-folder-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 700;
+    font-size: 1.03rem;
+    line-height: 1.2;
+  }
+
+  &:hover {
+    background: rgb(255 255 255 / 20%);
+  }
+
+  &:active {
+    background: rgb(255 255 255 / 28%);
+  }
+}
+
+.expand-btn {
+  color: #ffffff;
+  font-size: 0.85rem;
+  flex: 0 0 auto;
+}
+
+.sibling-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 220px;
+  max-width: min(90vw, 320px);
+  max-height: 280px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--qa-outline-variant);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 16%);
+
+  white-space: normal;
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 4px 0;
+  }
+
+  li {
+    margin: 0;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    border: 0;
+    text-align: left;
+    padding: 10px 12px;
+    background: transparent;
+    color: #0b1c30;
+    cursor: pointer;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    transition: background-color 0.15s ease;
+
+    img {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+      color: #004ac6;
+    }
+
+    span {
+      min-width: 0;
+    }
+
+    &:hover {
+      background: #eef4ff;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #004ac6;
+      outline-offset: -2px;
+      background: #eef4ff;
+    }
+
+    &:active {
+      background: #dce9ff;
+    }
+  }
+}
+

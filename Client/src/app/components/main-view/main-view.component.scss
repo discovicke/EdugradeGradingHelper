@@ -160,12 +160,13 @@ h2 {
   position: sticky;
   display: flex;
   flex-direction: row;
+  align-items: center;
   gap: 0.5em;
   bottom: 0;
   z-index: 20;
   background: var(--qa-surface-container-high);
   border-top: 1px solid var(--qa-outline-variant);
-  padding: 8px var(--qa-margin-mobile);
+  padding: 10px var(--qa-margin-mobile);
 }
 
 .scroll-panel {
@@ -212,6 +213,28 @@ h2 {
   background: transparent;
   text-align: left;
   cursor: pointer;
+  border-radius: var(--qa-radius-xl);
+
+  &:focus-visible {
+    outline: 3px solid rgb(0 74 198 / 35%);
+    outline-offset: 2px;
+  }
+}
+
+.file-card-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--qa-radius-xl);
+
+  &:focus-visible {
+    outline: 3px solid rgb(0 74 198 / 35%);
+    outline-offset: 2px;
+  }
 }
 
 .file-item {

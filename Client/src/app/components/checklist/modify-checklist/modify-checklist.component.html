@@ -1,0 +1,121 @@
+<div class="modify-checklist-container">
+  <h2>Skapa/redigera checklista</h2>
+  @if (currentChecklist(); as checklist) {
+    <input
+      class="text"
+      name="name"
+      [ngModel]="checklist.name"
+      (ngModelChange)="updateChecklistName($event)"
+      />
+      <h3>Punkter på min checklista</h3>
+    @for (item of checklist.items; track item.id) {
+      <div class="checkbox-holder" >
+        <input
+        class="check-box-item"
+        name="check-box-item"
+        [ngModel]="item.name"
+        (ngModelChange)="updateItemName(item.id, $event)"/>
+        <button
+        class="delete-button"
+        (click)="deleteItem(item, checklist)"
+        >
+        Ta bort
+      </button>
+    </div>  
+  
+    }
+    <button
+      class="add-item-button"
+      (click)="showAddItemInput.set(true)"
+    >
+      Lägg till punkt till listan
+    </button>
+    @if (showAddItemInput()) {
+      <input
+        class="add-checklist-item"
+        type="text"
+        placeholder="Skriv namn på punkten här..."
+        [(ngModel)]="newItemName"
+      />
+      <button (click)="addItem()">
+        Spara punkt
+      </button>
+    }
+    <button
+      class="submit-edited-checklist"
+      (click)="onUpdateChecklist(checklist)"
+    >
+      Spara checklista
+    </button>
+  }
+  @else {
+    <div class="new-checklist-container">
+    <input
+      class="name-input"
+      type="text"
+      placeholder="Skriv namn på din checklista här..."
+      [(ngModel)]="newChecklistName"
+    />
+      @if (newChecklistItems().length > 0) {
+        <h3>Punkter på min checklista</h3>
+        @for (item of newChecklistItems(); track $index) {
+          <div class="pending-item">
+            <input
+              class="check-box-item"
+              name="pending-item-{{ $index }}"
+              [ngModel]="item.name"
+              (ngModelChange)="updateItemName($index, $event)"
+            />
+            <button class="delete-button" (click)="removeNewItem($index)">Ta bort</button>
+          </div>
+        }
+      }
+      <button
+        class="add-item-button"
+        (click)="showAddItemInput.set(true)"
+      >
+        Lägg till punkt till listan
+      </button>
+      @if (showAddItemInput()) {
+        <input
+          class="add-checklist-item"
+          type="text"
+          placeholder="Skriv namn på punkten här..."
+          [(ngModel)]="newItemName"
+        />
+        <button (click)="addItem()">
+          Spara punkt
+        </button>
+      }
+    </div>
+    <br>
+    <br>
+    <button
+      class="submit-new-checklist"
+      (click)="onCreateChecklist()"
+    >
+      Skapa checklista
+    </button>
+  }
+
+  @if (showConfirmation()) {
+  
+      <h2>
+        @if (currentChecklist()) {
+          Checklistan har uppdaterats!
+        }
+        @else {
+          Checklistan har skapats!
+        }
+        <button
+        class="confirmation-button"
+        (click)="routeToMain()"
+        >
+        Fortsätt
+      </button>
+    </h2>
+  }
+</div>
+
+
+

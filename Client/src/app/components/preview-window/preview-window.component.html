@@ -1,0 +1,49 @@
+@if (isOpen()) {
+  <section class="preview-backdrop" (click)="close.emit()">
+    <article class="preview-modal" (click)="$event.stopPropagation()">
+      <main
+        class="preview-body"
+        [class.preview-body--pdf]="fileExtension().toLowerCase() === 'pdf' && safePdfUrl()"
+      >
+        <header class="preview-header preview-header--sticky">
+          <button type="button" class="preview-action" (click)="close.emit()" aria-label="Stäng förhandsvisning">
+            <span aria-hidden="true">×</span>
+          </button>
+          <h3>{{ fileName() }}</h3>
+          <button
+            type="button"
+            class="preview-action"
+            (click)="download.emit()"
+            [disabled]="!previewUrl()"
+            aria-label="Ladda ner fil"
+          >
+            <span aria-hidden="true">↓</span>
+          </button>
+        </header>
+
+        <section class="preview-content">
+        @if (isLoading()) {
+          <p>Laddar förhandsvisning...</p>
+        } @else if (errorMessage()) {
+          <p>{{ errorMessage() }}</p>
+        } @else if (!canPreview()) {
+          <p>Den här filtypen kan inte förhandsvisas.</p>
+        } @else if (previewText()) {
+          <pre class="text-preview">{{ previewText() }}</pre>
+        } @else if (fileExtension().toLowerCase() === 'pdf' && safePdfUrl()) {
+          <div class="pdf-shell">
+            <iframe class="pdf-frame" [src]="safePdfUrl()!" title="PDF-förhandsvisning"></iframe>
+          </div>
+        } @else if (previewUrl()) {
+          <div class="image-shell">
+            <img [src]="previewUrl()!" alt="Förhandsvisning"/>
+          </div>
+        } @else {
+          <p>Ingen förhandsvisning tillgänglig.</p>
+        }
+        </section>
+      </main>
+
+    </article>
+  </section>
+}

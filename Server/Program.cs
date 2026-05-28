@@ -1,22 +1,23 @@
+using Backend.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Server.Endpoints;
-using Server.Services;
 using Server.Interfaces;
-using Microsoft.EntityFrameworkCore;
-using Backend.Infrastructure;
+using Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<IFolderService, FolderService>();
 builder.Services.AddScoped<IFileService, FileService>();
+builder.Services.AddScoped<IChecklistService, ChecklistService>();
 builder.Services.AddAntiforgery();
 
 
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite("Data Source=Infrastructure/app.db"));
-
+    options.UseSqlite("Data Source=Infrastructure/app.db")
+);
 
 var app = builder.Build();
 
@@ -27,6 +28,34 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.EnsureCreated();
+
+    // Temporary compatibility step: add ContentPath for existing local DBs created before this column existed.
+    var connection = db.Database.GetDbConnection();
+    connection.Open();
+
+    using var checkCommand = connection.CreateCommand();
+    checkCommand.CommandText = "PRAGMA table_info('Items');";
+
+    var hasContentPath = false;
+    using (var reader = checkCommand.ExecuteReader())
+    {
+        while (reader.Read())
+        {
+            var columnName = reader.GetString(1);
+            if (string.Equals(columnName, "ContentPath", StringComparison.OrdinalIgnoreCase))
+            {
+                hasContentPath = true;
+                break;
+            }
+        }
+    }
+
+    if (!hasContentPath)
+    {
+        using var alterCommand = connection.CreateCommand();
+        alterCommand.CommandText = "ALTER TABLE Items ADD COLUMN ContentPath TEXT NULL;";
+        alterCommand.ExecuteNonQuery();
+    }
 }
 
 app.UseDefaultFiles();
@@ -50,5 +79,6 @@ app.MapGet("/api/health", () => Results.Ok("I'm fine"));
 
 app.ConfigureFolderEndpoints();
 app.ConfigureFileEndpoints();
+app.ConfigureChecklistEndpoints();
 
 app.Run();
