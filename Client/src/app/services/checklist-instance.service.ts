@@ -9,12 +9,14 @@ import {
   UpdateChecklistInstanceRequest,
   UpdateChecklistItemInstanceRequest,
 } from '../dtos/checklist-instance.dtos';
+import { FolderStateService } from './folder-state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ChecklistInstanceService {
   http = inject(HttpClient);
+  folderState = inject(FolderStateService);
 
   checklistInstances = signal<ChecklistInstance[]>([]);
   currentChecklistInstance = signal<ChecklistInstance | null>(null);
@@ -51,7 +53,8 @@ export class ChecklistInstanceService {
   }
 
   async deleteChecklistInstance(id: number) {
-    if (!id) return;
+    const folderId = this.folderState.currentFolderId();
+    if (!id || !folderId) return;
 
     await firstValueFrom(this.http.delete(`/api/checklist-instances/${id}`));
 
@@ -59,8 +62,12 @@ export class ChecklistInstanceService {
   }
 
   async getChecklistInstances(): Promise<ChecklistInstance[]> {
+    const folderId = this.folderState.currentFolderId();
+    if (!folderId) return [];
     const response = await firstValueFrom(
-      this.http.get<ChecklistInstanceResponse[]>(`/api/checklist-instances`),
+      this.http.get<ChecklistInstanceResponse[]>(`/api/checklist-instances`, {
+        params: { folderId },
+      }),
     );
 
     if (!response) {
