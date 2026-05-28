@@ -36,4 +36,13 @@ export class PreviewStateService {
 
     this.prependFileCard(newQuickLog);
   }
+
+  removeFileCard(id: number) {
+    this.fileView.update((files) => files.filter((f) => f.id !== id));
+  }
+
+  removeFolderCard(id: number) {
+    this.folderView.update((folders) => folders.filter((f) => f.id !== id));
+  }
+
 }
