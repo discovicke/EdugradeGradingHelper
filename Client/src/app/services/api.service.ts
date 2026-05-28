@@ -101,4 +101,20 @@ export class ApiService {
     this.http.delete(`/api/folders/${id}`)
   );
  }
+async updateFileName(id: number, newName:string):Promise<any>{
+  return await firstValueFrom(
+    this.http.put(`/api/files/${id}`,{
+      id: id,
+      name: newName
+    })
+  );
+}
+async updateFolderName(id: number, newName: string):Promise<any>{
+  return await firstValueFrom(
+    this.http.put(`/api/folders/${id}`, {
+      name: newName
+    })
+  );
+}
+
 }
