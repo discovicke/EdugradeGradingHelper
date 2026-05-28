@@ -8,7 +8,7 @@ public static class ChecklistInstanceEndpoints
 {
     public static void MapChecklistInstanceEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/checklists/instances");
+        var group = app.MapGroup("/api/checklist-instances");
 
         // Skapa instans från mall
         group.MapPost(
@@ -37,7 +37,7 @@ public static class ChecklistInstanceEndpoints
 
         // Hämta alla instanser för en mapp
         group.MapGet(
-            "/{folderId:long}",
+            "/",
             async (long folderId) =>
             {
                 // TODO: Ersätt med ChecklistInstanceService.GetByFolderAsync
