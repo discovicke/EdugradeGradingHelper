@@ -29,7 +29,8 @@
 .preview-footer {
   flex-shrink: 0;
   padding: 12px 16px;
-  border-bottom: 1px solid #e6eaf2;
+  border-bottom: none;
+  background: #fff;
 }
 
 .preview-footer {
@@ -55,7 +56,17 @@
   }
 
     button {
-        background: var(--qa-primary);
+        width: 50px;
+        height: 50px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        
+        background: var(--qa-surface-container-high);
+        color: var(--qa-primary);
+        border: 2px solid var(--qa-outline-variant);
         
         border-radius: 8px;
         cursor: pointer;
