@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
+
 export interface Folder {
   id: number;
   name: string;
@@ -48,8 +49,8 @@ export class ApiService {
   async getRootFolders(): Promise<Folder[]> {
 
     const folders = await firstValueFrom(this.http.get<Folder[]>(
-        '/api/folders',
-      )
+      '/api/folders',
+    )
     );
 
     if (folders.length === 0) {
@@ -77,6 +78,10 @@ export class ApiService {
 
   async getFolderChildren(folderId: number): Promise<Folder[]> {
     return firstValueFrom(this.http.get<Folder[]>(`/api/folders/${folderId}/children`));
+  }
+
+  async getSiblingFolders(folderId: number): Promise<Folder[]> {
+    return firstValueFrom(this.http.get<Folder[]>(`/api/folders/${folderId}/siblings`));
   }
 
   async getFolderById(folderId: number): Promise<Folder> {

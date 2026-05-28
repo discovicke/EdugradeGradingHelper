@@ -117,6 +117,24 @@ public static class FolderEndpoints
             }
         });
 
+        group.MapGet("/{id:long}/siblings", async (IFolderService FolderService, long id) =>
+        {
+            if (id <= 0)
+            {
+                return Results.BadRequest("Ogiltigt ID");
+            }
+
+            try
+            {
+                var siblings = await FolderService.GetSiblingFoldersAsync(id);
+                return Results.Ok(siblings);
+            }
+            catch (Exception ex)
+            {
+                return HandleFolderException(ex);
+            }
+        });
+
         group.MapGet("/", async (IFolderService FolderService) =>
         {
             try
