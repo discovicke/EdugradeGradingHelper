@@ -2,11 +2,23 @@ namespace Server.Dtos;
 
 public record CreateChecklistInstanceRequest(long ChecklistId, long FolderId);
 
+// Nya items som ska skapas (inget Id)
+public record CreateChecklistItemInstanceRequest(string Name, bool IsCompleted, string[]? Comments);
+
+// Befintliga items som ska uppdateras (har Id)
+public record UpdateChecklistItemInstanceRequest(
+    long Id,
+    string Name,
+    bool IsCompleted,
+    string[]? Comments
+);
+
 public record UpdateChecklistInstanceRequest(
     string Name,
     bool IsCompleted,
     string[]? Comments,
-    List<ChecklistItemInstanceResponse> Items
+    List<CreateChecklistItemInstanceRequest>? NewItems,
+    List<UpdateChecklistItemInstanceRequest>? ExistingItems
 );
 
 public record ChecklistItemInstanceResponse(
