@@ -1,20 +1,29 @@
-<div class="button-container" >
-  <button
-    class="show-checklist-button"
-    (click)="showChecklists.set(true)">
-  + Checklistor
+<div class="button-container">
+  <button class="show-checklist-button" (click)="showChecklists.set(true)">
+    + Checklistor
   </button>
+
   @if (showChecklists()) {
+    <div class="modal-backdrop" (click)="closeModal()"></div>
+
     <div class="checklist-modal">
-    @for (checklist of checklists(); track checklist.id) {
-      {{ checklist.name }}
-      <button
-        class="add-checklist-button"
-        (click)="addChecklistToFolder(checklist)"
-        >
-        Lägg till lista
-      </button>
-    }
+      <header class="modal-header">
+        <h3>Lägg till checklista</h3>
+        <button class="modal-close" (click)="closeModal()">×</button>
+      </header>
+
+      <div class="modal-body">
+        @for (checklist of checklists(); track checklist.id) {
+          <div class="checklist-row">
+            <span>{{ checklist.name }}</span>
+            <button class="add-checklist-button" (click)="addChecklistToFolder(checklist)">
+              Lägg till lista
+            </button>
+          </div>
+        } @empty {
+          <p class="empty-message">Inga checklistor tillgängliga</p>
+        }
+      </div>
     </div>
   }
 </div>

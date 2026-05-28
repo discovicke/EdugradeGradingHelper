@@ -104,6 +104,10 @@ public static class FileEndpoints
                 var files = await FileService.GetAllFilesAsync();
                 return Results.Ok(files);
             }
+            catch (KeyNotFoundException ex)
+            {
+                return Results.Problem(detail: ex.Message, statusCode: 404);
+            }
             catch (NotImplementedException)
             {
                 return Results.StatusCode(501);

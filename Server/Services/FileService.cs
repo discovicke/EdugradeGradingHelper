@@ -160,8 +160,6 @@ public class FileService(AppDbContext dbContext) : IFileService
     public async Task<List<FileResponse>> GetAllFilesAsync()
     {
         var files = await dbContext.Items.Where(file => file.IsFile).ToListAsync();
-        if (files is null || !files.Any())
-            throw new KeyNotFoundException("Inga filer hittades.");
 
         return files
             .Select(file => new FileResponse(file.Id, file.Name, file.CreatedAt, file.ParentId))
