@@ -20,3 +20,4 @@ public class ChecklistItem
     public long ChecklistId { get; set; }
     public Checklist Checklist { get; set; } = null!;
 }
+
