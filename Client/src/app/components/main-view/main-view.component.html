@@ -24,7 +24,7 @@
       <div class="folder-item">
         @for (item of folderView(); track item.id ?? item.title) {
           <button class="folder-card-button" type="button" (click)="openFolder(item)">
-            <app-card [item]="item"></app-card>
+            <app-card class="is-interactive" [item]="item"></app-card>
           </button>
         }
       </div>
@@ -33,7 +33,13 @@
     <h2>Filer</h2>
     <div class="file-item">
       @for (file of fileView(); track file.id ?? (file.title + (file.createdAt ?? ''))) {
-        <app-card [item]="file"></app-card>
+        @if (file.extension !== 'log') {
+          <button type="button" class="file-card-button" (click)="openFile(file)">
+            <app-card class="is-interactive" [item]="file"></app-card>
+          </button>
+        } @else {
+          <app-card [item]="file"></app-card>
+        }
       }
     </div>
   </div>
@@ -42,6 +48,12 @@
     <app-text-note-component></app-text-note-component>
   </div>
   <app-quickaction
-[isOpen]="isQuickActionOpen()"
-(close)="isQuickActionOpen.set(false)"></app-quickaction>
+    [isOpen]="isQuickActionOpen()"
+    (close)="isQuickActionOpen.set(false)"></app-quickaction>
+
+  <app-preview-window [isOpen]="isPreviewOpen()" [fileName]="previewItem()?.title ?? ''"
+                      [fileExtension]="previewItem()?.extension ?? ''"
+                      [isLoading]="isLoadingPreview()" [previewUrl]="previewUrl()" [previewText]="previewText()"
+                      [errorMessage]="previewError()" [canPreview]="canPreviewCurrentFile()"
+                      (close)="closePreview()" (download)="downloadPreviewFile()"></app-preview-window>
 </div>

@@ -64,6 +64,18 @@ export class ApiService {
     return firstValueFrom(this.http.get<ServerFile[]>('/api/files'));
   }
 
+  async getFileContent(fileId: number): Promise<Blob> {
+    if (!Number.isInteger(fileId) || fileId <= 0) {
+      throw new Error('Valid file id is required');
+    }
+
+    return firstValueFrom(
+      this.http.get(`/api/files/${fileId}/content`, {
+        responseType: 'blob',
+      })
+    );
+  }
+
   async getFolderChildren(folderId: number): Promise<Folder[]> {
     return firstValueFrom(this.http.get<Folder[]>(`/api/folders/${folderId}/children`));
   }

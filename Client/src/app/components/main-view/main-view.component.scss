@@ -212,6 +212,28 @@ h2 {
   background: transparent;
   text-align: left;
   cursor: pointer;
+  border-radius: var(--qa-radius-xl);
+
+  &:focus-visible {
+    outline: 3px solid rgb(0 74 198 / 35%);
+    outline-offset: 2px;
+  }
+}
+
+.file-card-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--qa-radius-xl);
+
+  &:focus-visible {
+    outline: 3px solid rgb(0 74 198 / 35%);
+    outline-offset: 2px;
+  }
 }
 
 .file-item {
