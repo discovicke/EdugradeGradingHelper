@@ -25,7 +25,7 @@
   [class.icon-folder]="isFolder()"
   [class.icon-log]="isFile() && extension() === 'log'"
   [class.icon-pdf]="isFile() && isTextDocument()"
-  [class.icon-jpg]="isFile() && (extension() === 'jpg' || extension() === 'png')"
+  [class.icon-jpg]="isFile() && isImage()"
   [style.--icon-url]="'url(' + icon() + ')'">
 </span>
     </div>
