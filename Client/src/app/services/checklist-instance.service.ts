@@ -5,6 +5,7 @@ import {ChecklistInstance} from '../models/checklist-instance-models';
 import {
   ChecklistInstanceResponse,
   CreateChecklistInstanceRequest,
+  CreateChecklistItemInstanceRequest,
   UpdateChecklistInstanceRequest
 } from '../dtos/checklist-instance.dtos';
 
