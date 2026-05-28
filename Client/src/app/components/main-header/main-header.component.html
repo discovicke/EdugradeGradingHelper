@@ -17,14 +17,23 @@
       </button>
 
       @if (currentPathLabel() !== 'Start') {
-        @if (parentPathLabel()) {
-          <span class="trail"> &gt; {{ parentPathLabel() }}</span>
-        }
-        <span class="trail"> &gt; </span>
-        <span class="current-folder">{{ currentPathLabel() }}</span>
-      }
+        <span class="trail separator">&gt;</span>
 
-      @if (siblings().length > 0) {
+        @if (parentPathLabel()) {
+          <span class="trail parent-trail">{{ parentPathLabel() }}</span>
+          <span class="trail separator">&gt;</span>
+        }
+
+        <span class="current-group">
+          <span class="current-folder">{{ currentPathLabel() }}</span>
+
+          @if (siblings().length > 0) {
+            <button class="expand-btn" type="button" (click)="$event.stopPropagation(); toggleSiblingMenu()">
+              ▼
+            </button>
+          }
+        </span>
+      } @else if (siblings().length > 0) {
         <button class="expand-btn" type="button" (click)="$event.stopPropagation(); toggleSiblingMenu()">
           ▼
         </button>
