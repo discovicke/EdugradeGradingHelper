@@ -100,15 +100,16 @@ public class FolderService(AppDbContext dbContext) : IFolderService
             .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
             .ToListAsync();
 
-        // Root-listan bör vara lättviktig; barn hämtas via GetFolder/GetFolderChildren.
-        return roots
-            .Select(root => new FolderResponse(
-                root.Id,
-                root.Name,
-                root.CreatedAt,
-                root.ParentId,
-                []))
-            .ToList();
+        var result = new List<FolderResponse>(roots.Count);
+
+        foreach (var root in roots)
+        {
+            // Inkludera en barn-nivå av kortbeskrivningar i root view
+            var mappedRoot = await BuildFolderResponseAsync(root, ChildrenTreeDepth);
+            result.Add(mappedRoot);
+        }
+
+        return result;
     }
 
     public async Task<List<FolderResponse>> GetSiblingFoldersAsync(long id)

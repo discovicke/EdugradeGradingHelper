@@ -189,10 +189,13 @@ export class MainViewComponent {
   }
 
   private mapFolderToCard(folder: Folder): CardItem {
+    const childFolderNames = (folder.children ?? []).map((child) => child.name).filter(Boolean);
+
     return {
       id: folder.id,
       parentId: folder.parentId,
       title: folder.name,
+      description: childFolderNames.join(', '),
       type: 'folder',
     };
   }
