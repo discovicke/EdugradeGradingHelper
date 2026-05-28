@@ -91,4 +91,14 @@ export class ApiService {
     return firstValueFrom(this.http.post<UploadFileResponse>('/api/files', formData));
   }
 
+ async deleteFile(id: number): Promise<void>{
+  await firstValueFrom(
+    this.http.delete(`/api/files/${id}`)
+  );
+ }
+ async deleteFolder(id:number): Promise<void>{
+  await firstValueFrom(
+    this.http.delete(`/api/folders/${id}`)
+  );
+ }
 }
