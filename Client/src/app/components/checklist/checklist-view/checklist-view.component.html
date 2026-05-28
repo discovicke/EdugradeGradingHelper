@@ -1,1 +1,36 @@
-<p>checklist-view works!</p>
+<h1>{{ currentChecklist()?.name }}</h1>
+<div class="list-comments">
+  @for (comment of currentChecklist()?.comments; track comment) {
+    <ul> {{ comment }}</ul>
+  }
+  <input
+    type="text"
+    class="comment"
+    placeholder="Lägg till kommentar..."
+    #listCommentInput
+    (keyup.enter)="saveListComment(listCommentInput)"
+    (blur)="saveListComment(listCommentInput)"
+  />
+</div>
+<div class="checklist-items">
+  @for (item of currentChecklist()?.itemInstances; track item.id) {
+    <input
+      type="checkbox"
+      class="checkbox"
+      [(ngModel)]="item.isCompleted"
+      (change)="updateCheckbox(item)"
+    />
+    {{ item.name }}
+    @for (comment of item.comments; track comment) {
+      {{ comment }}
+    }
+    <input
+      type="text"
+      class="comment"
+      placeholder="Lägg till kommentar..."
+      #commentInput
+      (keyup.enter)="saveComment(item, commentInput)"
+      (blur)="saveComment(item, commentInput)"
+    />
+  }
+</div>
