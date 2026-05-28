@@ -14,7 +14,6 @@ export class ChecklistComponent {
 
   name = computed(() => this.item().name);
   items = computed(() => this.item().items ?? []);
-  comments = computed(() => this.item().comments ?? []);
   isCompleted = computed(() => this.item().isCompleted);
 
   // async onItemToggle(toggledItem: ChecklistItem) {

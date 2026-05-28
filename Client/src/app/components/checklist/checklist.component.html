@@ -16,13 +16,6 @@
         
       />
       {{ item.name }}
-      @if (item.comments.length) {
-        <ul>
-          @for (comment of item.comments; track comment) {
-            <li>{{ comment }}</li>
-          }
-        </ul>
-      }
     </li>
   }
 </ul>

@@ -34,12 +34,7 @@ public class ChecklistService(AppDbContext dbContext) : IChecklistService
             Name = request.Name,
             IsCompleted = false,
             Items = request
-                .Items.Select(i => new ChecklistItem
-                {
-                    Name = i.Name,
-                    IsCompleted = i.IsCompleted,
-                    Comments = i.Comments ?? [],
-                })
+                .Items.Select(i => new ChecklistItem { Name = i.Name, IsCompleted = i.IsCompleted })
                 .ToList(),
             CreatedAt = DateTime.UtcNow,
             EditedAt = DateTime.UtcNow,
@@ -51,16 +46,10 @@ public class ChecklistService(AppDbContext dbContext) : IChecklistService
             checklist.Id,
             checklist.Name,
             checklist.IsCompleted,
-            checklist.Comments,
             checklist.CreatedAt,
             checklist.EditedAt,
             checklist
-                .Items.Select(i => new ChecklistItemResponse(
-                    i.Id,
-                    i.Name,
-                    i.IsCompleted,
-                    i.Comments
-                ))
+                .Items.Select(i => new ChecklistItemResponse(i.Id, i.Name, i.IsCompleted))
                 .ToList()
         );
     }
@@ -95,16 +84,9 @@ public class ChecklistService(AppDbContext dbContext) : IChecklistService
                 c.Id,
                 c.Name,
                 c.IsCompleted,
-                c.Comments,
                 c.CreatedAt,
                 c.EditedAt,
-                c.Items.Select(i => new ChecklistItemResponse(
-                        i.Id,
-                        i.Name,
-                        i.IsCompleted,
-                        i.Comments
-                    ))
-                    .ToList()
+                c.Items.Select(i => new ChecklistItemResponse(i.Id, i.Name, i.IsCompleted)).ToList()
             ))
             .ToList();
     }
@@ -128,16 +110,10 @@ public class ChecklistService(AppDbContext dbContext) : IChecklistService
             checklist.Id,
             checklist.Name,
             checklist.IsCompleted,
-            checklist.Comments,
             checklist.CreatedAt,
             checklist.EditedAt,
             checklist
-                .Items.Select(i => new ChecklistItemResponse(
-                    i.Id,
-                    i.Name,
-                    i.IsCompleted,
-                    i.Comments
-                ))
+                .Items.Select(i => new ChecklistItemResponse(i.Id, i.Name, i.IsCompleted))
                 .ToList()
         );
     }
@@ -165,7 +141,6 @@ public class ChecklistService(AppDbContext dbContext) : IChecklistService
 
         checklist.Name = request.Name;
         checklist.IsCompleted = request.IsCompleted;
-        checklist.Comments = request.Comments ?? [];
         checklist.EditedAt = DateTime.UtcNow;
 
         // Hämta alla befintliga Idn från requesten
@@ -188,7 +163,6 @@ public class ChecklistService(AppDbContext dbContext) : IChecklistService
                 {
                     existing.Name = itemDto.Name;
                     existing.IsCompleted = itemDto.IsCompleted;
-                    existing.Comments = itemDto.Comments ?? [];
                 }
             }
         }
@@ -203,7 +177,6 @@ public class ChecklistService(AppDbContext dbContext) : IChecklistService
                     {
                         Name = itemDto.Name,
                         IsCompleted = itemDto.IsCompleted,
-                        Comments = itemDto.Comments ?? [],
                         ChecklistId = checklist.Id,
                     }
                 );
@@ -216,16 +189,10 @@ public class ChecklistService(AppDbContext dbContext) : IChecklistService
             checklist.Id,
             checklist.Name,
             checklist.IsCompleted,
-            checklist.Comments,
             checklist.CreatedAt,
             checklist.EditedAt,
             checklist
-                .Items.Select(i => new ChecklistItemResponse(
-                    i.Id,
-                    i.Name,
-                    i.IsCompleted,
-                    i.Comments
-                ))
+                .Items.Select(i => new ChecklistItemResponse(i.Id, i.Name, i.IsCompleted))
                 .ToList()
         );
     }

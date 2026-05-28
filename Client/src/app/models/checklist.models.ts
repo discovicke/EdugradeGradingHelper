@@ -5,7 +5,6 @@ export interface Checklist {
   name: string;
   items: ChecklistItem[];
   isCompleted: boolean;
-  comments: string[];
 }
 
 export interface ChecklistItem {
@@ -14,5 +13,4 @@ export interface ChecklistItem {
   id: number;
   name: string;
   isCompleted: boolean;
-  comments: string[];
 }

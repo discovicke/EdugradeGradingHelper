@@ -3,10 +3,11 @@ export interface CreateChecklistInstanceRequest {
   folderId: number;
 }
 
-export interface UpdateChecklistItemInstanceRequest {
-  id: number;
+export interface UpdateChecklistInstanceRequest {
+  name: string;
   isCompleted: boolean;
   comments: string[] | null;
+  items: ChecklistItemInstanceResponse[];
 }
 
 export interface ChecklistItemInstanceResponse {
@@ -20,6 +21,7 @@ export interface ChecklistInstanceResponse {
   id: number;
   name: string;
   isCompleted: boolean;
+  comments: string[] | null;
   folderId: number;
   createdAt: string;
   editedAt: string;

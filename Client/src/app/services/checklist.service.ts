@@ -27,7 +27,6 @@ export class ChecklistService {
       id: dto.id,
       name: dto.name,
       isCompleted: dto.isCompleted,
-      comments: dto.comments,
       items: dto.items.map((item) => this.toChecklistItem(item)),
     };
   }
@@ -37,7 +36,6 @@ export class ChecklistService {
       id: dto.id,
       name: dto.name,
       isCompleted: dto.isCompleted,
-      comments: dto.comments,
     };
   }
 
@@ -48,7 +46,6 @@ export class ChecklistService {
       id: item.id,
       name: item.name,
       isCompleted: item.isCompleted,
-      comments: item.comments,
     };
   }
 
@@ -96,7 +93,6 @@ export class ChecklistService {
     const request: UpdateChecklistRequest = {
       name: currentChecklist.name,
       isCompleted: currentChecklist.isCompleted,
-      comments: currentChecklist.comments,
       newItems: newChecklistItems,
       existingItems: currentChecklist.items.map((item) => this.toUpdateChecklistItemRequest(item)),
     };
