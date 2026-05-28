@@ -6,6 +6,7 @@ export interface ChecklistInstance {
   createdAt: string;
   editedAt: string;
   itemInstances?: ChecklistItemInstance[];
+  comments: string[];
 }
 
 export interface ChecklistItemInstance {
