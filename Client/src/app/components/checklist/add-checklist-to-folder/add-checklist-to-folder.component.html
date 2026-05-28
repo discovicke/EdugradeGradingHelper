@@ -1,1 +1,21 @@
-<p>add-checklist-to-folder works!</p>
+<div class="button-container" >
+  <button
+    class="show-checklist-button"
+    (click)="showChecklists.set(true)">
+  + Checklistor
+  </button>
+  @if (showChecklists()) {
+    <div class="checklist-modal">
+    @for (checklist of checklists(); track checklist.id) {
+      {{ checklist.name }}
+      <button
+        class="add-checklist-button"
+        (click)="addChecklistToFolder(checklist)"
+        >
+        Lägg till lista
+      </button>
+    }
+    </div>
+  }
+</div>
+
