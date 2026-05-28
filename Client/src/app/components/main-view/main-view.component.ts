@@ -10,6 +10,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {AddChecklistToFolderComponent} from '../checklist/add-checklist-to-folder/add-checklist-to-folder.component';
 import {ChecklistInstanceService} from '../../services/checklist-instance.service';
 import {ChecklistInstance} from '../../models/checklist-instance-models';
+import { FolderStateService } from '../../services/folder-state.service';
 
 @Component({
   selector: 'app-main-view.component',
@@ -24,6 +25,7 @@ export class MainViewComponent {
   route = inject(ActivatedRoute);
   router = inject(Router);
   checklistInstanceService = inject(ChecklistInstanceService);
+  folderState = inject(FolderStateService);
 
   isQuickActionOpen = signal(false);
   folderStack = signal<Array<{ id: number; name: string }>>([]);
@@ -111,8 +113,10 @@ export class MainViewComponent {
 
   private async loadFolderContext(folderId: number | null) {
     this.previewState.selectedFolderId.set(folderId);
+    this.folderState.changeFolder(folderId);
 
     if (folderId === null) {
+      this.checklistInstanceService.checklistInstances.set([]);
       await Promise.all([
         this.loadRootFolders(),
         this.loadRootFiles(),
@@ -123,7 +127,17 @@ export class MainViewComponent {
     await Promise.all([
       this.loadChildFolders(folderId),
       this.loadFilesForFolder(folderId),
+      this.loadChecklistInstances(),
     ]);
+  }
+
+  private async loadChecklistInstances() {
+    try {
+      await this.checklistInstanceService.getChecklistInstances();
+    } catch (error) {
+      console.error('Kunde inte hämta checklist-instanser', error);
+      this.checklistInstanceService.checklistInstances.set([]);
+    }
   }
 
   private async loadRootFolders() {

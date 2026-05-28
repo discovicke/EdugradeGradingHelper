@@ -22,7 +22,7 @@ export const routes: Routes = [
       component: ModifyChecklistComponent
   },
   {
-      path: 'checklist-view',
+      path: 'checklist-view/:instanceId',
       component: ChecklistViewComponent
   }
 ];
