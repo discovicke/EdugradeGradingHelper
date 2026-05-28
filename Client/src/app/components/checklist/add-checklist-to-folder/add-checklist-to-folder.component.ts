@@ -22,7 +22,7 @@ export class AddChecklistToFolderComponent {
   showChecklists = signal(false);
   checklists = this.checklistService.checklists;
 
-  addChecklistToFolder(checklist: Checklist) {
+  async addChecklistToFolder(checklist: Checklist) {
     const currentFolderId = this.folderService.currentFolderId();
 
     if (!currentFolderId) {
@@ -33,6 +33,7 @@ export class AddChecklistToFolderComponent {
       checklistId: checklist.id,
       folderId: currentFolderId
     }
-    
+
+    await this.checklistInstanceService.createChecklistInstance(instance);
   }
 }

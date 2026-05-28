@@ -5,7 +5,6 @@ import {ChecklistInstance} from '../models/checklist-instance-models';
 import {
   ChecklistInstanceResponse,
   CreateChecklistInstanceRequest,
-  UpdateChecklistInstanceRequest
 } from '../dtos/checklist-instance.dtos';
 
 @Injectable({
