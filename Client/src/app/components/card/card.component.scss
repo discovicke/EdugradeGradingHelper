@@ -80,6 +80,24 @@
     margin: 0;
   }
 
+  .title-middle-truncate {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+
+    &.is-truncated {
+      .title-truncate-marker {
+        color: var(--qa-outline);
+        letter-spacing: 0.04em;
+        font-weight: 600;
+      }
+    }
+  }
+
   p {
     font-size: 11px;
     line-height: 14px;

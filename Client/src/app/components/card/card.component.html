@@ -30,11 +30,20 @@
 </span>
     </div>
     <div class="content">
-      <h3>{{ title() }}</h3>
       @if (extension() === 'log') {
+        <h3>{{ title() }}</h3>
         <i>{{ description() }}</i>
         <p> {{ createdAt() | previewDate }}</p>
       } @else {
+        <h3 class="title-middle-truncate" [class.is-truncated]="fileTitleParts().isTruncated" [attr.title]="title()">
+          @if (fileTitleParts().isTruncated) {
+            <span>{{ fileTitleParts().start }}</span>
+            <span class="title-truncate-marker" aria-hidden="true">...</span>
+            <span>{{ fileTitleParts().end }}</span>
+          } @else {
+            {{ fileTitleParts().start }}
+          }
+        </h3>
         <p> {{ createdAt() | previewDate }} · {{ fileSize() }}</p>
       }
     </div>

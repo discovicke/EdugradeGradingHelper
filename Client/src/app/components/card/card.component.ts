@@ -1,4 +1,4 @@
-import {Component, computed, input} from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, computed, inject, input, signal } from '@angular/core';
 import { getIcon } from './icon.constants';
 import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
 
@@ -22,7 +22,11 @@ export interface CardItem {
   templateUrl: './card.component.html',
   styleUrl: './card.component.scss',
 })
-export class Card {
+export class Card implements AfterViewInit, OnDestroy {
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private readonly cardWidth = signal(Number.POSITIVE_INFINITY);
+  private resizeObserver?: ResizeObserver;
+
   item = input.required<CardItem>();
   icon = computed(() =>
     getIcon(this.item().type, this.item().extension)
@@ -38,5 +42,59 @@ export class Card {
   // fallback om attribut saknas
   extension = computed(() => this.item().extension ?? '-');
   createdAt = computed(() => this.item().createdAt ?? null);
+  fileTitleParts = computed(() => this.getFileTitleParts(this.title(), this.getAdaptiveMaxLength()));
+
+  ngAfterViewInit() {
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+
+    this.resizeObserver = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width;
+      if (typeof width === 'number' && width > 0) {
+        this.cardWidth.set(width);
+      }
+    });
+
+    this.resizeObserver.observe(this.elementRef.nativeElement);
+  }
+
+  ngOnDestroy() {
+    this.resizeObserver?.disconnect();
+  }
+
+  private getAdaptiveMaxLength() {
+    const width = this.cardWidth();
+
+    // Wide cards (typically desktop) keep full filenames.
+    if (width >= 560) {
+      return Number.MAX_SAFE_INTEGER;
+    }
+
+    const estimatedAvailableTextWidth = Math.max(120, width - 170);
+    const estimatedCharacters = Math.floor(estimatedAvailableTextWidth / 8.6);
+    return Math.max(18, Math.min(44, estimatedCharacters));
+  }
+
+  private getFileTitleParts(value: string, maxLength: number) {
+    if (value.length <= maxLength) {
+      return {
+        start: value,
+        end: '',
+        isTruncated: false,
+      };
+    }
+
+    const dotIndex = value.lastIndexOf('.');
+    const hasExtension = dotIndex > 0 && dotIndex < value.length - 1;
+    const tailLength = hasExtension ? 12 : 10;
+    const headLength = Math.max(10, maxLength - tailLength - 1);
+
+    return {
+      start: value.slice(0, headLength),
+      end: value.slice(-tailLength),
+      isTruncated: true,
+    };
+  }
 }
 
