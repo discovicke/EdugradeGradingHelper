@@ -1,13 +1,13 @@
-import {inject, Injectable, signal} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {firstValueFrom} from 'rxjs';
-import {ChecklistInstance} from '../models/checklist-instance-models';
+import { inject, Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { ChecklistInstance } from '../models/checklist-instance-models';
 import {
   ChecklistInstanceResponse,
   CreateChecklistInstanceRequest,
   CreateChecklistItemInstanceRequest,
   UpdateChecklistInstanceRequest,
-  UpdateChecklistItemInstanceRequest
+  UpdateChecklistItemInstanceRequest,
 } from '../dtos/checklist-instance.dtos';
 
 @Injectable({
@@ -31,31 +31,29 @@ export class ChecklistInstanceService {
       editedAt: dto.editedAt,
       itemInstances: dto.itemInstances,
       comments: dto.comments,
-    }
+    };
   }
 
   // ==== Mapping Domän -> Request DTOs =====
 
-toUpdateItemRequest(item: {
-  id: number;
-  name: string;
-  isCompleted: boolean;
-  comments: string[] | null;
-}): UpdateChecklistItemInstanceRequest {
-  return {
-    id: item.id,
-    name: item.name,
-    isCompleted: item.isCompleted,
-    comments: item.comments,
-  };
-}
+  toUpdateItemRequest(item: {
+    id: number;
+    name: string;
+    isCompleted: boolean;
+    comments: string[] | null;
+  }): UpdateChecklistItemInstanceRequest {
+    return {
+      id: item.id,
+      name: item.name,
+      isCompleted: item.isCompleted,
+      comments: item.comments,
+    };
+  }
 
   async deleteChecklistInstance(id: number) {
     if (!id) return;
 
-    await firstValueFrom(
-      this.http.delete(`/api/checklist-instances/${id}`),
-    );
+    await firstValueFrom(this.http.delete(`/api/checklist-instances/${id}`));
 
     await this.getChecklistInstances();
   }
@@ -69,14 +67,14 @@ toUpdateItemRequest(item: {
       throw new Error('Failed to get ChecklistInstances');
     }
 
-    const checklistsInstances = response.map((dto) => this.toChecklistInstance(dto));
-    this.checklistInstances.set(checklistsInstances);
-    return checklistsInstances;
+    const checklistInstances = response.map((dto) => this.toChecklistInstance(dto));
+    this.checklistInstances.set(checklistInstances);
+    return checklistInstances;
   }
 
   async getChecklistInstanceById(id: number): Promise<ChecklistInstance> {
     const response = await firstValueFrom(
-      this.http.get<ChecklistInstanceResponse>(`/api/checklist-instances/${id}`)
+      this.http.get<ChecklistInstanceResponse>(`/api/checklist-instances/${id}`),
     );
     if (!response) {
       throw new Error('Failed to get ChecklistInstanceById');
@@ -84,7 +82,7 @@ toUpdateItemRequest(item: {
     return this.toChecklistInstance(response);
   }
 
- async editCheckListInstance(
+  async editCheckListInstance(
     currentChecklistInstance: ChecklistInstance,
     newItems: CreateChecklistItemInstanceRequest[],
   ): Promise<ChecklistInstance> {
@@ -95,8 +93,8 @@ toUpdateItemRequest(item: {
       isCompleted: currentChecklistInstance.isCompleted,
       comments: currentChecklistInstance.comments,
       newItems: newItems.length > 0 ? newItems : null,
-      existingItems: (currentChecklistInstance.itemInstances ?? []).map(
-        (item) => this.toUpdateItemRequest(item)
+      existingItems: (currentChecklistInstance.itemInstances ?? []).map((item) =>
+        this.toUpdateItemRequest(item),
       ),
     };
 
@@ -110,17 +108,19 @@ toUpdateItemRequest(item: {
 
     const updated = this.toChecklistInstance(response);
     this.checklistInstances.update((list) =>
-      list.map((cli) => (cli.id === updated.id ? updated : cli))
+      list.map((cli) => (cli.id === updated.id ? updated : cli)),
     );
     this.currentChecklistInstance.update((current) =>
-      current?.id === updated.id ? updated : current
+      current?.id === updated.id ? updated : current,
     );
     return updated;
   }
 
-  async createChecklistInstance(request: CreateChecklistInstanceRequest): Promise<ChecklistInstance> {
+  async createChecklistInstance(
+    request: CreateChecklistInstanceRequest,
+  ): Promise<ChecklistInstance> {
     const response = await firstValueFrom(
-      this.http.post<ChecklistInstanceResponse>(`/api/checklist-instances`, request)
+      this.http.post<ChecklistInstanceResponse>(`/api/checklist-instances`, request),
     );
 
     if (!response) {
@@ -128,9 +128,7 @@ toUpdateItemRequest(item: {
     }
 
     const checklistInstance = this.toChecklistInstance(response);
-    this.checklistInstances.update((list) =>
-      [...list, checklistInstance]);
+    this.checklistInstances.update((list) => [...list, checklistInstance]);
     return checklistInstance;
   }
 }
-
