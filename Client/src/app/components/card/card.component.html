@@ -41,3 +41,22 @@
     <div class="arrow"></div>
   </div>
 }
+
+@if (isChecklist()) {
+  <div class="card file">
+    <div class="left">
+<span
+  class="icon"
+  [class.icon-folder]="isChecklist()"
+  [style.--icon-url]="'url(' + icon() + ')'">
+</span>
+    </div>
+    <div class="content">
+      <h3>{{ title() }}</h3>
+      <p>{{ description() }}</p>
+    </div>
+    <div class="arrow">
+      >
+    </div>
+  </div>
+}

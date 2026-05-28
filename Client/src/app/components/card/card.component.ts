@@ -3,7 +3,7 @@ import { getIcon } from './icon.constants';
 import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
 
 
-export type CardItemType = 'file' | 'folder';
+export type CardItemType = 'file' | 'folder' | 'checklist';
 
 export interface CardItem {
   id?: number;
@@ -30,6 +30,7 @@ export class Card {
 
   isFolder = computed(() => this.item().type === 'folder');
   isFile = computed(() => this.item().type === 'file');
+  isChecklist = computed(() => this.item().type === 'checklist');
 
   title = computed(() => this.item().title);
   description = computed(() => this.item().description);
