@@ -8,6 +8,8 @@ import { SearchbarComponent } from '../searchbar/searchbar.component';
 import { ApiService, Folder, ServerFile } from '../../services/api.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import {AddChecklistToFolderComponent} from '../checklist/add-checklist-to-folder/add-checklist-to-folder.component';
+import {ChecklistInstanceService} from '../../services/checklist-instance.service';
+import {ChecklistInstance} from '../../models/checklist-instance-models';
 
 @Component({
   selector: 'app-main-view.component',
@@ -21,6 +23,8 @@ export class MainViewComponent {
   apiService = inject(ApiService);
   route = inject(ActivatedRoute);
   router = inject(Router);
+  checklistInstanceService = inject(ChecklistInstanceService);
+
   isQuickActionOpen = signal(false);
   folderStack = signal<Array<{ id: number; name: string }>>([]);
   canGoBack = computed(() => this.folderStack().length > 0);
@@ -28,6 +32,12 @@ export class MainViewComponent {
   foldersShown = this.previewState.showFolder;
   folderView = this.previewState.folderView;
   fileView = this.previewState.fileView;
+  checklists = this.checklistInstanceService.checklistInstances;
+  checklistView = computed(() =>
+    this.checklists().map(checklist =>
+      this.mapChecklistInstanceToCard(checklist)
+    )
+  );
 
   currentPathLabel = computed(() => {
     const stack = this.folderStack();
@@ -174,6 +184,8 @@ export class MainViewComponent {
     };
   }
 
+
+
   private mapFileToCard(file: ServerFile): CardItem {
     const extension = file.name?.split('.').pop()?.toLowerCase() ?? 'file';
 
@@ -228,5 +240,26 @@ export class MainViewComponent {
 
   handleDirectoryCreated(name: string) {
     console.log(name);
+  }
+
+  private mapChecklistInstanceToCard(checklistInstance: ChecklistInstance): CardItem {
+    return {
+      id: checklistInstance.id, //kan senare användas för att hitta kopplad ChecklistInstance
+      title: checklistInstance.name,
+      type: 'checklist',
+    };
+  }
+
+  async openChecklistInstance(id?: number) {
+    if (!id) return;
+
+    const checklistInstance = this.checklists()
+      .find(cli => cli.id === id);
+
+    if (!checklistInstance) return;
+
+    this.checklistInstanceService.currentChecklistInstance.set(checklistInstance);
+
+    await this.router.navigate(['/checklist-view', id]);
   }
 }
