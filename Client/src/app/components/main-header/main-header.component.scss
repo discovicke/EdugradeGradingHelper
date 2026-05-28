@@ -50,30 +50,31 @@
 }
 
 .breadcrumb-main {
+  width: 100%;
   min-width: 0;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 4px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .start-link {
-  border: 0;
-  background: transparent;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
   color: #c3c6d7;
-  padding: 0;
-  font-size: 0.92rem;
+  padding: 2px 8px;
+  font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1.2;
   display: inline-flex;
   align-items: center;
+  flex: 0 0 auto;
   cursor: pointer;
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease;
 
   &:hover {
+    background: rgb(255 255 255 / 18%);
     color: #ffffff;
   }
 
@@ -85,30 +86,53 @@
 
 .trail {
   color: rgb(195 198 215 / 90%);
-  font-size: 0.88rem;
+  font-size: 0.95rem;
   font-weight: 500;
   line-height: 1.2;
+}
+
+.separator {
+  flex: 0 0 auto;
+}
+
+.parent-trail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.current-group {
+  min-width: 0;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 1 62%;
 }
 
 .current-folder {
   color: #ffffff;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 1.03rem;
   letter-spacing: 0.01em;
   line-height: 1.2;
   padding: 2px 6px;
   border-radius: 999px;
   background: rgb(255 255 255 / 14%);
+  min-width: 0;
   overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .expand-btn {
-  margin-left: 6px;
+  margin-left: 2px;
   border: 0;
   background: transparent;
   color: #ffffff;
-  font-size: 0.8rem;
+  font-size: 0.95rem;
+  flex: 0 0 auto;
   cursor: pointer;
 }
 
