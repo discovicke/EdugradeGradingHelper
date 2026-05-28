@@ -1,0 +1,40 @@
+import { Component, input, output, signal } from '@angular/core';
+
+export interface HeaderSiblingFolder {
+  id: number;
+  name: string;
+}
+
+@Component({
+  selector: 'app-main-header',
+  imports: [],
+  templateUrl: './main-header.component.html',
+  styleUrl: './main-header.component.scss',
+})
+export class MainHeaderComponent {
+  canGoBack = input(false);
+  parentPathLabel = input('');
+  currentPathLabel = input('Start');
+  siblings = input<HeaderSiblingFolder[]>([]);
+
+  isSiblingMenuOpen = signal(false);
+
+  backClicked = output<void>();
+  rootClicked = output<void>();
+  quickActionsClicked = output<void>();
+  siblingSelected = output<number>();
+
+  toggleSiblingMenu() {
+    this.isSiblingMenuOpen.update((open) => !open);
+  }
+
+  closeSiblingMenu() {
+    this.isSiblingMenuOpen.set(false);
+  }
+
+  onSelectSibling(folderId: number) {
+    this.siblingSelected.emit(folderId);
+    this.closeSiblingMenu();
+  }
+}
+
