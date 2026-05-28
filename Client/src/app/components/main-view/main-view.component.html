@@ -1,30 +1,14 @@
 <div class="main-view">
-
-  <!-- Här ska header komponenten vara --->
-  <div class="header-container">
-      <div class="left-header-holder">
-        <div>
-          <button class="left-headerBtn" type="button" [disabled]="!canGoBack()" (click)="goBackOneLevel()">
-            <svg width="50px" height="50px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M6 12H18M6 12L11 7M6 12L11 17" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          </button>
-        </div>
-        <h4>
-          @if (parentPathLabel()) {
-            <span class="recent-path">{{ parentPathLabel() }} &gt; </span>
-          }
-          <strong>{{ currentPathLabel() }} </strong><span class="dropdown">▼</span>
-        </h4>
-      </div>
-    <div class="right-header-holder">
-
-  <button type="button" (click)="openQuickActions()" class="icon-button">☰</button>
-
-
-
-</div>
-  </div>
+  <app-main-header
+    [canGoBack]="canGoBack()"
+    [parentPathLabel]="parentPathLabel()"
+    [currentPathLabel]="currentPathLabel()"
+    [siblings]="siblingFolders()"
+    (backClicked)="goBackOneLevel()"
+    (rootClicked)="navigateToRootFromHeader()"
+    (quickActionsClicked)="openQuickActions()"
+    (siblingSelected)="navigateToSiblingFolder($event)">
+  </app-main-header>
 
   <div class="scroll-panel">
     <app-searchbar></app-searchbar>
