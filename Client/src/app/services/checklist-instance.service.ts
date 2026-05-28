@@ -120,7 +120,7 @@ toUpdateItemRequest(item: {
 
   async createChecklistInstance(request: CreateChecklistInstanceRequest): Promise<ChecklistInstance> {
     const response = await firstValueFrom(
-      this.http.post<ChecklistInstance>(`/api/checklist-instances`, request)
+      this.http.post<ChecklistInstanceResponse>(`/api/checklist-instances`, request)
     );
 
     if (!response) {
