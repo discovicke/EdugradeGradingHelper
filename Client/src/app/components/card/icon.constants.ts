@@ -6,7 +6,7 @@ export const TEXT_EXTENSIONS = [
   'txt', 'md', 'rtf', 'doc', 'docx', 'odt', 'pdf', 'csv', 'json', 'xml', 'yaml', 'yml'
 ] as const;
 
-const IMAGE_EXTENSIONS = [
+export const IMAGE_EXTENSIONS = [
   'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg', 'heic', 'tiff'
 ] as const;
 
