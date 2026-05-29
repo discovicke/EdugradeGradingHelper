@@ -107,4 +107,30 @@ export class ApiService {
     return firstValueFrom(this.http.post<UploadFileResponse>('/api/files', formData));
   }
 
+ async deleteFile(id: number): Promise<void>{
+  await firstValueFrom(
+    this.http.delete(`/api/files/${id}`)
+  );
+ }
+ async deleteFolder(id:number): Promise<void>{
+  await firstValueFrom(
+    this.http.delete(`/api/folders/${id}`)
+  );
+ }
+async updateFileName(id: number, newName:string):Promise<any>{
+  return await firstValueFrom(
+    this.http.put(`/api/files/${id}`,{
+      id: id,
+      name: newName
+    })
+  );
+}
+async updateFolderName(id: number, newName: string):Promise<any>{
+  return await firstValueFrom(
+    this.http.put(`/api/folders/${id}`, {
+      name: newName
+    })
+  );
+}
+
 }

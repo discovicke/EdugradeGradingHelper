@@ -1,23 +1,58 @@
 @if (isOpen()) {
-  <section class="qa-modal" aria-label="Quick actions">
-    <header class="qa-top-bar">
+  <section class="qa-modal" [class.qa-modal--expanded]="isDesktopExpanded()" aria-label="Quick actions">
+    @if (isDesktopExpanded()) {
+      <button
+        class="qa-desktop-backdrop"
+        type="button"
+        aria-label="Stäng"
+        (click)="setState('showOverview')"
+      ></button>
+    }
+
+    <header class="qa-top-bar" [class.qa-top-bar-hidden]="forceOverview()">
       <button class="icon-button" type="button" aria-label="Stäng" (click)="closeMenu()">×</button>
     </header>
 
     <main class="qa-content">
-      @if (currentState === 'quickActionOverview') {
+      @if (currentState === 'quickActionOverview' || forceOverview()) {
         <nav class="qa-options" aria-label="Menyval">
-          <button class="qa-option" type="button" (click)="setState('showUploadFileView')">Ladda upp fil</button>
-          <button class="qa-option" type="button" (click)="setState('showCreateView')">Skapa mapp</button>
-          <button class="qa-option" type="button" (click)="setState('showEditView')">Redigera mapp</button>
-          <button class="qa-option" type="button" (click)="setState('showDeleteView')">Radera mapp</button>
+          <button class="qa-option" [class.active]="currentState === 'uploadFileView'" type="button" (click)="setState('showUploadFileView')">
+            <svg class="qa-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Ladda upp fil</span>
+          </button>
+          <button class="qa-option" [class.active]="currentState === 'createDirectoryView'" type="button" (click)="setState('showCreateView')">
+            <svg class="qa-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+            <span>Skapa mapp</span>
+          </button>
+          <button class="qa-option" [class.active]="currentState === 'editDirectoryView'" type="button" (click)="setState('showEditView')" [disabled]="!stateService.selectedFolderId()">
+            <svg class="qa-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <span>Redigera mapp</span>
+          </button>
+          <button class="qa-option" [class.active]="currentState === 'deleteDirectoryView'" type="button" (click)="setState('showDeleteView')" [disabled]="!stateService.selectedFolderId()">
+            <svg class="qa-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+            <span>Radera mapp</span>
+          </button>
+          <button class="qa-option" [class.active]="currentState === 'noteView'" type="button" (click)="setState('showNoteView')">
+            <svg class="qa-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <span>Skriv anteckning</span>
+          </button>
         </nav>
       }
 
+      @if (currentState === 'noteView') {
+        <button class="icon-button qa-back-button" (click)="setState('showOverview')"> <- </button>
+        <section class="qa-panel" aria-label="Skriv anteckning">
+          <h2 id="white-h2">Skriv anteckning</h2>
+          <p>Skriv en kommentar eller logg för den aktuella mappen.</p>
+          <app-text-note-component></app-text-note-component>
+        </section>
+      }
+
       @if (currentState === 'uploadFileView') {
-        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
+        <button class="icon-button qa-back-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="Ladda upp fil">
           <h2 id="white-h2">Ladda upp fil</h2>
+          <p>Välj en fil från din enhet för att ladda upp den till den aktuella mappen.</p>
 
           <input
             #fileInput
@@ -36,57 +71,63 @@
           @if (uploadErrorMessage) {
             <p class="qa-error">{{ uploadErrorMessage }}</p>
           }
+
+          <button class="qa-action-btn" (click)="fileInput.click()">Bläddra...</button>
         </section>
       }
 
       @if (currentState === 'createDirectoryView') {
-        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
+        <button class="icon-button qa-back-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="Skapa mapp">
           <h2 id="white-h2">Skapa mapp</h2>
+          <p>Ange ett namn för din nya mapp.</p>
           <input
             type="text"
-            placeholder="Ny mapp..."
+            placeholder="Namn på mapp..."
             #directoryName
             (keyup.enter)="createFolderFromInput(directoryName.value); directoryName.value = ''"
           />
           @if (createErrorMessage) {
             <p class="qa-error">{{ createErrorMessage }}</p>
           }
+          <button class="qa-action-btn" (click)="createFolderFromInput(directoryName.value); directoryName.value = ''">Skapa nu</button>
         </section>
       }
 
        @if (currentState === 'editDirectoryView') {
-        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
+        <button class="icon-button qa-back-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="Redigera mapp">
           <h2 id="white-h2">Redigera mapp</h2>
+          <p>Ändra namnet på den valda mappen.</p>
           <input
             type="text"
-            placeholder="Byt namn..."
+            placeholder="Nytt namn..."
             #directoryName
             (keyup.enter)="onEditSubmit(directoryName.value); directoryName.value = ''"
           />
+          <button class="qa-action-btn" (click)="onEditSubmit(directoryName.value); directoryName.value = ''">Spara ändringar</button>
         </section>
       }
 
       @if (currentState === 'deleteDirectoryView') {
-        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
+        <button class="icon-button qa-back-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="Radera mapp">
           <h2 id="white-h2">Radera mapp</h2>
           <h3 id="grey-description">Är du säker på att du vill radera denna mapp?</h3>
-          <h4 id="grey-description">Mappnamn</h4>
-          <button class="qa-option" type="button" id="yes-button" (click)="onDeleteSubmit()">Ja, radera</button>
-          <button class="qa-option" type="button" id="no-button" (click)="setState('showOverview')">Nej, behåll</button>
+          <p>Detta går inte att ångra och alla filer i mappen kommer försvinna.</p>
+          <button class="qa-option" type="button" id="yes-button" (click)="onDeleteSubmit()">Ja, radera mappen</button>
+          <button class="qa-option" type="button" id="no-button" (click)="setState('showOverview')">Nej, avbryt</button>
         </section>
       }
 
       @if (currentState === 'deletedInfoView') {
-        <button class="icon-button" (click)="setState('showOverview')"> <- </button>
+        <button class="icon-button qa-back-button" (click)="setState('showOverview')"> <- </button>
         <section class="qa-panel" aria-label="">
           <h2 id="white-h2">Mappen är raderad!</h2>
         </section>
       }
     </main>
 
-    <footer class="qa-footer">Quick Actions</footer>
+    <footer class="qa-footer" [class.qa-footer-hidden]="forceOverview()">Quick Actions</footer>
   </section>
 }
