@@ -2,11 +2,11 @@ type IconType = 'folder' | 'file' | 'checklist';
 
 const ICON_BASE = '/assets/icons';
 
-const TEXT_EXTENSIONS = [
+export const TEXT_EXTENSIONS = [
   'txt', 'md', 'rtf', 'doc', 'docx', 'odt', 'pdf', 'csv', 'json', 'xml', 'yaml', 'yml'
 ] as const;
 
-const IMAGE_EXTENSIONS = [
+export const IMAGE_EXTENSIONS = [
   'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg', 'heic', 'tiff'
 ] as const;
 
@@ -67,7 +67,10 @@ export function getIcon(type: IconType, extension?: string): string {
     return ICONS.file.log;
   }
   if(IMAGE_EXTENSIONS.includes(ext as any) ){
-    return ICONS.file.image
+    return ICONS.file.image;
+  }
+  if (TEXT_EXTENSIONS.includes(ext as any)){
+    return ICONS.file.text;
   }
 
   return EXTENSION_TO_ICON[ext] ?? ICONS.file.default;

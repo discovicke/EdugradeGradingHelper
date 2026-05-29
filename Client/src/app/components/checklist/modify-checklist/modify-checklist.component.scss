@@ -1,0 +1,218 @@
+:host {
+    --qa-primary: #004ac6;
+    --qa-on-primary: #ffffff;
+    --qa-on-background: #0b1c30;
+    --qa-surface: #f8f9ff;
+    --qa-surface-container: #e5eeff;
+    --qa-surface-container-high: #dce9ff;
+    --qa-outline: #737686;
+    --qa-outline-variant: #c3c6d7;
+    --qa-margin-mobile: 16px;
+    --qa-margin-desktop: 40px;
+    --qa-radius-xl: 12px;
+    font-family: Inter, system-ui,
+        -apple-system,
+        Segoe UI,
+        Roboto,
+        sans-serif;
+
+}
+
+h2 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    margin-top: 0.5rem;
+    padding: 5px;
+    width: 100%;
+    color: var(--qa-primary);
+    border-bottom: 1px solid var(--qa-outline-variant);
+
+    @media(min-width: 768px) {
+        font-size: 1.5rem;
+    }
+}
+
+h3 {
+    color: var(--qa-outline);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 1.2em 0 0.5em;
+}
+
+.modify-checklist-container {
+    padding: var(--qa-margin-mobile);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75em;
+
+    @media(min-width: 768px) {
+        padding: var(--qa-margin-desktop);
+        max-width: 800px;
+        margin: 0 auto;
+        gap: 1em;
+    }
+}
+
+.new-checklist-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75em;
+
+    @media(min-width: 768px) {
+        gap: 1em;
+    }
+}
+
+.checkbox-holder,
+.pending-item {
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    column-gap: 0.5em;
+
+}
+
+input[type="text"],
+input.text,
+input.name-input,
+input.check-box-item,
+input.add-checklist-item {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--qa-outline-variant);
+    border-radius: var(--qa-radius-xl);
+    background: var(--qa-on-primary);
+    color: var(--qa-on-background);
+    font-size: 1rem;
+    font-family: inherit;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+
+    &::placeholder {
+        color: var(--qa-outline);
+    }
+
+    @media(min-width:768px) {
+        padding: 12px 16px;
+        font-size: 1.05rem;
+    }
+}
+
+.add-checklist-item {
+    margin-top: 0.5em;
+    margin-bottom: 0.5em;
+}
+
+.check-box-item {
+    border-left: 3px solid var(--qa-primary);
+}
+
+button {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border-radius: var(--qa-radius-xl);
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+    border: none;
+
+    &:active {
+        transform: scale(0.97);
+    }
+
+    &:hover {
+        opacity: 0.9;
+    }
+}
+
+.submit-new-checklist,
+.submit-edited-checklist {
+    width: 100%;
+    padding: 12px;
+    background: var(--qa-primary);
+    color: var(--qa-on-primary);
+    margin-top: 0.05em;
+
+    &:hover {
+        opacity: 0.9;
+    }
+
+    @media(min-width:768px) {
+        width: auto;
+        min-width: 200px;
+        padding: 14px 32px;
+        align-self: flex-end;
+    }
+}
+
+.add-item-button {
+    width: 100%;
+    padding: 10px;
+    color: var(--qa-on-primary);
+    border: 1px solid var(--qa-outline-variant);
+    background: var(--qa-primary);
+
+    &:hover {
+        opacity: 0.9;
+    }
+
+    @media(min-width:768px) {
+        width: auto;
+        min-width: 200px;
+        padding: 10px 24px;
+    }
+}
+
+button[click*="addItem"],
+.add-checklist-item+button {
+    width: 100%;
+    padding: 10px;
+    background: var(--qa-primary);
+    color: var(--qa-surface-container);
+    border: 1px solid var(--qa-on-primary);
+    margin-top: 0.5em;
+}
+
+.delete-button {
+    padding: 6px 12px;
+    background: transparent;
+    color: #c0392b;
+    border: 1px solid #c0392b;
+    font-size: 0.85rem;
+    align-self: flex-end;
+
+    &:hover {
+        background: var(--qa-outline-variant);
+    }
+
+    @media(min-width:768px) {
+        padding: 8px 16px;
+    }
+}
+
+.confirmation-holder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.confirmation-button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: var(--qa-primary);
+    color: var(--qa-on-primary);
+    margin-top: 1em;
+    margin-bottom: 1em;
+
+    @media(min-width:768px) {
+        width: auto;
+        min-width: 200px;
+        padding: 14px 32px;
+        align-self: center;
+    }
+}

@@ -59,9 +59,16 @@ public static class FileEndpoints
                 {
                     return Results.NotFound();
                 }
-                var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
 
-                var fullPath = Path.Combine(uploadPath);
+                if (string.IsNullOrWhiteSpace(file.ContentPath))
+                {
+                    return Results.NotFound();
+                }
+
+                var fullPath = Path.IsPathRooted(file.ContentPath)
+                    ? file.ContentPath
+                    : Path.Combine(Directory.GetCurrentDirectory(), file.ContentPath);
+
                 if (!File.Exists(fullPath)) return Results.NotFound();
 
                 var provider = new FileExtensionContentTypeProvider();

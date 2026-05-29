@@ -7,18 +7,47 @@ import { TakePhotoComponent } from '../take-photo/take-photo.component';
 import { SearchbarComponent } from '../searchbar/searchbar.component';
 import { ApiService, Folder, ServerFile } from '../../services/api.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import {AddChecklistToFolderComponent} from '../checklist/add-checklist-to-folder/add-checklist-to-folder.component';
-import {ChecklistInstanceService} from '../../services/checklist-instance.service';
-import {ChecklistInstance} from '../../models/checklist-instance-models';
+import { AddChecklistToFolderComponent } from '../checklist/add-checklist-to-folder/add-checklist-to-folder.component';
+import { ChecklistInstanceService } from '../../services/checklist-instance.service';
+import { ChecklistInstance } from '../../models/checklist-instance-models';
 import { FolderStateService } from '../../services/folder-state.service';
+import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-header.component';
+import { PreviewWindowComponent } from '../preview-window/preview-window.component';
 
 @Component({
   selector: 'app-main-view.component',
-  imports: [Card, TextNoteComponent, Quickaction, SearchbarComponent, TakePhotoComponent, AddChecklistToFolderComponent],
+  imports: [
+    Card,
+    TextNoteComponent,
+    Quickaction,
+    SearchbarComponent,
+    TakePhotoComponent,
+    MainHeaderComponent,
+    PreviewWindowComponent,
+    AddChecklistToFolderComponent,
+  ],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
 })
 export class MainViewComponent {
+  private readonly textExtensions = new Set([
+    'txt',
+    'md',
+    'json',
+    'xml',
+    'csv',
+    'yml',
+    'yaml',
+    'log',
+    'html',
+    'css',
+    'js',
+    'ts',
+    'sql',
+    'cs',
+    'sh',
+    'ps1',
+  ]);
 
   previewState = inject(PreviewStateService);
   apiService = inject(ApiService);
@@ -28,7 +57,12 @@ export class MainViewComponent {
   folderState = inject(FolderStateService);
 
   isQuickActionOpen = signal(false);
+  isDesktopLayout = signal(
+    typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches,
+  );
+  quickActionVisible = computed(() => this.isDesktopLayout() || this.isQuickActionOpen());
   folderStack = signal<Array<{ id: number; name: string }>>([]);
+  siblingFolders = signal<HeaderSiblingFolder[]>([]);
   canGoBack = computed(() => this.folderStack().length > 0);
 
   foldersShown = this.previewState.showFolder;
@@ -36,9 +70,7 @@ export class MainViewComponent {
   fileView = this.previewState.fileView;
   checklists = this.checklistInstanceService.checklistInstances;
   checklistView = computed(() =>
-    this.checklists().map(checklist =>
-      this.mapChecklistInstanceToCard(checklist)
-    )
+    this.checklists().map((checklist) => this.mapChecklistInstanceToCard(checklist)),
   );
 
   currentPathLabel = computed(() => {
@@ -50,24 +82,29 @@ export class MainViewComponent {
     return stack[stack.length - 1].name;
   });
 
-  // Skriver ut pathen i header. Skär av två nivåer upp så att det blir "..>mapp1>mapp2>NUVARANDE MAPP"
+  // Visar parent path i headern. Start renderas i header-komponenten.
   parentPathLabel = computed(() => {
     const stack = this.folderStack();
-    const parentNames = stack.slice(0, -1).map((folder) => folder.name);
-
-    // Root visar bara "Start" i currentPathLabel.
-    if (stack.length === 0) {
+    if (stack.length < 2) {
       return '';
     }
 
-    if (parentNames.length <= 2) {
-      return ['Start', ...parentNames].join(' > ');
-    }
-
-    return ['Start', '..', ...parentNames.slice(-2)].join(' > ');
+    // Visa bara den senaste föräldern, djupare nivåer representeras av "> .. >"
+    // Show only the direct parent name; deeper levels are represented by a single ellipsis marker.
+    return stack[stack.length - 2].name;
   });
 
+  showCollapsedPathMarker = computed(() => this.folderStack().length > 2);
+
   async ngOnInit() {
+    if (typeof window !== 'undefined') {
+      const mediaQuery = window.matchMedia('(min-width: 1100px)');
+      this.isDesktopLayout.set(mediaQuery.matches);
+      mediaQuery.addEventListener('change', (event) => {
+        this.isDesktopLayout.set(event.matches);
+      });
+    }
+
     this.route.paramMap.subscribe((params) => {
       void this.syncRouteToFolderContext(params.get('folderId'));
     });
@@ -77,6 +114,7 @@ export class MainViewComponent {
     if (!folderIdParam) {
       this.folderStack.set([]);
       await this.loadFolderContext(null);
+      await this.loadRootDropdownFolders();
       return;
     }
 
@@ -90,9 +128,31 @@ export class MainViewComponent {
       const stack = await this.buildFolderStack(folderId);
       this.folderStack.set(stack);
       await this.loadFolderContext(folderId);
+      await this.loadSiblingFolders(folderId);
     } catch (error) {
       console.error('Kunde inte läsa mapp från URL', error);
       await this.router.navigate(['/']);
+    }
+  }
+
+  private async loadSiblingFolders(currentFolderId: number) {
+    try {
+      const siblings = await this.apiService.getSiblingFolders(currentFolderId);
+
+      this.siblingFolders.set(siblings.map((folder) => ({ id: folder.id, name: folder.name })));
+    } catch (error) {
+      console.error('Kunde inte hämta syskonmappar', error);
+      this.siblingFolders.set([]);
+    }
+  }
+
+  private async loadRootDropdownFolders() {
+    try {
+      const roots = await this.apiService.getRootFolders();
+      this.siblingFolders.set(roots.map((folder) => ({ id: folder.id, name: folder.name })));
+    } catch (error) {
+      console.error('Kunde inte hämta root-mappar till dropdown', error);
+      this.siblingFolders.set([]);
     }
   }
 
@@ -117,10 +177,7 @@ export class MainViewComponent {
 
     if (folderId === null) {
       this.checklistInstanceService.checklistInstances.set([]);
-      await Promise.all([
-        this.loadRootFolders(),
-        this.loadRootFiles(),
-      ]);
+      await Promise.all([this.loadRootFolders(), this.loadRootFiles()]);
       return;
     }
 
@@ -166,7 +223,9 @@ export class MainViewComponent {
       const mappedFiles = files
         .filter((file) => file.parentId === null)
         .map((file) => this.mapFileToCard(file))
-        .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime());
+        .sort(
+          (a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime(),
+        );
 
       this.previewState.fileView.set(mappedFiles);
     } catch (error) {
@@ -180,7 +239,9 @@ export class MainViewComponent {
       const files = await this.apiService.getFilesByFolder(folderId);
       const mappedFiles = files
         .map((file) => this.mapFileToCard(file))
-        .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime());
+        .sort(
+          (a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime(),
+        );
 
       this.previewState.fileView.set(mappedFiles);
     } catch (error) {
@@ -190,15 +251,16 @@ export class MainViewComponent {
   }
 
   private mapFolderToCard(folder: Folder): CardItem {
+    const childFolderNames = (folder.children ?? []).map((child) => child.name).filter(Boolean);
+
     return {
       id: folder.id,
       parentId: folder.parentId,
       title: folder.name,
+      description: childFolderNames.join(', '),
       type: 'folder',
     };
   }
-
-
 
   private mapFileToCard(file: ServerFile): CardItem {
     const extension = file.name?.split('.').pop()?.toLowerCase() ?? 'file';
@@ -244,12 +306,28 @@ export class MainViewComponent {
     await this.router.navigate(['/folders', parentFolder.id]);
   }
 
-  openFile(fileTitle: string) {
-    console.log(`Filen ${fileTitle} är öppnad`);
+  async navigateToRootFromHeader() {
+    await this.router.navigate(['/']);
+  }
+
+  async navigateToSiblingFolder(folderId: number) {
+    await this.router.navigate(['/folders', folderId]);
   }
 
   openQuickActions() {
+    if (this.isDesktopLayout()) {
+      return;
+    }
+
     this.isQuickActionOpen.set(true);
+  }
+
+  closeQuickActions() {
+    if (this.isDesktopLayout()) {
+      return;
+    }
+
+    this.isQuickActionOpen.set(false);
   }
 
   handleDirectoryCreated(name: string) {
@@ -267,13 +345,78 @@ export class MainViewComponent {
   async openChecklistInstance(id?: number) {
     if (!id) return;
 
-    const checklistInstance = this.checklists()
-      .find(cli => cli.id === id);
+    const checklistInstance = this.checklists().find((cli) => cli.id === id);
 
     if (!checklistInstance) return;
 
     this.checklistInstanceService.currentChecklistInstance.set(checklistInstance);
 
     await this.router.navigate(['/checklist-view', id]);
+  }
+  // Preview-state
+  isPreviewOpen = signal(false);
+  isLoadingPreview = signal(false);
+  previewError = signal<string | null>(null);
+  previewItem = signal<CardItem | null>(null);
+  previewUrl = signal<string | null>(null);
+  previewText = signal<string | null>(null);
+
+  canPreviewCurrentFile = computed(() => {
+    const item = this.previewItem();
+    return !!item && item.type === 'file' && item.extension !== 'log';
+  });
+
+  async openFile(file: CardItem) {
+    if (!file.id || file.extension === 'log') return;
+
+    this.previewItem.set(file);
+    this.previewError.set(null);
+    this.previewText.set(null);
+    this.previewUrl.set(null);
+    this.isPreviewOpen.set(true);
+    this.isLoadingPreview.set(true);
+
+    try {
+      const blob = await this.apiService.getFileContent(file.id);
+      const ext = (file.extension ?? '').toLowerCase();
+      const blobUrl = URL.createObjectURL(blob);
+
+      // Keep a download URL for all files shown in preview.
+      this.previewUrl.set(blobUrl);
+
+      if (this.isTextLikeFile(ext, blob.type)) {
+        this.previewText.set(await blob.text());
+      }
+    } catch (e) {
+      this.previewError.set('Kunde inte läsa filen för förhandsvisning.');
+    } finally {
+      this.isLoadingPreview.set(false);
+    }
+  }
+
+  private isTextLikeFile(extension: string, mimeType: string) {
+    return this.textExtensions.has(extension) || mimeType.startsWith('text/');
+  }
+
+  closePreview() {
+    const url = this.previewUrl();
+    if (url) URL.revokeObjectURL(url);
+
+    this.isPreviewOpen.set(false);
+    this.previewItem.set(null);
+    this.previewUrl.set(null);
+    this.previewText.set(null);
+    this.previewError.set(null);
+  }
+
+  downloadPreviewFile() {
+    const item = this.previewItem();
+    const url = this.previewUrl();
+    if (!item || !url) return;
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = item.title;
+    a.click();
   }
 }

@@ -23,6 +23,7 @@ public class FileService(AppDbContext dbContext) : IFileService
         var ext = Path.GetExtension(request.Name);
 
         var tempName = $"{Guid.NewGuid()}{ext}";
+        var relativeContentPath = Path.Combine("Uploads", tempName);
         var tempPath = Path.Combine(uploadPath, tempName);
 
         await using (var stream = new FileStream(tempPath, FileMode.CreateNew))
@@ -33,6 +34,7 @@ public class FileService(AppDbContext dbContext) : IFileService
         var item = new Item
         {
             Name = request.Name,
+            ContentPath = relativeContentPath,
             IsFile = true,
             ParentId = request.ParentId,
         };
@@ -48,7 +50,13 @@ public class FileService(AppDbContext dbContext) : IFileService
             throw;
         }
 
-        return new FileResponse(item.Id, null, item.CreatedAt, null);
+        return new FileResponse(
+            item.Id,
+            item.Name,
+            item.CreatedAt,
+            item.ParentId,
+            item.ContentPath
+        );
     }
 
     /// <summary>
@@ -57,18 +65,26 @@ public class FileService(AppDbContext dbContext) : IFileService
     /// </summary>
     public async Task<FileResponse?> GetFileAsync(long id)
     {
-        var files = await dbContext.Items.FirstOrDefaultAsync(file => file.Id == id);
+        var files = await dbContext.Items.FirstOrDefaultAsync(file => file.Id == id && file.IsFile);
 
         if (files is null)
             throw new KeyNotFoundException("Filen hittades inte.");
 
-        var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
-        var fullPath = Path.Combine(uploadPath, files.Id.ToString());
+        if (string.IsNullOrWhiteSpace(files.ContentPath))
+            throw new KeyNotFoundException("Filens contentPath saknas.");
+
+        var fullPath = ResolveContentPath(files.ContentPath);
 
         if (!File.Exists(fullPath))
             throw new KeyNotFoundException("Filen hittades inte.");
 
-        return new FileResponse(files.Id, files.Name, files.CreatedAt, files.ParentId);
+        return new FileResponse(
+            files.Id,
+            files.Name,
+            files.CreatedAt,
+            files.ParentId,
+            files.ContentPath
+        );
     }
 
     /// <summary>
@@ -87,7 +103,13 @@ public class FileService(AppDbContext dbContext) : IFileService
             .Items.AsNoTracking()
             .Where(item => item.IsFile && item.ParentId == parentId)
             .OrderBy(item => item.Name)
-            .Select(file => new FileResponse(file.Id, file.Name, file.CreatedAt, file.ParentId))
+            .Select(file => new FileResponse(
+                file.Id,
+                file.Name,
+                file.CreatedAt,
+                file.ParentId,
+                file.ContentPath
+            ))
             .ToListAsync();
     }
 
@@ -148,7 +170,7 @@ public class FileService(AppDbContext dbContext) : IFileService
             )
             .OrderBy(i => i.ParentId)
             .ThenBy(i => i.Name)
-            .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId))
+            .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath))
             .ToListAsync();
 
         return files;
@@ -162,7 +184,13 @@ public class FileService(AppDbContext dbContext) : IFileService
         var files = await dbContext.Items.Where(file => file.IsFile).ToListAsync();
 
         return files
-            .Select(file => new FileResponse(file.Id, file.Name, file.CreatedAt, file.ParentId))
+            .Select(file => new FileResponse(
+                file.Id,
+                file.Name,
+                file.CreatedAt,
+                file.ParentId,
+                file.ContentPath
+            ))
             .ToList();
     }
 
@@ -182,7 +210,7 @@ public class FileService(AppDbContext dbContext) : IFileService
         item.ParentId = request.ParentId;
         await dbContext.SaveChangesAsync();
 
-        return new FileResponse(null, item.Name, item.CreatedAt, item.ParentId);
+        return new FileResponse(null, item.Name, item.CreatedAt, item.ParentId, item.ContentPath);
     }
 
     /// <summary>
@@ -195,16 +223,24 @@ public class FileService(AppDbContext dbContext) : IFileService
         if (file is null)
             throw new KeyNotFoundException("Filen hittades inte.");
 
+        var fullPath = string.IsNullOrWhiteSpace(file.ContentPath)
+            ? null
+            : ResolveContentPath(file.ContentPath);
+
         dbContext.Items.Remove(file);
         await dbContext.SaveChangesAsync();
 
-        var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
-        var fullPath = Path.Combine(uploadPath, file.Id.ToString());
-
-        if (File.Exists(fullPath))
+        if (!string.IsNullOrWhiteSpace(fullPath) && File.Exists(fullPath))
         {
             File.Delete(fullPath);
         }
         return true;
+    }
+
+    private static string ResolveContentPath(string contentPath)
+    {
+        return Path.IsPathRooted(contentPath)
+            ? contentPath
+            : Path.Combine(Directory.GetCurrentDirectory(), contentPath);
     }
 }

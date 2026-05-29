@@ -16,11 +16,38 @@
   font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
 }
 
+:host(.is-interactive) {
+  display: block;
+  border-radius: var(--qa-radius-xl);
+}
+
+:host(.grid-card) {
+  display: block;
+  height: 100%;
+  min-width: 0;
+}
+
+:host(.is-interactive) .card {
+  transition: box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+:host(.is-interactive):hover .card {
+  border-color: #7ca6ec;
+  box-shadow: 0 4px 12px rgb(11 28 48 / 10%);
+}
+
+:host(.is-interactive):active .card {
+  border-color: #628fdd;
+  box-shadow: 0 2px 6px rgb(11 28 48 / 9%);
+}
+
 .card {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
   border-radius: var(--qa-radius-xl);
   padding: 16px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -61,17 +88,35 @@
     margin: 0;
   }
 
+  .title-middle-truncate {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+
+    &.is-truncated {
+      .title-truncate-marker {
+        color: var(--qa-outline);
+        letter-spacing: 0.04em;
+        font-weight: 600;
+      }
+    }
+  }
+
   p {
-    font-size: 11px;
-    line-height: 14px;
+    font-size: 15px;
+    line-height: 20px;
     font-weight: 500;
     color: var(--desc-color);
     margin: 0;
   }
 
   i {
-    font-size: 12px;
-    line-height: 14px;
+    font-size: 18px;
+    line-height: 25px;
     font-weight: 300;
     color: var(--desc-color);
     margin: 0;
@@ -121,3 +166,50 @@
     background-color: #943700;
   }
 }
+
+@media (min-width: 1100px) {
+  :host(.grid-card) .card {
+    width: 100%;
+    max-width: 180px;
+    min-height: 170px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 12px;
+    overflow: hidden;
+
+    .left {
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    .content {
+      width: 100%;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .arrow {
+      align-self: flex-end;
+      line-height: 1;
+    }
+
+    h3 {
+      font-size: 0.95rem;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    p,
+    i {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+}
+
