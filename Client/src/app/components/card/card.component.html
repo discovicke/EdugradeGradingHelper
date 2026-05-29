@@ -47,7 +47,13 @@
         <p> {{ createdAt() | previewDate }} · {{ fileSize() }}</p>
       }
     </div>
-    <div class="arrow"></div>
+
+     
+    <div class="actions">
+      <app-edit-button [item]="item()"></app-edit-button>
+      </div>
+       
+    <div class="arrow"></div> 
   </div>
 }
 

@@ -1,0 +1,14 @@
+<div class="edit-wrapper">
+
+    <button class="menu-trigger" (click)="toggleMenu($event)">
+      <span class="icon-dots"></span>
+
+  </button>
+
+  @if (isMenuOpen()) {
+    <article class="dropdown-menu">
+      <button class="outline" (click)="editName()">Redigera</button>
+      <button class="outline error" (click)="deleteItem()">Radera</button>
+    </article>
+  }
+</div>
