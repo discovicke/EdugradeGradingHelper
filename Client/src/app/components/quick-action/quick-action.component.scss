@@ -25,7 +25,11 @@
   padding: 0 var(--qa-margin-desktop);
   background: var(--qa-primary);
   color: var(--qa-on-primary);
-  animation: qa-slide-in 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.qa-desktop-backdrop {
+  display: none;
 }
 
 .qa-top-bar {
@@ -38,6 +42,11 @@
   align-items: center;
   justify-content: flex-start;
   padding: 0 var(--qa-margin-desktop);
+}
+
+.qa-top-bar-hidden,
+.qa-footer-hidden {
+  display: none;
 }
 
 .icon-button {
@@ -77,27 +86,43 @@
 .qa-option {
   width: 100%;
   border: 0;
-  padding: 0;
+  padding: 12px 0;
   text-align: left;
   background: transparent;
   color: var(--qa-on-primary);
   cursor: pointer;
-  font-size: clamp(2.25rem, 5vw, 3rem);
+  font-size: clamp(2rem, 4vw, 2.5rem);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
   transition: opacity 0.2s ease, transform 0.12s ease;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  .qa-icon {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+  }
 
   &:active {
     transform: scale(0.98);
   }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: transparent;
+    pointer-events: none;
+  }
 }
 
-.qa-options:hover .qa-option {
+.qa-options:hover .qa-option:not(:disabled) {
   opacity: 0.35;
 }
 
-.qa-options:hover .qa-option:hover {
+.qa-options:hover .qa-option:not(:disabled):hover {
   opacity: 1;
 }
 
@@ -114,23 +139,48 @@
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: -0.02em;
+    margin-bottom: 24px;
   }
 
   p {
     margin: 0 0 16px;
-    color: #434655;
+    color: var(--qa-outline-variant);
   }
 
   input {
     width: 100%;
     border: 1px solid var(--qa-outline-variant);
-    border-radius: 8px;
-    padding: 10px 12px;
+    border-radius: 12px;
+    padding: 14px 16px;
     margin-top: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
     background: #fff;
     color: var(--qa-on-background);
     background: var(--qa-surface-container);
+    font-size: 1rem;
+    box-sizing: border-box;
+
+    &:focus {
+      outline: 2px solid var(--qa-on-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  .qa-action-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: var(--qa-on-primary);
+    color: var(--qa-primary);
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+
+    &:active {
+      transform: scale(0.98);
+    }
   }
 
   #white-h2 {
@@ -143,10 +193,14 @@
 
   #yes-button {
     color: var(--qa-on-primary);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-top: 16px;
   }
 
   #no-button {
     color: var(--qa-outline-variant);
+    font-size: 1.25rem;
+    margin-top: 8px;
   }
   #grey-description{
     color: var(--qa-outline-variant);
@@ -201,6 +255,174 @@
   }
 }
 
+@media (min-width: 1100px) {
+  .qa-modal {
+    inset: auto auto 0 0;
+    top: 40px;
+    width: 320px;
+    height: calc(100dvh - 40px);
+    padding: 14px 12px;
+    align-items: stretch;
+    justify-content: flex-start;
+    background: var(--qa-primary);
+    color: var(--qa-on-primary);
+    border-right: 1px solid rgb(255 255 255 / 16%);
+    border-top: none;
+    box-shadow: 8px 0 20px rgb(11 28 48 / 18%);
+    animation: none;
+    overflow: visible;
+    z-index: 40;
+  }
+
+  .qa-modal--expanded {
+    width: 320px;
+  }
+
+  .qa-desktop-backdrop {
+    display: block;
+    position: fixed;
+    top: 40px;
+    left: 0;
+    width: 100vw;
+    height: calc(100dvh - 60px);
+    border: 0;
+    background: rgb(11 28 48 / 60%);
+    cursor: pointer;
+    z-index: -2;
+    backdrop-filter: blur(4px);
+    animation: fade-in 0.3s ease-out;
+  }
+
+  .qa-top-bar {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 0;
+    justify-content: flex-end;
+  }
+
+  .icon-button {
+    color: var(--qa-on-primary);
+  }
+
+  .qa-content {
+    width: 100%;
+    margin: 8px 0 0;
+    overflow: visible;
+    display: block;
+    position: relative;
+  }
+
+  .qa-options {
+    gap: 8px;
+    width: 100%;
+  }
+
+  .qa-option {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid rgb(255 255 255 / 18%);
+    border-radius: 12px;
+    background: rgb(255 255 255 / 6%);
+    color: var(--qa-on-primary);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+    .qa-icon {
+      width: 20px;
+      height: 20px;
+      opacity: 0.9;
+    }
+
+    &:hover:not(:disabled) {
+      background: rgb(255 255 255 / 12%);
+      border-color: rgb(255 255 255 / 30%);
+    }
+
+    &.active {
+      background: var(--qa-on-primary);
+      color: var(--qa-primary);
+      border-color: var(--qa-on-primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      background: rgb(255 255 255 / 4%);
+      border-color: rgb(255 255 255 / 10%);
+    }
+  }
+
+  .qa-options:hover .qa-option:not(:disabled) {
+    opacity: 1;
+  }
+
+  .qa-panel {
+    position: absolute;
+    top: -10px;
+    left: 320px;
+    width: 440px;
+    background: #ffffff;
+    color: var(--qa-on-background);
+    border-radius: 16px;
+    border: 1px solid var(--qa-outline-variant);
+    padding: 24px;
+    box-shadow: 0 12px 32px rgb(11 28 48 / 25%);
+    animation: qa-slide-out-right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    max-width: none;
+    z-index: 50;
+
+    h2 {
+      font-size: 1.5rem;
+      color: var(--qa-primary);
+      margin-top: 0;
+      margin-bottom: 16px;
+      border: none;
+    }
+
+    .qa-action-btn {
+      background: var(--qa-primary);
+      color: white;
+      margin-top: 8px;
+    }
+
+    input {
+      background: var(--qa-surface);
+      border: 1px solid var(--qa-outline-variant);
+
+      &:focus {
+        outline-color: var(--qa-primary);
+      }
+    }
+
+    #white-h2, h3, h4, {
+      color: var(--qa-on-background);
+    }
+
+    #no-button, #grey-description {
+      color: var(--qa-outline);
+    }
+
+    #yes-button { font-size: 1.5rem;
+    color: var(--qa-primary);}
+  }
+
+  .qa-back-button {
+    display: none;
+  }
+
+  .qa-footer {
+    display: none;
+  }
+}
+
 @keyframes qa-slide-in {
   from {
     opacity: 0;
@@ -213,3 +435,18 @@
   }
 }
 
+@keyframes qa-slide-out-right {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
