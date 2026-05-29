@@ -3,6 +3,7 @@ import { ApiService } from '../../services/api.service';
 import { Folder } from '../../services/api.service';
 import { CardItem } from '../card/card.component';
 import { PreviewStateService } from '../../services/preview-state.service';
+import { TextNoteComponent } from '../text-note/text-note.component';
 
 export type activeMenuView =
   | 'quickActionOverview'
@@ -11,6 +12,7 @@ export type activeMenuView =
   | 'deleteDirectoryView'
   | 'uploadFileView'
   | 'deletedInfoView'
+  | 'noteView'
 
 export type activeMenuAction =
   | 'showOverview'
@@ -19,6 +21,7 @@ export type activeMenuAction =
   | 'showDeleteView'
   | 'showUploadFileView'
   | 'showDeletedInfoView'
+  | 'showNoteView'
 
 
 const actionToState: Record<activeMenuAction, activeMenuView> = {
@@ -28,11 +31,12 @@ const actionToState: Record<activeMenuAction, activeMenuView> = {
   showDeleteView: 'deleteDirectoryView',
   showUploadFileView: 'uploadFileView',
   showDeletedInfoView: 'deletedInfoView',
+  showNoteView: 'noteView',
 };
 
 @Component({
   selector: 'app-quickaction',
-  imports: [],
+  imports: [TextNoteComponent],
   templateUrl: './quick-action.component.html',
   styleUrl: './quick-action.component.scss',
 })
@@ -47,11 +51,16 @@ export class Quickaction {
   isUploading = false;
 
   isOpen = input.required<boolean>();
+  forceOverview = input(false);
   readonly close = output<void>();
   currentState: activeMenuView = 'quickActionOverview';
 
   setState(action: activeMenuAction) {
     this.currentState = actionToState[action];
+  }
+
+  isDesktopExpanded() {
+    return this.forceOverview() && this.currentState !== 'quickActionOverview';
   }
 
   protected async createFolderFromInput(dirName: string) {
@@ -81,6 +90,15 @@ export class Quickaction {
   }
 
   closeMenu() {
+    if (this.forceOverview() && this.currentState !== 'quickActionOverview') {
+      this.currentState = 'quickActionOverview';
+      return;
+    }
+
+    if (this.forceOverview()) {
+      return;
+    }
+
     this.close.emit();
   }
 

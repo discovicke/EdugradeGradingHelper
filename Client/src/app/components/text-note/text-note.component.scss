@@ -1,46 +1,76 @@
-/* Gör om hela gruppen så att DEN ser ut som ett input-fält */
-[role="group"] {
-  display: flex;
-  align-items: center;
-  background-color: #fff;
-  border: 1px solid #d0d7de;
-  border-radius: 12px;
-  padding: 0;
-  margin-bottom: 0;
+.note-component-wrapper {
+  width: 100%;
 }
 
-/* Gör det faktiska inputfältet helt osynligt inuti gruppen */
-[role="group"] input {
-  flex-grow: 1;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  margin: 0;
-  padding: 0.75rem 1rem;
-  outline: none;
-}
+.note-component-field {
+  .note-form {
+    div[role="group"] {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f8f9ff;
+      padding: 6px 6px 6px 16px;
+      border-radius: 12px;
+      border: 1px solid #c3c6d7;
+      transition: all 0.2s ease;
+      margin: 0;
 
-/* Gör knappen helt osynlig förutom själva ikonen */
-.send-icon-button {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  color: #004AC6;
-  margin: 0;
-  padding: 0 1rem;
-  width: auto;
-  height: 100%;
-  cursor: pointer;
-}
+      &:focus-within {
+        border-color: #004ac6;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(0, 74, 198, 0.1);
+      }
 
-/* När användaren klickar i rutan ska hela yttre ramen lysa upp */
-[role="group"]:focus-within {
-  border-color: #004AC6;
-  box-shadow: 0 0 0 3px rgba(0, 74, 198, 0.15);
-}
+      input {
+        flex: 1;
+        border: none;
+        background: transparent;
+        padding: 10px 0;
+        font-size: 1rem;
+        color: #0b1c30;
+        outline: none;
+        margin: 0;
+        box-shadow: none;
 
-/* Grå ikon när den är inaktiv */
-.send-icon-button:disabled {
-  color: #9ca3af;
-  cursor: not-allowed;
+        &::placeholder {
+          color: #737686;
+        }
+      }
+
+      .send-icon-button {
+        width: 40px;
+        height: 40px;
+        border: none;
+        border-radius: 8px;
+        background: #004ac6;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.1s ease, background-color 0.2s ease;
+        padding: 0;
+        box-shadow: none;
+
+        &:hover:not(:disabled) {
+          background-color: #003694;
+        }
+
+        &:active:not(:disabled) {
+          transform: scale(0.95);
+        }
+
+        &:disabled {
+          background-color: #c3c6d7;
+          color: white;
+          cursor: not-allowed;
+        }
+
+        svg {
+          width: 20px;
+          height: 20px;
+        }
+      }
+    }
+  }
 }

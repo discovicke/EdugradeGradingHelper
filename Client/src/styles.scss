@@ -6,6 +6,10 @@ body {
   height: 100%;
 }
 
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 app-root {
   display: block;
   width: 100%;

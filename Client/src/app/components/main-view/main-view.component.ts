@@ -27,6 +27,8 @@ export class MainViewComponent {
   route = inject(ActivatedRoute);
   router = inject(Router);
   isQuickActionOpen = signal(false);
+  isDesktopLayout = signal(typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches);
+  quickActionVisible = computed(() => this.isDesktopLayout() || this.isQuickActionOpen());
   folderStack = signal<Array<{ id: number; name: string }>>([]);
   siblingFolders = signal<HeaderSiblingFolder[]>([]);
   canGoBack = computed(() => this.folderStack().length > 0);
@@ -59,6 +61,14 @@ export class MainViewComponent {
   showCollapsedPathMarker = computed(() => this.folderStack().length > 2);
 
   async ngOnInit() {
+    if (typeof window !== 'undefined') {
+      const mediaQuery = window.matchMedia('(min-width: 1100px)');
+      this.isDesktopLayout.set(mediaQuery.matches);
+      mediaQuery.addEventListener('change', (event) => {
+        this.isDesktopLayout.set(event.matches);
+      });
+    }
+
     this.route.paramMap.subscribe((params) => {
       void this.syncRouteToFolderContext(params.get('folderId'));
     });
@@ -259,7 +269,19 @@ export class MainViewComponent {
   }
 
   openQuickActions() {
+    if (this.isDesktopLayout()) {
+      return;
+    }
+
     this.isQuickActionOpen.set(true);
+  }
+
+  closeQuickActions() {
+    if (this.isDesktopLayout()) {
+      return;
+    }
+
+    this.isQuickActionOpen.set(false);
   }
 
   handleDirectoryCreated(name: string) {
