@@ -293,10 +293,33 @@ En "tom" mapp med ett plusknapp.
 ### Retro
 
 **Vad gick bra?**
+- Sprintplaneringen.
+  - Skön struktur med den nya kolumnen för sprintens issues.
+  - Bra att vi hade en MVP att jobba mot.
+  - Bra planering av sprinten, tidslinje och att vi hade en tydlig bild av vad som skulle göras.
+  - Bra mängd kort i sprinten.
+- Det var bättre texter på issue och PR.
+- Bra informationsflöde i gruppen.
+- Bra samarbete i gruppen, vi är hjälpsamma mot varandra.
+- Härlig stämning på kontoret.
+- Bra gruppdynamik.
+- Vi har en bra Astrid! + en bra Christian.
+- Christian är nöjd att han fick jobba med en hel feature.
+- Skrivit massa (bra) kod!
 
 **Vad gick mindre bra?**
+- Lite mer pepp och energi i gruppen som förra veckan.
+- Att jag var tvungen att tänka på svåra saker ofta.
+- Att vi inte stannade upp och funderade på vad som borde varit enskilda komponenter i vårt `main-view`-monster
+- Bryta ut lappar till subissues - många PR blev större än lappens beskrivning.
+- Refaktoreringsrundor inbakade i planeringen.
+- Rita ännu mer!
+- Linus vill kunna ännu mer Angular.
 
 **Vad förbättrar vi till nästa sprint?**
+- Rita mer vid diskussioner
+- Fysisk tidslinje för var vi ska göra i ordning.
+- Ge tid för reflektion och kodförbättring.
 
 ---
 
