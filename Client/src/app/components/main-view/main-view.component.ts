@@ -9,10 +9,11 @@ import { ApiService, Folder, ServerFile } from '../../services/api.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PreviewWindowComponent } from '../preview-window/preview-window.component';
 import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-header.component';
+import { SummaryComponent } from '../../summary/summary.component';
 
 @Component({
   selector: 'app-main-view.component',
-  imports: [Card, TextNoteComponent, Quickaction, SearchbarComponent, TakePhotoComponent, MainHeaderComponent, PreviewWindowComponent],
+  imports: [Card, TextNoteComponent, Quickaction, SearchbarComponent, TakePhotoComponent, MainHeaderComponent, PreviewWindowComponent, SummaryComponent],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
 })

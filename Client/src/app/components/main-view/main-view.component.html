@@ -10,7 +10,7 @@
     (quickActionsClicked)="openQuickActions()"
     (siblingSelected)="navigateToSiblingFolder($event)">
   </app-main-header>
-
+  
   <div class="scroll-panel">
     
     <div class="search-container"><app-searchbar></app-searchbar></div>
@@ -47,6 +47,7 @@
     <app-take-photo></app-take-photo>
     <app-text-note-component></app-text-note-component>
   </div>
+  <app-summary></app-summary>
   <app-quickaction
     [isOpen]="isQuickActionOpen()"
     (close)="isQuickActionOpen.set(false)"></app-quickaction>
@@ -56,4 +57,5 @@
                       [isLoading]="isLoadingPreview()" [previewUrl]="previewUrl()" [previewText]="previewText()"
                       [errorMessage]="previewError()" [canPreview]="canPreviewCurrentFile()"
                       (close)="closePreview()" (download)="downloadPreviewFile()"></app-preview-window>
+                
 </div>
