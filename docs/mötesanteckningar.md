@@ -277,13 +277,13 @@ sprintplanering plockat lappar från backlog samt gjort en tidsline för att se 
 
 | Person            | Gjorde igår | Gör idag | Blockers |
 |-------------------|-------------|----------|----------|
-| André Pontén      |             |          |          |
-| Astrid Skoglund   |             |          |          |
-| Christian Gennari |             |          |          |
-| Linus Lönn        |             |          |          |
-| Marcus Löf        |             |          |          |
-| Mathilda Elfström |             |          |          |
-| Viktor Johansson  |             |          |          |
+| André Pontén      |   sjuk------|    ------|  --------|
+| Astrid Skoglund   |checklistor överföring av data| klarmarkering i checklist.||
+| Christian Gennari |checklistor överföring av data,|klarmarkering i checklist||
+| Linus Lönn        |scss för checklist i två komponenter, mobil och desktop, code reviews|designe mösnter med stich. credding lapp||
+| Marcus Löf        |api service för delete och redigera fil/folder namn, redigera button.|credding lapp|          |
+| Mathilda Elfström |textstorlek, styling, visa fil|Hoppar in där det behövs||
+| Viktor Johansson  |visa fil, heaeder komponent, desktop läge|Hoppar in där det behövs.||
 
 ### Retro
 
