@@ -4,6 +4,7 @@ import { Folder } from '../../services/api.service';
 import { CardItem } from '../card/card.component';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { TextNoteComponent } from '../text-note/text-note.component';
+import {AddChecklistToFolderComponent} from '../checklist/add-checklist-to-folder/add-checklist-to-folder.component';
 
 export type activeMenuView =
   | 'quickActionOverview'
@@ -13,6 +14,7 @@ export type activeMenuView =
   | 'uploadFileView'
   | 'deletedInfoView'
   | 'noteView'
+  | 'checklistView'
 
 export type activeMenuAction =
   | 'showOverview'
@@ -22,6 +24,7 @@ export type activeMenuAction =
   | 'showUploadFileView'
   | 'showDeletedInfoView'
   | 'showNoteView'
+  | 'checklistView'
 
 
 const actionToState: Record<activeMenuAction, activeMenuView> = {
@@ -32,11 +35,12 @@ const actionToState: Record<activeMenuAction, activeMenuView> = {
   showUploadFileView: 'uploadFileView',
   showDeletedInfoView: 'deletedInfoView',
   showNoteView: 'noteView',
+  checklistView: 'checklistView',
 };
 
 @Component({
   selector: 'app-quickaction',
-  imports: [TextNoteComponent],
+  imports: [TextNoteComponent, AddChecklistToFolderComponent],
   templateUrl: './quick-action.component.html',
   styleUrl: './quick-action.component.scss',
 })

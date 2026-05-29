@@ -22,25 +22,9 @@
       </div>
     }
 
-    <h2>Checklistor</h2>
-    <div class="checklist-item">
-      @for (item of checklistView(); track item.id) {
-        <button
-          class="checklist-card-button"
-          type="button"
-          (click)="openChecklistInstance(item.id)"
-        >
-          <app-card [item]="item"></app-card>
-        </button>
-      }
-    </div>
 
-    <h2>Filer</h2>
-    <div class="file-item">
-      @for (file of fileView(); track file.id ?? file.title + (file.createdAt ?? '')) {
-        <app-card [item]="file"></app-card>
-      }
-    </div>
+
+
     <div class="content-area">
       <div class="top-controls">
         <div class="search-container"><app-searchbar></app-searchbar></div>
@@ -64,6 +48,21 @@
       }
 
       <section class="view-section">
+        <h2>Checklistor</h2>
+        <div class="checklist-item">
+          @for (item of checklistView(); track item.id) {
+            <button
+              class="checklist-card-button"
+              type="button"
+              (click)="openChecklistInstance(item.id)"
+            >
+              <app-card [item]="item"></app-card>
+            </button>
+          }
+        </div>
+      </section>
+
+      <section class="view-section">
         <h2>Filer</h2>
         <div class="file-item">
           @for (file of fileView(); track file.id ?? file.title + (file.createdAt ?? '')) {
@@ -84,7 +83,6 @@
 
   <div class="footer-container">
     <app-take-photo></app-take-photo>
-    <app-text-note-component></app-text-note-component>
     @if (!isDesktopLayout()) {
       <app-add-checklist-to-folder></app-add-checklist-to-folder>
       <app-text-note-component></app-text-note-component>
