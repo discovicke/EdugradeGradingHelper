@@ -27,7 +27,7 @@
 
     <div class="content-area">
       <div class="top-controls">
-        <div class="search-container"><app-searchbar></app-searchbar></div>
+        <div class="search-container"><app-searchbar (searchChange)="onSearchChange($event)"></app-searchbar></div>
         <div class="toggle-container">
           <button [class.active]="foldersShown()" (click)="showFolders()">Visa mappar</button>
           <button [class.active]="!foldersShown()" (click)="hideFolders()">Göm mappar</button>
