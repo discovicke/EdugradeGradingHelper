@@ -57,9 +57,9 @@ export class MainViewComponent {
   checklistInstanceService = inject(ChecklistInstanceService);
   folderState = inject(FolderStateService);
 
-  private serachScopeLoaded = false;
-  private serachScopeFolders: Folder[] = [];
-  private serachScopeFiles: ServerFile[] = [];
+  private searchScopeLoaded = false;
+  private searchScopeFolders: Folder[] = [];
+  private searchScopeFiles: ServerFile[] = [];
 
   isQuickActionOpen = signal(false);
   isDesktopLayout = signal(
@@ -178,9 +178,9 @@ export class MainViewComponent {
 
   private async loadFolderContext(folderId: number | null) {
 
-    this.serachScopeLoaded = false;
-    this.serachScopeFolders = [];
-    this.serachScopeFiles = [];
+    this.searchScopeLoaded = false;
+    this.searchScopeFolders = [];
+    this.searchScopeFiles = [];
 
     this.previewState.selectedFolderId.set(folderId);
     this.folderState.changeFolder(folderId);
@@ -363,6 +363,39 @@ export class MainViewComponent {
 
     await this.router.navigate(['/checklist-view', id]);
   }
+
+  async onSearch(query: string) {
+    const currentFolderId = this.previewState.selectedFolderId();
+
+    // Om sökfältet töms, ladda normala vyn
+    if (!query) {
+        await this.loadFolderContext(currentFolderId);
+        return;
+    }
+
+    // Ladda sök-scopet (alla undermappar och filer) EN gång per mapp
+    if (!this.searchScopeLoaded) {
+        const [folders, files] = await Promise.all([
+            this.apiService.getSearchScopeFolders(currentFolderId),
+            this.apiService.getSearchScopeFiles(currentFolderId)
+        ]);
+        this.searchScopeFolders = folders;
+        this.searchScopeFiles = files;
+        this.searchScopeLoaded = true;
+    }
+
+    // Använd Fuzzysort för att hitta mappar
+    const folderResults = fuzzysort.go(query, this.searchScopeFolders, { key: 'name' });
+    const matchedFolders = folderResults.map(result => result.obj);
+
+    // Använd Fuzzysort för att hitta filer
+    const fileResults = fuzzysort.go(query, this.searchScopeFiles, { key: 'name' });
+    const matchedFiles = fileResults.map(result => result.obj);
+
+    // Skriv över vy-statet så att GUI uppdateras direkt
+    this.previewState.folderView.set(matchedFolders.map(f => this.mapFolderToCard(f)));
+    this.previewState.fileView.set(matchedFiles.map(f => this.mapFileToCard(f)));
+}
   // Preview-state
   isPreviewOpen = signal(false);
   isLoadingPreview = signal(false);
