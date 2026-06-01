@@ -68,7 +68,10 @@
       <app-text-note-component></app-text-note-component>
     }
   </div>
-  <app-summary></app-summary>
+  @if(previewState.selectedFolderId(); as folderId) {
+    <app-summary [folderId]="folderId"></app-summary>
+  }
+  
   <app-quickaction
     [isOpen]="quickActionVisible()"
     [forceOverview]="isDesktopLayout()"
