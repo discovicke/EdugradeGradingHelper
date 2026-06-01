@@ -25,6 +25,14 @@ export class SummaryComponent {
   folderChain = signal<FolderWithFiles[]>([]);
   isLoading = signal(true);
 
+  async ngOnInit(): Promise<void> {
+    console.log('SummaryComponent', this.folderId());
+    const id = this.folderId();
+    if (id === null) return; // visa ingenting i root
+    console.log('folderId är null, avbryter');
+    await this.loadChain();
+  }
+
   private async loadChain(): Promise<void> {
     const id = this.folderId();
     try {
