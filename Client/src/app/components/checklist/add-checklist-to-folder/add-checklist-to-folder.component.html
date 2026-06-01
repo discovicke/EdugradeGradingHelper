@@ -17,15 +17,26 @@
       </header>
 
       <div class="modal-body">
-        @for (checklist of checklists(); track checklist.id) {
-          <div class="checklist-row">
-            <span>{{ checklist.name }}</span>
-            <button class="add-checklist-button" (click)="addChecklistToFolder(checklist)">
-              Lägg till lista
+        <button class="template-option template-option--create" (click)="openCreateTemplate()">
+          <span class="template-title">Skapa mall</span>
+          <span class="template-subtitle">Skapa en ny checklista som mall</span>
+        </button>
+
+        <p class="template-list-title">Välj befintlig mall</p>
+
+        <div class="template-list">
+          @for (checklist of checklists(); track checklist.id) {
+            <button class="template-option" [disabled]="isSubmitting()" (click)="addChecklistToFolder(checklist)">
+              <span class="template-title">{{ checklist.name }}</span>
+              <span class="template-subtitle">Lägg till i aktuell mapp</span>
             </button>
-          </div>
-        } @empty {
-          <p class="empty-message">Inga checklistor tillgängliga</p>
+          } @empty {
+            <p class="empty-message">Inga checklistor tillgängliga</p>
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <p class="error-message">{{ errorMessage() }}</p>
         }
       </div>
     </div>
