@@ -56,6 +56,10 @@ public static class FileEndpoints
                 var file = await FileService.GetFileAsync(id);
                 return file is not null ? Results.Ok(file) : Results.NotFound();
             }
+            catch (KeyNotFoundException ex)
+            {
+                return Results.NotFound(new { error = ex.Message });
+            }
             catch (NotImplementedException)
             {
                 return Results.StatusCode(501);
@@ -110,6 +114,10 @@ public static class FileEndpoints
                 var files = await FileService.GetFolderFilesAsync(folderId);
                 return files is not null ? Results.Ok(files) : Results.NotFound();
             }
+            catch (KeyNotFoundException ex)
+            {
+                return Results.NotFound(new { error = ex.Message });
+            }
             catch (NotImplementedException)
             {
                 return Results.StatusCode(501);
@@ -148,6 +156,10 @@ public static class FileEndpoints
                 var file = await FileService.UpdateFileAsync(request);
                 return file is not null ? Results.Ok(file) : Results.NotFound();
             }
+            catch (KeyNotFoundException ex)
+            {
+                return Results.NotFound(new { error = ex.Message });
+            }
             catch (NotImplementedException)
             {
                 return Results.StatusCode(501);
@@ -165,6 +177,10 @@ public static class FileEndpoints
             {
                 var deleted = await FileService.DeleteFileAsync(id);
                 return deleted ? Results.NoContent() : Results.NotFound();
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return Results.NotFound(new { error = ex.Message });
             }
             catch (NotImplementedException)
             {
