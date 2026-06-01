@@ -269,6 +269,11 @@ app-add-card.grid-card {
     background: var(--qa-primary);
     color: var(--qa-on-primary);
   }
+  .secondary {
+    border-color: var(--qa-outline-variant);
+    background: var(--qa-surface);
+    color: var(--qa-outline);
+  }
 }
 
 .comment-section {
