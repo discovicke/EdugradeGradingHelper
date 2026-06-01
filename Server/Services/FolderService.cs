@@ -263,19 +263,20 @@ public class FolderService(AppDbContext dbContext) : IFolderService
         long? ParentId
     );
 
-    public async Task<List<FolderResponse>> GetSearchScopeFoldersAsync(long? folderId)
+public async Task<List<FolderResponse>> GetSearchScopeFoldersAsync(long? folderId)
 {
     if (folderId is null)
     {
-        // Root: Hämta alla mappar i hela systemet
+        // Root: Hämta alla mappar
         return await dbContext.Items
             .AsNoTracking()
             .Where(i => !i.IsFile)
+            .OrderBy(i => i.Name)
             .Select(i => new FolderResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, new List<FolderResponse>()))
             .ToListAsync();
     }
-
-    // CTE för att hämta alla mappar nedåt i trädet från startpunkten
+ 
+    // CTE för att hämta alla mappar nedåt i trädet
     var descendantIds = await dbContext.Database.SqlQuery<long>($"""
         WITH RECURSIVE Descendants(Id, ParentId) AS (
             SELECT Id, ParentId FROM Items WHERE Id = {folderId} AND IsFile = 0
@@ -284,13 +285,14 @@ public class FolderService(AppDbContext dbContext) : IFolderService
             INNER JOIN Descendants d ON i.ParentId = d.Id
             WHERE i.IsFile = 0
         )
-        SELECT Id FROM Descendants WHERE Id != {folderId} -- Exkludera startmappen själv
+        SELECT Id FROM Descendants WHERE Id != {folderId}
         """)
         .ToListAsync();
-
+ 
     return await dbContext.Items
         .AsNoTracking()
         .Where(i => descendantIds.Contains(i.Id))
+        .OrderBy(i => i.Name)
         .Select(i => new FolderResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, new List<FolderResponse>()))
         .ToListAsync();
 }
