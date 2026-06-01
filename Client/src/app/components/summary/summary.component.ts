@@ -41,15 +41,11 @@ export class SummaryComponent {
       if (id === null) return;
       const chain = await this.apiService.getFolderChainWithFiles(id);
       this.folderChain.set(
-        chain.map(({ folder, files, subFolders }) => ({
+        chain.map(({ folder, files }) => ({
           folder,
-          files: files.map(file => this.mapToCardItem(file)),
-          subFolders: subFolders.map(f => ({
-            id: f.id,
-            parentId: f.parentId,
-            title: f.name,
-            type: 'folder' as const
-          }))
+          files: files.map(file => this.mapToCardItem(file))
+            .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime()),
+
         }))
       );
     } finally {

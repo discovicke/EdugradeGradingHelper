@@ -133,7 +133,7 @@ export class ApiService {
     );
   }
 
-  async getFolderChainWithFiles(folderId: number): Promise<{ folder: Folder; files: ServerFile[]; subFolders: Folder[] }[]> {
+  async getFolderChainWithFiles(folderId: number): Promise<{ folder: Folder; files: ServerFile[] }[]> {
     //Bygg stack från root till nuvarande mapp
     const stack: Folder[] = [];
     let currentId: number | null = folderId;

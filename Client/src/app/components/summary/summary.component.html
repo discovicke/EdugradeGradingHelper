@@ -43,9 +43,6 @@
                                         {{ entry.folder.name }}
                                     </span>
                                 </div>
-                                @for(subFolder of entry.subFolders; track subFolder.id){
-                                    <app-card [item]="subFolder" />
-                                }
                                 <!-- fil-kort renderas här -->     
                                 @for(file of entry.files; track file.id) {
                                     <app-card [item]="file" />
