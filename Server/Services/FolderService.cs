@@ -9,23 +9,25 @@ namespace Server.Services;
 
 public class FolderService(AppDbContext dbContext) : IFolderService
 {
-
     private const int FolderTreeDepth = 2;
     private const int ChildrenTreeDepth = 1;
-    
+
     public async Task<FolderResponse> CreateFolderAsync(CreateFolderRequest request)
     {
         try
         {
             // Kolla om namnet redan finns i samma parent-mapp
             var folderExists = await dbContext.Items.AnyAsync(i =>
-                i.ParentId == request.ParentId &&
-                i.Name.ToLower() == request.Name.ToLower() &&
-                !i.IsFile);
+                i.ParentId == request.ParentId
+                && i.Name.ToLower() == request.Name.ToLower()
+                && !i.IsFile
+            );
 
             if (folderExists)
             {
-                throw new InvalidOperationException($"En mapp med namnet '{request.Name}' finns redan på denna plats.");
+                throw new InvalidOperationException(
+                    $"En mapp med namnet '{request.Name}' finns redan på denna plats."
+                );
             }
 
             // Skapa mappen i minnet
@@ -34,7 +36,7 @@ public class FolderService(AppDbContext dbContext) : IFolderService
                 Name = request.Name,
                 IsFile = false,
                 ParentId = request.ParentId,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow,
             };
 
             // Lägg till och spara första gången för att få ett databas-genererat ID
@@ -57,7 +59,10 @@ public class FolderService(AppDbContext dbContext) : IFolderService
         }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Ett oväntat fel uppstod när mappen skulle skapas.", ex);
+            throw new InvalidOperationException(
+                "Ett oväntat fel uppstod när mappen skulle skapas.",
+                ex
+            );
         }
     }
 
@@ -72,8 +77,8 @@ public class FolderService(AppDbContext dbContext) : IFolderService
 
     public async Task<List<FolderResponse>> GetFolderChildrenAsync(long parentId)
     {
-        var parentExists = await dbContext.Items
-            .AsNoTracking()
+        var parentExists = await dbContext
+            .Items.AsNoTracking()
             .AnyAsync(i => i.Id == parentId && !i.IsFile);
 
         if (!parentExists)
@@ -93,8 +98,8 @@ public class FolderService(AppDbContext dbContext) : IFolderService
 
     public async Task<List<FolderResponse>> GetRootFoldersAsync()
     {
-        var roots = await dbContext.Items
-            .AsNoTracking()
+        var roots = await dbContext
+            .Items.AsNoTracking()
             .Where(i => i.ParentId == null && !i.IsFile)
             .OrderBy(i => i.Name)
             .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
@@ -114,8 +119,8 @@ public class FolderService(AppDbContext dbContext) : IFolderService
 
     public async Task<List<FolderResponse>> GetSiblingFoldersAsync(long id)
     {
-        var currentFolder = await dbContext.Items
-            .AsNoTracking()
+        var currentFolder = await dbContext
+            .Items.AsNoTracking()
             .Where(i => i.Id == id && !i.IsFile)
             .Select(i => new { i.Id, i.ParentId })
             .FirstOrDefaultAsync();
@@ -123,8 +128,8 @@ public class FolderService(AppDbContext dbContext) : IFolderService
         if (currentFolder is null)
             throw new KeyNotFoundException("Mappen hittades inte.");
 
-        var siblingRows = await dbContext.Items
-            .AsNoTracking()
+        var siblingRows = await dbContext
+            .Items.AsNoTracking()
             .Where(i => !i.IsFile && i.ParentId == currentFolder.ParentId && i.Id != id)
             .OrderBy(i => i.Name)
             .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
@@ -159,15 +164,18 @@ public class FolderService(AppDbContext dbContext) : IFolderService
     {
         try
         {
-            var item = await dbContext.Items
-                .Include(i => i.Children)
+            var item = await dbContext
+                .Items.Include(i => i.Children)
                 .FirstOrDefaultAsync(i => i.Id == id && !i.IsFile);
 
-            if (item == null) return false;
+            if (item == null)
+                return false;
 
             if (item.Children != null && item.Children.Any())
             {
-                throw new InvalidOperationException($"Mappen '{item.Name}' kan inte raderas eftersom den innehåller filer eller undermappar.");
+                throw new InvalidOperationException(
+                    $"Mappen '{item.Name}' kan inte raderas eftersom den innehåller filer eller undermappar."
+                );
             }
 
             dbContext.Items.Remove(item);
@@ -179,10 +187,12 @@ public class FolderService(AppDbContext dbContext) : IFolderService
         {
             throw new InvalidOperationException($"Ett fel uppstod vid radering av mapp {id}.", ex);
         }
-
     }
 
-    private async Task<FolderResponse> BuildFolderResponseAsync(FolderProjection folder, int remainingDepth)
+    private async Task<FolderResponse> BuildFolderResponseAsync(
+        FolderProjection folder,
+        int remainingDepth
+    )
     {
         List<FolderResponse> children = [];
 
@@ -203,13 +213,13 @@ public class FolderService(AppDbContext dbContext) : IFolderService
             folder.Name,
             folder.CreatedAt,
             folder.ParentId,
-            children);
+            children
+        );
     }
 
     private Task<Item?> GetFolderEntityAsync(long id)
     {
-        return dbContext.Items
-            .FirstOrDefaultAsync(i => i.Id == id && !i.IsFile);
+        return dbContext.Items.FirstOrDefaultAsync(i => i.Id == id && !i.IsFile);
     }
 
     private static void ApplyNameUpdate(Item item, UpdateFolderRequest request)
@@ -229,8 +239,8 @@ public class FolderService(AppDbContext dbContext) : IFolderService
 
     private Task<FolderProjection?> GetFolderProjectionByIdAsync(long id)
     {
-        return dbContext.Items
-            .AsNoTracking()
+        return dbContext
+            .Items.AsNoTracking()
             .Where(i => i.Id == id && !i.IsFile)
             .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
             .FirstOrDefaultAsync();
@@ -238,13 +248,18 @@ public class FolderService(AppDbContext dbContext) : IFolderService
 
     private Task<List<FolderProjection>> GetChildFolderProjectionsAsync(long parentId)
     {
-        return dbContext.Items
-            .AsNoTracking()
+        return dbContext
+            .Items.AsNoTracking()
             .Where(i => i.ParentId == parentId && !i.IsFile)
             .OrderBy(i => i.Name)
             .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
             .ToListAsync();
     }
 
-    private sealed record FolderProjection(long Id, string Name, DateTime CreatedAt, long? ParentId);
+    private sealed record FolderProjection(
+        long Id,
+        string Name,
+        DateTime CreatedAt,
+        long? ParentId
+    );
 }

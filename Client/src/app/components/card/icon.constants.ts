@@ -1,4 +1,4 @@
-type IconType = 'folder' | 'file';
+type IconType = 'folder' | 'file' | 'checklist';
 
 const ICON_BASE = '/assets/icons';
 
@@ -33,6 +33,9 @@ export const ICONS = {
     checklist: `${ICON_BASE}/file.svg`,  // placeholder
     default: `${ICON_BASE}/file.svg`,
   },
+  checklist: {
+    default: `${ICON_BASE}/checklist.svg`,
+  }
 } as const;
 
 const EXTENSION_TO_ICON: Record<string, string> = {
@@ -49,6 +52,10 @@ function normalizeExtension(extension?: string): string {
 export function getIcon(type: IconType, extension?: string): string {
   if (type === 'folder') {
     return ICONS.folder.default;
+  }
+
+  if (type === 'checklist') {
+    return ICONS.checklist.default;
   }
 
   const ext = normalizeExtension(extension);
