@@ -11,4 +11,5 @@ public interface IFolderService
     Task<List<FolderResponse>> GetRootFoldersAsync();
     Task<FolderResponse?> UpdateFolderAsync(long id, UpdateFolderRequest request);
     Task<bool> DeleteFolderAsync(long id);
+    Task<List<FolderResponse>> GetSearchScopeFoldersAsync(long? folderId);
 }
