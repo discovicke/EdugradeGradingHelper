@@ -97,7 +97,7 @@ public class FileService(AppDbContext dbContext) : IFileService
             item.Id == parentId && !item.IsFile
         );
         if (folder is null)
-            throw new KeyNotFoundException("Mappen hittades inte.");
+            return [];
 
         return await dbContext
             .Items.AsNoTracking()
