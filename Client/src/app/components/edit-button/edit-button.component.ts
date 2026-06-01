@@ -1,4 +1,4 @@
-import { Component, inject, input, signal, HostListener, ElementRef } from '@angular/core';
+import { Component, inject, input, signal, HostListener, ElementRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../../services/api.service';
 import { PreviewStateService } from '../../services/preview-state.service';
@@ -11,7 +11,9 @@ import { CardItem } from '../card/card.component';
   templateUrl: './edit-button.component.html',
   styleUrl: './edit-button.component.scss',
 })
-export class EditButtonComponent {
+export class EditButtonComponent implements OnDestroy {
+  private static activeInstance: EditButtonComponent | null = null;
+
   private apiService = inject(ApiService);
   private previewState = inject(PreviewStateService);
   private elementRef = inject(ElementRef);
@@ -30,7 +32,17 @@ export class EditButtonComponent {
   toggleMenu(event: Event) {
     event.preventDefault();
     event.stopPropagation(); // gör så att man inte råkar öppna mappen när man klicka på knappen
-    this.isMenuOpen.update((open) => !open);
+
+    const willOpen = !this.isMenuOpen();
+
+    if (willOpen) {
+      EditButtonComponent.activeInstance?.forceCloseAll();
+      EditButtonComponent.activeInstance = this;
+      this.isMenuOpen.set(true);
+      return;
+    }
+
+    this.forceCloseAll();
   }
 
   //
@@ -41,13 +53,32 @@ export class EditButtonComponent {
 
     const clickInside = this.elementRef.nativeElement.contains(event.target);
     if (!clickInside) {
-      this.isMenuOpen.set(false);
+      this.forceCloseAll();
+    }
+  }
+
+  ngOnDestroy() {
+    if (EditButtonComponent.activeInstance === this) {
+      EditButtonComponent.activeInstance = null;
+    }
+  }
+
+  private forceCloseAll() {
+    this.isMenuOpen.set(false);
+    this.isRenameModalOpen.set(false);
+    this.isDeleteModalOpen.set(false);
+    this.modalError.set('');
+
+    if (EditButtonComponent.activeInstance === this) {
+      EditButtonComponent.activeInstance = null;
     }
   }
   // Öppna en prompt/dialog, anropa API och uppdatera PreviewState
   openRenameModal(event: Event) {
     event.preventDefault();
     event.stopPropagation();
+    EditButtonComponent.activeInstance?.forceCloseAll();
+    EditButtonComponent.activeInstance = this;
     this.renameValue.set(this.item().title);
     this.modalError.set('');
     this.isRenameModalOpen.set(true);
@@ -59,6 +90,10 @@ export class EditButtonComponent {
     event?.stopPropagation();
     this.isRenameModalOpen.set(false);
     this.modalError.set('');
+
+    if (!this.isDeleteModalOpen() && !this.isMenuOpen() && EditButtonComponent.activeInstance === this) {
+      EditButtonComponent.activeInstance = null;
+    }
   }
 
   async submitRename(event: Event) {
@@ -103,6 +138,8 @@ export class EditButtonComponent {
   openDeleteModal(event: Event) {
     event.preventDefault();
     event.stopPropagation();
+    EditButtonComponent.activeInstance?.forceCloseAll();
+    EditButtonComponent.activeInstance = this;
     this.modalError.set('');
     this.isDeleteModalOpen.set(true);
     this.isMenuOpen.set(false);
@@ -113,6 +150,10 @@ export class EditButtonComponent {
     event?.stopPropagation();
     this.isDeleteModalOpen.set(false);
     this.modalError.set('');
+
+    if (!this.isRenameModalOpen() && !this.isMenuOpen() && EditButtonComponent.activeInstance === this) {
+      EditButtonComponent.activeInstance = null;
+    }
   }
 
   async confirmDelete(event: Event) {

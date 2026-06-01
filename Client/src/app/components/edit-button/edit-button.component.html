@@ -1,4 +1,4 @@
-<div class="edit-wrapper" (click)="$event.stopPropagation()">
+<div class="edit-wrapper" [class.menu-open]="isMenuOpen()" (click)="$event.stopPropagation()">
 
     <button type="button" class="menu-trigger" (click)="toggleMenu($event)">
       <span class="icon-dots"></span>

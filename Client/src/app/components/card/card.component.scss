@@ -94,6 +94,10 @@
     top: 6px;
     right: 6px;
     z-index: 3;
+
+    &:has(.menu-open) {
+      z-index: 2500;
+    }
   }
 
   .arrow {
@@ -199,6 +203,10 @@
     justify-content: space-between;
     padding: 12px;
     overflow: hidden;
+
+    &:has(.menu-open) {
+      overflow: visible;
+    }
 
     .left {
       width: 40px;

@@ -1,6 +1,11 @@
 .edit-wrapper {
   position: relative;
   display: inline-block;
+  z-index: 1;
+}
+
+.edit-wrapper.menu-open {
+  z-index: 2200;
 }
 
 .menu-trigger {
@@ -42,7 +47,7 @@
   position: absolute;
   top: 100%;
   right: 0;
-  z-index: 1000;
+  z-index: 2201;
   width: 140px;
   padding: 0.5rem;
   margin-top: 0.2rem;
@@ -84,13 +89,13 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1100;
+  z-index: 3000;
   background: rgb(11 28 48 / 45%);
 }
 
 .edit-modal {
   position: fixed;
-  z-index: 1101;
+  z-index: 3001;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
