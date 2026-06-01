@@ -11,6 +11,19 @@ public static class FileEndpoints
     {
         var group = app.MapGroup("/api/files");
 
+        group.MapGet("/search-scope", async (IFileService FileService, [FromQuery] long? folderId) =>
+        {
+            try
+            {
+                var files = await FileService.GetSearchScopeFilesAsync(folderId);
+                return Results.Ok(files);
+            }
+            catch (Exception)
+            {
+            return Results.StatusCode(StatusCodes.Status500InternalServerError);
+            }
+        });
+
         // TODO - POST: acceptera multipart/form-data med IFormFile, streama till disk, returnera id + createdAt
         // TODO - använd .DisableAntiforgery() om nödvändigt
         group.MapPost("/", async (IFileService FileService, [FromForm] string name, [FromForm] long? parentId, IFormFile fileData) =>
