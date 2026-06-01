@@ -12,6 +12,7 @@ import { ChecklistInstanceService } from '../../services/checklist-instance.serv
 import { ChecklistInstance } from '../../models/checklist-instance-models';
 import { FolderStateService } from '../../services/folder-state.service';
 import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-header.component';
+import { AddCardComponent } from '../add-card/add-card.component';
 import { PreviewWindowComponent } from '../preview-window/preview-window.component';
 import fuzzysort from 'fuzzysort';
 
@@ -26,6 +27,7 @@ import fuzzysort from 'fuzzysort';
     MainHeaderComponent,
     PreviewWindowComponent,
     AddChecklistToFolderComponent,
+    AddCardComponent
   ],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
@@ -65,7 +67,7 @@ export class MainViewComponent {
   isDesktopLayout = signal(
     typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches,
   );
-  quickActionVisible = computed(() => this.isDesktopLayout() || this.isQuickActionOpen());
+  quickActionVisible = computed(() => !this.isDesktopLayout() && this.isQuickActionOpen());
   folderStack = signal<Array<{ id: number; name: string }>>([]);
   siblingFolders = signal<HeaderSiblingFolder[]>([]);
   canGoBack = computed(() => this.folderStack().length > 0);
@@ -363,6 +365,82 @@ export class MainViewComponent {
 
     await this.router.navigate(['/checklist-view', id]);
   }
+  isCreateFolderDialogOpen = signal(false);
+  newFolderName = signal('');
+  createFolderErrorMessage = signal('');
+  uploadErrorMessage = signal('');
+  uploadSuccessMessage = signal('');
+  isUploading = signal(false);
+
+  openCreateFolderDialog() {
+    this.newFolderName.set('');
+    this.createFolderErrorMessage.set('');
+    this.isCreateFolderDialogOpen.set(true);
+  }
+
+  closeCreateFolderDialog() {
+    this.isCreateFolderDialogOpen.set(false);
+    this.newFolderName.set('');
+    this.createFolderErrorMessage.set('');
+  }
+
+  async submitCreateFolder() {
+    const trimmedName = this.newFolderName().trim();
+    if (!trimmedName) {
+      this.createFolderErrorMessage.set('Du behöver ange ett mappnamn.');
+      return;
+    }
+
+    this.createFolderErrorMessage.set('');
+
+    try {
+      const createdFolder = await this.apiService.createFolder(trimmedName, this.previewState.selectedFolderId());
+      this.previewState.addFolderCard(this.mapFolderToCard(createdFolder));
+      this.closeCreateFolderDialog();
+    } catch (error) {
+      console.error('Kunde inte skapa mappen', error);
+      this.createFolderErrorMessage.set('Kunde inte skapa mappen. Försök igen.');
+    }
+  }
+
+  openFilePicker(fileInput: HTMLInputElement) {
+    fileInput.click();
+  }
+
+  async onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const selectedFile = input.files?.[0];
+    if (!selectedFile) {
+      return;
+    }
+
+    this.uploadErrorMessage.set('');
+    this.uploadSuccessMessage.set('');
+    this.isUploading.set(true);
+
+    try {
+      const uploadResult = await this.apiService.uploadFile(selectedFile, this.previewState.selectedFolderId());
+      const extension = selectedFile.name.split('.').pop()?.toLowerCase() ?? 'file';
+
+      this.previewState.prependFileCard({
+        id: uploadResult.id,
+        parentId: this.previewState.selectedFolderId(),
+        title: selectedFile.name,
+        type: 'file',
+        extension,
+        createdAt: uploadResult.createdAt,
+      });
+
+      this.uploadSuccessMessage.set('Filen är uppladdad.');
+    } catch (error) {
+      console.error('Kunde inte ladda upp filen', error);
+      this.uploadErrorMessage.set('Kunde inte ladda upp filen. Försök igen.');
+    } finally {
+      this.isUploading.set(false);
+      input.value = '';
+    }
+  }
+
 
   async onSearch(query: string) {
     const currentFolderId = this.previewState.selectedFolderId();
