@@ -26,9 +26,7 @@
       >
         Start
       </button>
-      <button class="start-link" type="button" (click)="previewState.toggleSummary(true)">
-        Visa sammanfattning
-      </button>
+      
       @if (previewState.isSummaryVisible()) {
       }
 
@@ -78,7 +76,7 @@
     }
   </div>
 
-  <button class="icon-btn quickaction-btn" type="button" (click)="quickActionsClicked.emit()">
+  <button class="icon-btn quickaction-btn" type="button" (click)="previewState.toggleSummary(true)">
     ☰
   </button>
 </header>
