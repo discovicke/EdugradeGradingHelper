@@ -29,7 +29,34 @@
             <h3 class="section-label">Aktiviteter & Filer</h3>
 
             <div class="timeline">
-                <!-- fil-kort renderas här -->     
+                @if (isLoading()){
+                    <p>Laddar...</p>
+                } @else {
+                    @for (entry of folderChain(); track entry.folder.id) {
+                        <div class="timeline-item">
+                            <div class="timeline-dot">
+
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-content_header">
+                                    <span class="timeline-content_title">
+                                        {{ entry.folder.name }}
+                                    </span>
+                                </div>
+                                @for(subFolder of entry.subFolders; track subFolder.id){
+                                    <app-card [item]="subFolder" />
+                                }
+                                <!-- fil-kort renderas här -->     
+                                @for(file of entry.files; track file.id) {
+                                    <app-card [item]="file" />
+                                }
+                                @empty {
+                                    <p class="no-files">Inga filer i denna mapp</p>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
             </div>
         </div>
 
