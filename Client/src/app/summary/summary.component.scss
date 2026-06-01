@@ -26,10 +26,20 @@
     max-width: 800px;
     background: var(--qa-on-primary);
     border-left: 1px solid var(--qa-outline-variant);
-    box-shadow: -10px 0 30px var(--qa-outline);
+    box-shadow: 5px 0 30px var(--qa-outline);
     display: flex;
     flex-direction: column;
-    z-index: 50;
+    z-index: 120;
+}
+
+.hide-summary-btn {
+    color: var(--qa-outline-variant);
+    border: none;
+    cursor: pointer;
+
+    &:hover {
+        color: var(--qa-outline);
+    }
 }
 
 .breadcrum {
@@ -50,6 +60,7 @@
     border-bottom: 1px solid var(--qa-outline-variant);
     background: var(--qa-primary);
     color: var(--qa-on-primary);
+
 
     .drawer-header {
         display: flex;
