@@ -54,7 +54,8 @@
             ],
             "styles": ["src/styles.scss"],
             "allowedCommonJsDependencies": [
-            "fuzzysort"
+            "fuzzysort",
+            "heic2any"
             ]
           },
           "configurations": {
