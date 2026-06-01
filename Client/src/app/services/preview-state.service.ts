@@ -12,6 +12,7 @@ export class PreviewStateService {
 
   fileView = signal<CardItem[]>([]);
   selectedFolderId = signal<number | null>(null);
+  isSummaryVisible = signal(false);
 
   addFolderCard(folder: CardItem) {
     this.folderView.update((folders) => [...folders, folder]);
@@ -54,5 +55,9 @@ export class PreviewStateService {
     this.folderView.update(folder => 
       folder.map(f => f.id === id ? { ...f, title: newName} : f)
     );
+  }
+
+  toggleSummary(isOpen: boolean) {
+    this.isSummaryVisible.set(isOpen);
   }
 }

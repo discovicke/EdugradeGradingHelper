@@ -8,9 +8,10 @@
     (backClicked)="goBackOneLevel()"
     (rootClicked)="navigateToRootFromHeader()"
     (quickActionsClicked)="openQuickActions()"
-    (siblingSelected)="navigateToSiblingFolder($event)">
+    (siblingSelected)="navigateToSiblingFolder($event)"
+    (showContentRequested)="onShowContent()"
+  >
   </app-main-header>
-  
   <div class="scroll-panel">
     @if (!previewState.selectedFolderId()) {
       <div class="dashboard-container">
@@ -46,7 +47,7 @@
       <section class="view-section">
         <h2>Filer</h2>
         <div class="file-item">
-          @for (file of fileView(); track file.id ?? (file.title + (file.createdAt ?? ''))) {
+          @for (file of fileView(); track file.id ?? file.title + (file.createdAt ?? '')) {
             @if (file.extension !== 'log') {
               <button type="button" class="file-card-button" (click)="openFile(file)">
                 <app-card class="is-interactive grid-card" [item]="file"></app-card>
@@ -68,19 +69,25 @@
       <app-text-note-component></app-text-note-component>
     }
   </div>
-  @if(previewState.selectedFolderId(); as folderId) {
-    <app-summary [folderId]="folderId"></app-summary>
+  @if (previewState.isSummaryVisible()) {
+    <app-summary></app-summary>
   }
-  
   <app-quickaction
     [isOpen]="quickActionVisible()"
     [forceOverview]="isDesktopLayout()"
-    (close)="closeQuickActions()"></app-quickaction>
+    (close)="closeQuickActions()"
+  ></app-quickaction>
 
-  <app-preview-window [isOpen]="isPreviewOpen()" [fileName]="previewItem()?.title ?? ''"
-                      [fileExtension]="previewItem()?.extension ?? ''"
-                      [isLoading]="isLoadingPreview()" [previewUrl]="previewUrl()" [previewText]="previewText()"
-                      [errorMessage]="previewError()" [canPreview]="canPreviewCurrentFile()"
-                      (close)="closePreview()" (download)="downloadPreviewFile()"></app-preview-window>
-                
+  <app-preview-window
+    [isOpen]="isPreviewOpen()"
+    [fileName]="previewItem()?.title ?? ''"
+    [fileExtension]="previewItem()?.extension ?? ''"
+    [isLoading]="isLoadingPreview()"
+    [previewUrl]="previewUrl()"
+    [previewText]="previewText()"
+    [errorMessage]="previewError()"
+    [canPreview]="canPreviewCurrentFile()"
+    (close)="closePreview()"
+    (download)="downloadPreviewFile()"
+  ></app-preview-window>
 </div>

@@ -9,6 +9,8 @@ export interface FolderWithFiles {
   subFolders?: CardItem[];
 }
 
+import { PreviewStateService } from '../../services/preview-state.service';
+
 @Component({
   selector: 'app-summary',
   imports: [CommonModule, Card],
@@ -67,4 +69,9 @@ export class SummaryComponent {
 
     }
   }
+  previewState = inject(PreviewStateService);
+  closeSummary() {
+    this.previewState.toggleSummary(false);
+  }
+
 }
