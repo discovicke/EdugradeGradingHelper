@@ -1,27 +1,23 @@
 import { Component, input, output } from '@angular/core';
 import { TextNoteComponent } from '../text-note/text-note.component';
-import {AddChecklistToFolderComponent} from '../checklist/add-checklist-to-folder/add-checklist-to-folder.component';
 
 export type activeMenuView =
   | 'quickActionOverview'
   | 'noteView'
-  | 'checklistView'
 
 export type activeMenuAction =
   | 'showOverview'
   | 'showNoteView'
-  | 'checklistView'
 
 
 const actionToState: Record<activeMenuAction, activeMenuView> = {
   showOverview: 'quickActionOverview',
   showNoteView: 'noteView',
-  checklistView: 'checklistView',
 };
 
 @Component({
   selector: 'app-quickaction',
-  imports: [TextNoteComponent, AddChecklistToFolderComponent],
+  imports: [TextNoteComponent],
   templateUrl: './quick-action.component.html',
   styleUrl: './quick-action.component.scss',
 })

@@ -1,7 +1,11 @@
 <div class="button-container">
-  <button class="show-checklist-button" (click)="showChecklists.set(true)">
-    + Checklistor
-  </button>
+  @if (triggerVariant() === 'card') {
+    <app-add-card class="checklist-add-card" [label]="triggerLabel()" (addClicked)="showChecklists.set(true)"></app-add-card>
+  } @else {
+    <button class="show-checklist-button" (click)="showChecklists.set(true)">
+      + Checklistor
+    </button>
+  }
 
   @if (showChecklists()) {
     <div class="modal-backdrop" (click)="closeModal()"></div>

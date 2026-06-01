@@ -17,6 +17,11 @@
   position: relative;
 }
 
+.checklist-add-card {
+  display: block;
+  width: 100%;
+}
+
 /* Backdrop – mörk overlay bakom modalen */
 .modal-backdrop {
   position: fixed;

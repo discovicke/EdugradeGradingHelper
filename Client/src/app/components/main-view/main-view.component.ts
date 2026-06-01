@@ -26,9 +26,6 @@ import { PreviewWindowComponent } from '../preview-window/preview-window.compone
     MainHeaderComponent,
     PreviewWindowComponent,
     AddChecklistToFolderComponent,
-    FolderStateService,
-    ChecklistInstanceService,
-    ChecklistInstance,
     AddCardComponent
   ],
   templateUrl: './main-view.component.html',

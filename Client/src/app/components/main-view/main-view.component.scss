@@ -133,7 +133,7 @@
   }
 }
 
-.folder-item, .file-item {
+.folder-item, .file-item, .checklist-item {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -161,7 +161,7 @@ app-add-card.grid-card {
   color: #c62828;
 }
 
-.folder-card-button, .file-card-button {
+.folder-card-button, .file-card-button, .checklist-card-button {
   display: block;
   width: 100%;
   padding: 0;
@@ -294,7 +294,7 @@ app-add-card.grid-card {
     .search-container { flex: 1; max-width: 450px; }
   }
 
-  .folder-item, .file-item {
+  .folder-item, .file-item, .checklist-item {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 12px;
