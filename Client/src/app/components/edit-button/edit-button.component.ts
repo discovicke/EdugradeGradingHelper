@@ -61,17 +61,35 @@ export class EditButtonComponent implements OnDestroy {
     if (EditButtonComponent.activeInstance === this) {
       EditButtonComponent.activeInstance = null;
     }
+
+    if (this.isRenameModalOpen() || this.isDeleteModalOpen()) {
+      this.setGlobalModalOpen(false);
+    }
   }
 
   private forceCloseAll() {
+    const hadOpenModal = this.isRenameModalOpen() || this.isDeleteModalOpen();
+
     this.isMenuOpen.set(false);
     this.isRenameModalOpen.set(false);
     this.isDeleteModalOpen.set(false);
     this.modalError.set('');
 
+    if (hadOpenModal) {
+      this.setGlobalModalOpen(false);
+    }
+
     if (EditButtonComponent.activeInstance === this) {
       EditButtonComponent.activeInstance = null;
     }
+  }
+
+  private setGlobalModalOpen(isOpen: boolean) {
+    if (typeof document === 'undefined') {
+      return;
+    }
+
+    document.documentElement.classList.toggle('edit-modal-open', isOpen);
   }
   // Öppna en prompt/dialog, anropa API och uppdatera PreviewState
   openRenameModal(event: Event) {
@@ -83,6 +101,7 @@ export class EditButtonComponent implements OnDestroy {
     this.modalError.set('');
     this.isRenameModalOpen.set(true);
     this.isMenuOpen.set(false);
+    this.setGlobalModalOpen(true);
   }
 
   closeRenameModal(event?: Event) {
@@ -90,6 +109,10 @@ export class EditButtonComponent implements OnDestroy {
     event?.stopPropagation();
     this.isRenameModalOpen.set(false);
     this.modalError.set('');
+
+    if (!this.isDeleteModalOpen()) {
+      this.setGlobalModalOpen(false);
+    }
 
     if (!this.isDeleteModalOpen() && !this.isMenuOpen() && EditButtonComponent.activeInstance === this) {
       EditButtonComponent.activeInstance = null;
@@ -143,6 +166,7 @@ export class EditButtonComponent implements OnDestroy {
     this.modalError.set('');
     this.isDeleteModalOpen.set(true);
     this.isMenuOpen.set(false);
+    this.setGlobalModalOpen(true);
   }
 
   closeDeleteModal(event?: Event) {
@@ -150,6 +174,10 @@ export class EditButtonComponent implements OnDestroy {
     event?.stopPropagation();
     this.isDeleteModalOpen.set(false);
     this.modalError.set('');
+
+    if (!this.isRenameModalOpen()) {
+      this.setGlobalModalOpen(false);
+    }
 
     if (!this.isRenameModalOpen() && !this.isMenuOpen() && EditButtonComponent.activeInstance === this) {
       EditButtonComponent.activeInstance = null;

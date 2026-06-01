@@ -29,6 +29,11 @@
   }
 }
 
+:host-context(.edit-modal-open) .menu-trigger {
+  pointer-events: none;
+  opacity: 0;
+}
+
 .icon-dots {
   display: inline-block;
   width: 18px;
