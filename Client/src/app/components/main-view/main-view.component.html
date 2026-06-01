@@ -89,6 +89,13 @@
           <p class="action-feedback action-feedback--error">{{ uploadErrorMessage() }}</p>
         }
       </section>
+
+      @if (isDesktopLayout()) {
+        <section class="view-section comment-section">
+          <h2>Kommentar</h2>
+          <app-text-note-component></app-text-note-component>
+        </section>
+      }
     </div>
   </div>
 

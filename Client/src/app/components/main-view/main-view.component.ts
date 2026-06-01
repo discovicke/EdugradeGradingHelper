@@ -62,7 +62,7 @@ export class MainViewComponent {
   isDesktopLayout = signal(
     typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches,
   );
-  quickActionVisible = computed(() => this.isDesktopLayout() || this.isQuickActionOpen());
+  quickActionVisible = computed(() => !this.isDesktopLayout() && this.isQuickActionOpen());
   folderStack = signal<Array<{ id: number; name: string }>>([]);
   siblingFolders = signal<HeaderSiblingFolder[]>([]);
   canGoBack = computed(() => this.folderStack().length > 0);
