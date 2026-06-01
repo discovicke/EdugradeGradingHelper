@@ -13,6 +13,7 @@ import { ChecklistInstance } from '../../models/checklist-instance-models';
 import { FolderStateService } from '../../services/folder-state.service';
 import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-header.component';
 import { PreviewWindowComponent } from '../preview-window/preview-window.component';
+import fuzzysort from 'fuzzysort';
 
 @Component({
   selector: 'app-main-view.component',
@@ -55,6 +56,10 @@ export class MainViewComponent {
   router = inject(Router);
   checklistInstanceService = inject(ChecklistInstanceService);
   folderState = inject(FolderStateService);
+
+  private serachScopeLoaded = false;
+  private serachScopeFolders: Folder[] = [];
+  private serachScopeFiles: ServerFile[] = [];
 
   isQuickActionOpen = signal(false);
   isDesktopLayout = signal(
@@ -172,6 +177,11 @@ export class MainViewComponent {
   }
 
   private async loadFolderContext(folderId: number | null) {
+
+    this.serachScopeLoaded = false;
+    this.serachScopeFolders = [];
+    this.serachScopeFiles = [];
+
     this.previewState.selectedFolderId.set(folderId);
     this.folderState.changeFolder(folderId);
 
