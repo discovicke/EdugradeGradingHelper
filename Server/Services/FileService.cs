@@ -243,4 +243,39 @@ public class FileService(AppDbContext dbContext) : IFileService
             ? contentPath
             : Path.Combine(Directory.GetCurrentDirectory(), contentPath);
     }
+
+    public async Task<List<FileResponse>> GetSearchScopeFilesAsync(long? folderId)
+{
+    if (folderId is null)
+    {
+        // Root: Hämta alla filer i systemet
+        return await dbContext.Items
+            .AsNoTracking()
+            .Where(i => i.IsFile)
+            .OrderBy(i => i.Name)
+            .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath))
+            .ToListAsync();
+    }
+
+    // CTE: Hitta alla undermappar för det aktuella scopet
+    var descendantFolderIds = await dbContext.Database.SqlQuery<long>($"""
+        WITH RECURSIVE Descendants(Id, ParentId) AS (
+            SELECT Id, ParentId FROM Items WHERE Id = {folderId} AND IsFile = 0
+            UNION ALL
+            SELECT i.Id, i.ParentId FROM Items i
+            INNER JOIN Descendants d ON i.ParentId = d.Id
+            WHERE i.IsFile = 0
+        )
+        SELECT Id FROM Descendants
+        """)
+        .ToListAsync();
+
+    // Hämta filer vars ParentId finns i listan över undermappar
+    return await dbContext.Items
+        .AsNoTracking()
+        .Where(i => i.IsFile && i.ParentId.HasValue && descendantFolderIds.Contains(i.ParentId.Value))
+        .OrderBy(i => i.Name)
+        .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath))
+        .ToListAsync();
+}
 }

@@ -14,6 +14,7 @@ import { FolderStateService } from '../../services/folder-state.service';
 import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-header.component';
 import { AddCardComponent } from '../add-card/add-card.component';
 import { PreviewWindowComponent } from '../preview-window/preview-window.component';
+import fuzzysort from 'fuzzysort';
 
 @Component({
   selector: 'app-main-view.component',
@@ -57,6 +58,10 @@ export class MainViewComponent {
   router = inject(Router);
   checklistInstanceService = inject(ChecklistInstanceService);
   folderState = inject(FolderStateService);
+
+  private searchScopeLoaded = false;
+  private searchScopeFolders: Folder[] = [];
+  private searchScopeFiles: ServerFile[] = [];
 
   isQuickActionOpen = signal(false);
   isDesktopLayout = signal(
@@ -174,6 +179,11 @@ export class MainViewComponent {
   }
 
   private async loadFolderContext(folderId: number | null) {
+
+    this.searchScopeLoaded = false;
+    this.searchScopeFolders = [];
+    this.searchScopeFiles = [];
+
     this.previewState.selectedFolderId.set(folderId);
     this.folderState.changeFolder(folderId);
 
@@ -431,6 +441,39 @@ export class MainViewComponent {
     }
   }
 
+
+  async onSearch(query: string) {
+    const currentFolderId = this.previewState.selectedFolderId();
+
+    // Om sökfältet töms, ladda normala vyn
+    if (!query) {
+        await this.loadFolderContext(currentFolderId);
+        return;
+    }
+
+    // Ladda sök-scopet (alla undermappar och filer) EN gång per mapp
+    if (!this.searchScopeLoaded) {
+        const [folders, files] = await Promise.all([
+            this.apiService.getSearchScopeFolders(currentFolderId),
+            this.apiService.getSearchScopeFiles(currentFolderId)
+        ]);
+        this.searchScopeFolders = folders;
+        this.searchScopeFiles = files;
+        this.searchScopeLoaded = true;
+    }
+
+    // Använd Fuzzysort för att hitta mappar
+    const folderResults = fuzzysort.go(query, this.searchScopeFolders, { key: 'name' });
+    const matchedFolders = folderResults.map(result => result.obj);
+
+    // Använd Fuzzysort för att hitta filer
+    const fileResults = fuzzysort.go(query, this.searchScopeFiles, { key: 'name' });
+    const matchedFiles = fileResults.map(result => result.obj);
+
+    // Skriv över vy-statet så att GUI uppdateras direkt
+    this.previewState.folderView.set(matchedFolders.map(f => this.mapFolderToCard(f)));
+    this.previewState.fileView.set(matchedFiles.map(f => this.mapFileToCard(f)));
+}
   // Preview-state
   isPreviewOpen = signal(false);
   isLoadingPreview = signal(false);
