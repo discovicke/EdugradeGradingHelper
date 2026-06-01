@@ -78,7 +78,7 @@
     background-color: var(--qa-surface-container-high);
     padding: 3px;
     border-radius: 8px;
-    width: fit-content;
+    width: 100%;
     gap: 2px;
     border: 1px solid var(--qa-outline-variant);
 
@@ -91,7 +91,8 @@
       border-radius: 6px;
       font-size: 13px;
       font-weight: 700;
-      min-width: 100px;
+      min-width: 0;
+      flex: 1 1 0;
       transition: all 0.2s ease;
 
       &:hover:not(.active) {
@@ -188,6 +189,16 @@ app-add-card.grid-card {
   background: var(--qa-surface-container-high);
   border-top: 1px solid var(--qa-outline-variant);
   padding: 6px var(--qa-margin-mobile);
+
+  app-take-photo {
+    flex: 0 0 auto;
+  }
+
+  app-text-note-component {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: block;
+  }
 }
 
 .create-folder-dialog-backdrop {
@@ -290,10 +301,25 @@ app-add-card.grid-card {
   .top-controls {
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 10px;
     padding: 0.75rem 0;
 
-    .search-container { flex: 1; max-width: 450px; }
+    .search-container {
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: none;
+    }
+
+    .toggle-container {
+      width: auto;
+      flex: 0 0 auto;
+
+      button {
+        flex: 0 0 auto;
+        min-width: 110px;
+      }
+    }
   }
 
   .folder-item, .file-item, .checklist-item {
