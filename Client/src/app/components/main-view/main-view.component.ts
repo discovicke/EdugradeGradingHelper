@@ -9,10 +9,11 @@ import { ApiService, Folder, ServerFile } from '../../services/api.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PreviewWindowComponent } from '../preview-window/preview-window.component';
 import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-header.component';
+import { AddCardComponent } from '../add-card/add-card.component';
 
 @Component({
   selector: 'app-main-view.component',
-  imports: [Card, TextNoteComponent, Quickaction, SearchbarComponent, TakePhotoComponent, MainHeaderComponent, PreviewWindowComponent],
+  imports: [Card, TextNoteComponent, Quickaction, SearchbarComponent, TakePhotoComponent, MainHeaderComponent, PreviewWindowComponent, AddCardComponent],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
 })
@@ -286,6 +287,82 @@ export class MainViewComponent {
 
   handleDirectoryCreated(name: string) {
     console.log(name);
+  }
+
+  isCreateFolderDialogOpen = signal(false);
+  newFolderName = signal('');
+  createFolderErrorMessage = signal('');
+  uploadErrorMessage = signal('');
+  uploadSuccessMessage = signal('');
+  isUploading = signal(false);
+
+  openCreateFolderDialog() {
+    this.newFolderName.set('');
+    this.createFolderErrorMessage.set('');
+    this.isCreateFolderDialogOpen.set(true);
+  }
+
+  closeCreateFolderDialog() {
+    this.isCreateFolderDialogOpen.set(false);
+    this.newFolderName.set('');
+    this.createFolderErrorMessage.set('');
+  }
+
+  async submitCreateFolder() {
+    const trimmedName = this.newFolderName().trim();
+    if (!trimmedName) {
+      this.createFolderErrorMessage.set('Du behöver ange ett mappnamn.');
+      return;
+    }
+
+    this.createFolderErrorMessage.set('');
+
+    try {
+      const createdFolder = await this.apiService.createFolder(trimmedName, this.previewState.selectedFolderId());
+      this.previewState.addFolderCard(this.mapFolderToCard(createdFolder));
+      this.closeCreateFolderDialog();
+    } catch (error) {
+      console.error('Kunde inte skapa mappen', error);
+      this.createFolderErrorMessage.set('Kunde inte skapa mappen. Försök igen.');
+    }
+  }
+
+  openFilePicker(fileInput: HTMLInputElement) {
+    fileInput.click();
+  }
+
+  async onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const selectedFile = input.files?.[0];
+    if (!selectedFile) {
+      return;
+    }
+
+    this.uploadErrorMessage.set('');
+    this.uploadSuccessMessage.set('');
+    this.isUploading.set(true);
+
+    try {
+      const uploadResult = await this.apiService.uploadFile(selectedFile, this.previewState.selectedFolderId());
+      const extension = selectedFile.name.split('.').pop()?.toLowerCase() ?? 'file';
+
+      this.previewState.prependFileCard({
+        id: uploadResult.id,
+        parentId: this.previewState.selectedFolderId(),
+        title: selectedFile.name,
+        type: 'file',
+        extension,
+        createdAt: uploadResult.createdAt,
+      });
+
+      this.uploadSuccessMessage.set('Filen är uppladdad.');
+    } catch (error) {
+      console.error('Kunde inte ladda upp filen', error);
+      this.uploadErrorMessage.set('Kunde inte ladda upp filen. Försök igen.');
+    } finally {
+      this.isUploading.set(false);
+      input.value = '';
+    }
   }
 
   // Preview-state

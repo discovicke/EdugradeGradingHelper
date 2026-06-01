@@ -139,6 +139,28 @@
   gap: 6px;
 }
 
+app-add-card.grid-card {
+  width: 100%;
+}
+
+.hidden-file-input {
+  display: none;
+}
+
+.action-feedback {
+  margin: 8px 2px 0;
+  font-size: 0.86rem;
+  color: var(--qa-outline);
+}
+
+.action-feedback--success {
+  color: #016b61;
+}
+
+.action-feedback--error {
+  color: #c62828;
+}
+
 .folder-card-button, .file-card-button {
   display: block;
   width: 100%;
@@ -166,6 +188,76 @@
   background: var(--qa-surface-container-high);
   border-top: 1px solid var(--qa-outline-variant);
   padding: 6px var(--qa-margin-mobile);
+}
+
+.create-folder-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(11 28 48 / 45%);
+  z-index: 70;
+}
+
+.create-folder-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(92vw, 420px);
+  border-radius: 12px;
+  border: 1px solid var(--qa-outline-variant);
+  background: var(--qa-on-primary);
+  padding: 16px;
+  z-index: 71;
+  box-shadow: 0 16px 28px rgb(11 28 48 / 22%);
+
+  h3 {
+    margin: 0;
+    color: var(--qa-primary);
+    font-size: 1.1rem;
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: var(--qa-outline);
+    font-size: 0.9rem;
+  }
+
+  input {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--qa-outline-variant);
+    font-size: 0.95rem;
+    box-sizing: border-box;
+
+    &:focus {
+      outline: 2px solid rgb(0 74 198 / 35%);
+      outline-offset: 1px;
+    }
+  }
+}
+
+.create-folder-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+
+  button {
+    border-radius: 8px;
+    border: 1px solid var(--qa-outline-variant);
+    padding: 8px 12px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--qa-surface);
+  }
+
+  .primary {
+    border-color: var(--qa-primary);
+    background: var(--qa-primary);
+    color: var(--qa-on-primary);
+  }
 }
 
 @media (min-width: 1100px) {
