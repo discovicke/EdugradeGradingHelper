@@ -34,6 +34,8 @@ export class MainViewComponent {
   siblingFolders = signal<HeaderSiblingFolder[]>([]);
   canGoBack = computed(() => this.folderStack().length > 0);
 
+  isContentVisible = signal(false); // Ny signal för att styra synligheten av innehållet
+
   foldersShown = this.previewState.showFolder;
   folderView = this.previewState.folderView;
   fileView = this.previewState.fileView;
@@ -354,5 +356,9 @@ export class MainViewComponent {
     a.href = url;
     a.download = item.title;
     a.click();
+  }
+  onShowContent(): void {
+    console.log('MainView tog emot eventet från Headern! Visar innehåll...');
+    this.isContentVisible.set(true); // Slå på synligheten
   }
 }
