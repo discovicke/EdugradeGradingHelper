@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, signal, effect } from '@angular/core';
 import { ApiService, Folder, ServerFile } from '../../services/api.service';
 import { Card, CardItem } from '../card/card.component';
 import { CommonModule } from '@angular/common';
@@ -23,16 +23,16 @@ export class SummaryComponent {
   // folderId = input.required<number>(); // mappen användaren är i
 
   folderId = input<number | null>(null);
-
   folderChain = signal<FolderWithFiles[]>([]);
+
   isLoading = signal(true);
 
-  async ngOnInit(): Promise<void> {
-    console.log('SummaryComponent', this.folderId());
-    const id = this.folderId();
-    if (id === null) return; // visa ingenting i root
-    console.log('folderId är null, avbryter');
-    await this.loadChain();
+  constructor() {
+    effect(() => {
+      const id = this.folderId();
+      if (id === null) return;
+      void this.loadChain();
+    })
   }
 
   private async loadChain(): Promise<void> {
