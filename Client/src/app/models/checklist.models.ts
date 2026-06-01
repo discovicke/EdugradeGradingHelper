@@ -4,8 +4,6 @@ export interface Checklist {
   id: number;
   name: string;
   items: ChecklistItem[];
-  isCompleted: boolean;
-  comments: string[];
 }
 
 export interface ChecklistItem {
@@ -13,6 +11,4 @@ export interface ChecklistItem {
   // Använd istället CreateChecklistItemRequest för det.
   id: number;
   name: string;
-  isCompleted: boolean;
-  comments: string[];
 }

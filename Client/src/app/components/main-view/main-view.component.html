@@ -8,7 +8,8 @@
     (backClicked)="goBackOneLevel()"
     (rootClicked)="navigateToRootFromHeader()"
     (quickActionsClicked)="openQuickActions()"
-    (siblingSelected)="navigateToSiblingFolder($event)">
+    (siblingSelected)="navigateToSiblingFolder($event)"
+  >
   </app-main-header>
 
   <div class="scroll-panel">
@@ -20,6 +21,9 @@
         </header>
       </div>
     }
+
+
+
 
     <div class="content-area">
       <div class="top-controls">
@@ -43,6 +47,21 @@
           </div>
         </section>
       }
+
+      <section class="view-section">
+        <h2>Checklistor</h2>
+        <div class="checklist-item">
+          @for (item of checklistView(); track item.id) {
+            <button
+              class="checklist-card-button"
+              type="button"
+              (click)="openChecklistInstance(item.id)"
+            >
+              <app-card [item]="item"></app-card>
+            </button>
+          }
+        </div>
+      </section>
 
       <section class="view-section">
         <h2>Filer</h2>
@@ -77,14 +96,28 @@
   <div class="footer-container">
     <app-take-photo></app-take-photo>
     @if (!isDesktopLayout()) {
+      <app-add-checklist-to-folder></app-add-checklist-to-folder>
       <app-text-note-component></app-text-note-component>
     }
   </div>
   <app-quickaction
     [isOpen]="quickActionVisible()"
     [forceOverview]="isDesktopLayout()"
-    (close)="closeQuickActions()"></app-quickaction>
+    (close)="closeQuickActions()"
+  ></app-quickaction>
 
+  <app-preview-window
+    [isOpen]="isPreviewOpen()"
+    [fileName]="previewItem()?.title ?? ''"
+    [fileExtension]="previewItem()?.extension ?? ''"
+    [isLoading]="isLoadingPreview()"
+    [previewUrl]="previewUrl()"
+    [previewText]="previewText()"
+    [errorMessage]="previewError()"
+    [canPreview]="canPreviewCurrentFile()"
+    (close)="closePreview()"
+    (download)="downloadPreviewFile()"
+  ></app-preview-window>
   @if (isCreateFolderDialogOpen()) {
     <div class="create-folder-dialog-backdrop" (click)="closeCreateFolderDialog()"></div>
     <section class="create-folder-dialog" role="dialog" aria-modal="true" aria-label="Skapa mapp">

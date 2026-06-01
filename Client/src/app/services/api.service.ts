@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import {ChecklistInstance} from '../models/checklist-instance-models';
 
 
 export interface Folder {
@@ -9,6 +10,7 @@ export interface Folder {
   createdAt: string;
   parentId: number | null;
   children: Folder[];
+  checklists?: ChecklistInstance[];
 }
 
 export interface ServerFile {

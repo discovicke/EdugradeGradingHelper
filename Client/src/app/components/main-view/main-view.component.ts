@@ -7,28 +7,64 @@ import { TakePhotoComponent } from '../take-photo/take-photo.component';
 import { SearchbarComponent } from '../searchbar/searchbar.component';
 import { ApiService, Folder, ServerFile } from '../../services/api.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { PreviewWindowComponent } from '../preview-window/preview-window.component';
+import { AddChecklistToFolderComponent } from '../checklist/add-checklist-to-folder/add-checklist-to-folder.component';
+import { ChecklistInstanceService } from '../../services/checklist-instance.service';
+import { ChecklistInstance } from '../../models/checklist-instance-models';
+import { FolderStateService } from '../../services/folder-state.service';
 import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-header.component';
 import { AddCardComponent } from '../add-card/add-card.component';
+import { PreviewWindowComponent } from '../preview-window/preview-window.component';
 
 @Component({
   selector: 'app-main-view.component',
-  imports: [Card, TextNoteComponent, Quickaction, SearchbarComponent, TakePhotoComponent, MainHeaderComponent, PreviewWindowComponent, AddCardComponent],
+  imports: [
+    Card,
+    TextNoteComponent,
+    Quickaction,
+    SearchbarComponent,
+    TakePhotoComponent,
+    MainHeaderComponent,
+    PreviewWindowComponent,
+    AddChecklistToFolderComponent,
+    FolderStateService,
+    ChecklistInstanceService,
+    ChecklistInstance,
+    AddCardComponent
+  ],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
 })
 export class MainViewComponent {
   private readonly textExtensions = new Set([
-    'txt', 'md', 'json', 'xml', 'csv', 'yml', 'yaml', 'log',
-    'html', 'css', 'js', 'ts', 'sql', 'cs', 'sh', 'ps1'
+    'txt',
+    'md',
+    'json',
+    'xml',
+    'csv',
+    'yml',
+    'yaml',
+    'log',
+    'html',
+    'css',
+    'js',
+    'ts',
+    'sql',
+    'cs',
+    'sh',
+    'ps1',
   ]);
 
   previewState = inject(PreviewStateService);
   apiService = inject(ApiService);
   route = inject(ActivatedRoute);
   router = inject(Router);
+  checklistInstanceService = inject(ChecklistInstanceService);
+  folderState = inject(FolderStateService);
+
   isQuickActionOpen = signal(false);
-  isDesktopLayout = signal(typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches);
+  isDesktopLayout = signal(
+    typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches,
+  );
   quickActionVisible = computed(() => this.isDesktopLayout() || this.isQuickActionOpen());
   folderStack = signal<Array<{ id: number; name: string }>>([]);
   siblingFolders = signal<HeaderSiblingFolder[]>([]);
@@ -37,6 +73,10 @@ export class MainViewComponent {
   foldersShown = this.previewState.showFolder;
   folderView = this.previewState.folderView;
   fileView = this.previewState.fileView;
+  checklists = this.checklistInstanceService.checklistInstances;
+  checklistView = computed(() =>
+    this.checklists().map((checklist) => this.mapChecklistInstanceToCard(checklist)),
+  );
 
   currentPathLabel = computed(() => {
     const stack = this.folderStack();
@@ -104,10 +144,7 @@ export class MainViewComponent {
     try {
       const siblings = await this.apiService.getSiblingFolders(currentFolderId);
 
-      this.siblingFolders.set(
-        siblings
-          .map((folder) => ({ id: folder.id, name: folder.name }))
-      );
+      this.siblingFolders.set(siblings.map((folder) => ({ id: folder.id, name: folder.name })));
     } catch (error) {
       console.error('Kunde inte hämta syskonmappar', error);
       this.siblingFolders.set([]);
@@ -141,19 +178,28 @@ export class MainViewComponent {
 
   private async loadFolderContext(folderId: number | null) {
     this.previewState.selectedFolderId.set(folderId);
+    this.folderState.changeFolder(folderId);
 
     if (folderId === null) {
-      await Promise.all([
-        this.loadRootFolders(),
-        this.loadRootFiles(),
-      ]);
+      this.checklistInstanceService.checklistInstances.set([]);
+      await Promise.all([this.loadRootFolders(), this.loadRootFiles()]);
       return;
     }
 
     await Promise.all([
       this.loadChildFolders(folderId),
       this.loadFilesForFolder(folderId),
+      this.loadChecklistInstances(),
     ]);
+  }
+
+  private async loadChecklistInstances() {
+    try {
+      await this.checklistInstanceService.getChecklistInstances();
+    } catch (error) {
+      console.error('Kunde inte hämta checklist-instanser', error);
+      this.checklistInstanceService.checklistInstances.set([]);
+    }
   }
 
   private async loadRootFolders() {
@@ -182,7 +228,9 @@ export class MainViewComponent {
       const mappedFiles = files
         .filter((file) => file.parentId === null)
         .map((file) => this.mapFileToCard(file))
-        .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime());
+        .sort(
+          (a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime(),
+        );
 
       this.previewState.fileView.set(mappedFiles);
     } catch (error) {
@@ -196,7 +244,9 @@ export class MainViewComponent {
       const files = await this.apiService.getFilesByFolder(folderId);
       const mappedFiles = files
         .map((file) => this.mapFileToCard(file))
-        .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime());
+        .sort(
+          (a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime(),
+        );
 
       this.previewState.fileView.set(mappedFiles);
     } catch (error) {
@@ -289,6 +339,25 @@ export class MainViewComponent {
     console.log(name);
   }
 
+  private mapChecklistInstanceToCard(checklistInstance: ChecklistInstance): CardItem {
+    return {
+      id: checklistInstance.id, //kan senare användas för att hitta kopplad ChecklistInstance
+      title: checklistInstance.name,
+      type: 'checklist',
+    };
+  }
+
+  async openChecklistInstance(id?: number) {
+    if (!id) return;
+
+    const checklistInstance = this.checklists().find((cli) => cli.id === id);
+
+    if (!checklistInstance) return;
+
+    this.checklistInstanceService.currentChecklistInstance.set(checklistInstance);
+
+    await this.router.navigate(['/checklist-view', id]);
+  }
   isCreateFolderDialogOpen = signal(false);
   newFolderName = signal('');
   createFolderErrorMessage = signal('');
