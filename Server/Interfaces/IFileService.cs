@@ -11,4 +11,5 @@ public interface IFileService
     Task<List<FileResponse>> GetAllFilesAsync();
     Task<FileResponse?> UpdateFileAsync(UpdateFileRequest request);
     Task<bool> DeleteFileAsync(long id);
+    Task<List<FolderResponse>> GetSearchScopeFoldersAsync(long? folderId);
 }
