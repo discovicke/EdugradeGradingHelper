@@ -6,23 +6,29 @@
 .menu-trigger {
   background: transparent;
   border: none;
+  border-radius: 8px;
   padding: 0.5rem;
   margin: 0;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+
+  &:hover {
+    background: transparent;
+  }
 
   &:hover .icon-dots {
-    background-color: #004AC6; 
+    background-color: #004ac6;
   }
 }
 
 .icon-dots {
   display: inline-block;
-  width: 24px;
-  height: 24px;
-  background-color: #666; 
+  width: 18px;
+  height: 18px;
+  background-color: #5f6475;
 
   mask-image: url('/assets/icons/dots.svg');
   -webkit-mask-image: url('/assets/icons/dots.svg');
@@ -33,7 +39,7 @@
 }
 
 .dropdown-menu {
-  position: absolute; 
+  position: absolute;
   top: 100%;
   right: 0;
   z-index: 1000;
@@ -72,6 +78,93 @@
     &:last-child {
       margin-bottom: 0;
     }
+  }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgb(11 28 48 / 45%);
+}
+
+.edit-modal {
+  position: fixed;
+  z-index: 1101;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(92vw, 400px);
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #cfd7ea;
+  box-shadow: 0 20px 36px rgb(11 28 48 / 22%);
+  padding: 16px;
+
+  h3 {
+    margin: 0;
+    color: #0b1c30;
+    font-size: 1.05rem;
+  }
+
+  p {
+    margin: 8px 0 0;
+    color: #586070;
+    font-size: 0.9rem;
+  }
+
+  input {
+    width: 100%;
+    margin-top: 12px;
+    border-radius: 8px;
+    border: 1px solid #c3c6d7;
+    padding: 10px 12px;
+    box-sizing: border-box;
+
+    &:focus {
+      outline: 2px solid rgb(0 74 198 / 30%);
+      outline-offset: 1px;
+    }
+  }
+}
+
+.modal-error {
+  margin-top: 8px;
+  color: #c62828;
+  font-size: 0.86rem;
+}
+
+.modal-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+
+  button {
+    border-radius: 8px;
+    border: 1px solid #c3c6d7;
+    background: #f8f9ff;
+    color: #0b1c30;
+    padding: 8px 12px;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  .primary {
+    background: #004ac6;
+    border-color: #004ac6;
+    color: #ffffff;
+  }
+
+  .danger {
+    background: #d32f2f;
+    border-color: #d32f2f;
+    color: #ffffff;
   }
 }
 

@@ -21,8 +21,14 @@ export class EditButtonComponent {
 
   //  för att hålla koll på om menyn är öppen eller stängd (isMenuOpen)
   isMenuOpen = signal(false);
+  isRenameModalOpen = signal(false);
+  isDeleteModalOpen = signal(false);
+  renameValue = signal('');
+  modalError = signal('');
+  isSubmitting = signal(false);
 
   toggleMenu(event: Event) {
+    event.preventDefault();
     event.stopPropagation(); // gör så att man inte råkar öppna mappen när man klicka på knappen
     this.isMenuOpen.update((open) => !open);
   }
@@ -38,57 +44,102 @@ export class EditButtonComponent {
       this.isMenuOpen.set(false);
     }
   }
-  //  öppna en prompt/dialog, anropa API och uppdatera PreviewState
-
-  async editName() {
-    const item = this.item();
-    if (!item.id) return;
-
-    const newName = prompt('Ange nytt namn:', item.title);
-
-    // Fortsätt bara om användaren skrev ett namn och det är annorlunda än det gamla
-    if (newName && newName.trim() !== item.title) {
-      try {
-        const trimmedName = newName.trim();
-
-        if (item.type === 'file') {
-          await this.apiService.updateFileName(item.id, trimmedName);
-          this.previewState.updateFileName(item.id, trimmedName);
-        } else {
-          await this.apiService.updateFolderName(item.id, trimmedName);
-          this.previewState.updateFolderName(item.id, trimmedName);
-        }
-
-        console.log('Namnet har uppdaterats!');
-      } catch (error) {
-        console.error('Kunde inte uppdatera namn:', error);
-        alert('Ett fel uppstod när namnet skulle ändras.');
-      }
-    }
+  // Öppna en prompt/dialog, anropa API och uppdatera PreviewState
+  openRenameModal(event: Event) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.renameValue.set(this.item().title);
+    this.modalError.set('');
+    this.isRenameModalOpen.set(true);
     this.isMenuOpen.set(false);
   }
 
-  //  visa bekräftelse, anropa API och ta bort från PreviewState
+  closeRenameModal(event?: Event) {
+    event?.preventDefault();
+    event?.stopPropagation();
+    this.isRenameModalOpen.set(false);
+    this.modalError.set('');
+  }
 
-  async deleteItem() {
+  async submitRename(event: Event) {
+    event.preventDefault();
+    event.stopPropagation();
+
     const item = this.item();
     if (!item.id) return;
 
-    if (confirm(`Är du säker på att du vill radera ${item.title}?`)) {
-      try {
-        if (item.type === 'file') {
-          await this.apiService.deleteFile(item.id!);
-          this.previewState.removeFileCard(item.id);
-        } else {
-          await this.apiService.deleteFolder(item.id!);
-          this.previewState.removeFolderCard(item.id);
-          console.log('Radering lyckades!');
-        }
-      } catch (error) {
-        console.error('Kunder inte raderas:', error);
-        alert('Ett fel uppstod vid radering.');
-      }
+    const trimmedName = this.renameValue().trim();
+    if (!trimmedName) {
+      this.modalError.set('Ange ett namn innan du sparar.');
+      return;
     }
+
+    if (trimmedName === item.title) {
+      this.closeRenameModal();
+      return;
+    }
+
+    this.isSubmitting.set(true);
+    this.modalError.set('');
+
+    try {
+      if (item.type === 'file') {
+        await this.apiService.updateFileName(item.id, trimmedName);
+        this.previewState.updateFileName(item.id, trimmedName);
+      } else {
+        await this.apiService.updateFolderName(item.id, trimmedName);
+        this.previewState.updateFolderName(item.id, trimmedName);
+      }
+
+      this.closeRenameModal();
+    } catch (error) {
+      console.error('Kunde inte uppdatera namn:', error);
+      this.modalError.set('Kunde inte spara ändringen. Försök igen.');
+    } finally {
+      this.isSubmitting.set(false);
+    }
+  }
+
+  openDeleteModal(event: Event) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.modalError.set('');
+    this.isDeleteModalOpen.set(true);
     this.isMenuOpen.set(false);
+  }
+
+  closeDeleteModal(event?: Event) {
+    event?.preventDefault();
+    event?.stopPropagation();
+    this.isDeleteModalOpen.set(false);
+    this.modalError.set('');
+  }
+
+  async confirmDelete(event: Event) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const item = this.item();
+    if (!item.id) return;
+
+    this.isSubmitting.set(true);
+    this.modalError.set('');
+
+    try {
+      if (item.type === 'file') {
+        await this.apiService.deleteFile(item.id);
+        this.previewState.removeFileCard(item.id);
+      } else {
+        await this.apiService.deleteFolder(item.id);
+        this.previewState.removeFolderCard(item.id);
+      }
+
+      this.closeDeleteModal();
+    } catch (error) {
+      console.error('Kunder inte raderas:', error);
+      this.modalError.set('Kunde inte radera objektet. Försök igen.');
+    } finally {
+      this.isSubmitting.set(false);
+    }
   }
 }
