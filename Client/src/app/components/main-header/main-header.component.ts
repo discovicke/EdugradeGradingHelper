@@ -17,12 +17,16 @@ export class MainHeaderComponent {
   showCollapsedPathMarker = input(false);
   currentPathLabel = input('Start');
   siblings = input<HeaderSiblingFolder[]>([]);
+  canDownloadArchive = input(false);
+  isArchiveDownloading = input(false);
+  archiveDownloadProgress = input<number | null>(null);
 
   isSiblingMenuOpen = signal(false);
 
   backClicked = output<void>();
   rootClicked = output<void>();
   quickActionsClicked = output<void>();
+  archiveClicked = output<void>();
   siblingSelected = output<number>();
 
   toggleSiblingMenu() {

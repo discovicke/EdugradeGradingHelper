@@ -8,7 +8,7 @@
   position: sticky;
   top: 0;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
   gap: 8px;
   min-height: 48px;
@@ -42,6 +42,26 @@
   height: 42px;
   font-size: 1.6rem;
   line-height: 1;
+}
+
+.archive-btn {
+  min-width: 42px;
+  width: auto;
+  padding: 0 10px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  background: rgb(255 255 255 / 10%);
+
+  &:hover:enabled {
+    background: rgb(255 255 255 / 18%);
+  }
+}
+
+.archive-progress {
+  min-width: 2.5ch;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 @media (min-width: 1100px) {

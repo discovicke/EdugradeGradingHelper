@@ -5,8 +5,12 @@
     [showCollapsedPathMarker]="showCollapsedPathMarker()"
     [currentPathLabel]="currentPathLabel()"
     [siblings]="siblingFolders()"
+    [canDownloadArchive]="canDownloadArchive()"
+    [isArchiveDownloading]="isDownloadingFolderArchive()"
+    [archiveDownloadProgress]="folderArchiveProgress()"
     (backClicked)="goBackOneLevel()"
     (rootClicked)="navigateToRootFromHeader()"
+    (archiveClicked)="downloadCurrentFolderArchive()"
     (quickActionsClicked)="openQuickActions()"
     (siblingSelected)="navigateToSiblingFolder($event)"
   >
