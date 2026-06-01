@@ -32,6 +32,23 @@ export class ApiService {
 
   http = inject(HttpClient);
 
+  async getSearchScopeFolders(folderId: number | null): Promise<Folder[]> {
+    const params = folderId ? `?folderId=${folderId}` : '';
+    const folders = await firstValueFrom(
+        this.http.get<Folder[]>(`/api/folders/search-scope${params}`)
+    );
+    return folders;
+}
+
+async getSearchScopeFiles(folderId: number | null): Promise<ServerFile[]> {
+    const params = folderId ? `?folderId=${folderId}` : '';
+    const files = await firstValueFrom(
+        this.http.get<ServerFile[]>(`/api/files/search-scope${params}`)
+    );
+    return files;
+}
+ 
+
   async createFolder(folderName: string, parentId: number | null = null): Promise<Folder> {
 
     if (!folderName) {

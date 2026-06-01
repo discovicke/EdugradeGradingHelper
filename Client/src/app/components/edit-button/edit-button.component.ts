@@ -1,4 +1,4 @@
-import { Component, inject, input, signal, HostListener, ElementRef } from '@angular/core';
+import { Component, inject, input, signal, HostListener, ElementRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../../services/api.service';
 import { PreviewStateService } from '../../services/preview-state.service';
@@ -11,7 +11,9 @@ import { CardItem } from '../card/card.component';
   templateUrl: './edit-button.component.html',
   styleUrl: './edit-button.component.scss',
 })
-export class EditButtonComponent {
+export class EditButtonComponent implements OnDestroy {
+  private static activeInstance: EditButtonComponent | null = null;
+
   private apiService = inject(ApiService);
   private previewState = inject(PreviewStateService);
   private elementRef = inject(ElementRef);
@@ -21,10 +23,26 @@ export class EditButtonComponent {
 
   //  för att hålla koll på om menyn är öppen eller stängd (isMenuOpen)
   isMenuOpen = signal(false);
+  isRenameModalOpen = signal(false);
+  isDeleteModalOpen = signal(false);
+  renameValue = signal('');
+  modalError = signal('');
+  isSubmitting = signal(false);
 
   toggleMenu(event: Event) {
+    event.preventDefault();
     event.stopPropagation(); // gör så att man inte råkar öppna mappen när man klicka på knappen
-    this.isMenuOpen.update((open) => !open);
+
+    const willOpen = !this.isMenuOpen();
+
+    if (willOpen) {
+      EditButtonComponent.activeInstance?.forceCloseAll();
+      EditButtonComponent.activeInstance = this;
+      this.isMenuOpen.set(true);
+      return;
+    }
+
+    this.forceCloseAll();
   }
 
   //
@@ -35,60 +53,162 @@ export class EditButtonComponent {
 
     const clickInside = this.elementRef.nativeElement.contains(event.target);
     if (!clickInside) {
-      this.isMenuOpen.set(false);
+      this.forceCloseAll();
     }
   }
-  //  öppna en prompt/dialog, anropa API och uppdatera PreviewState
 
-  async editName() {
+  ngOnDestroy() {
+    if (EditButtonComponent.activeInstance === this) {
+      EditButtonComponent.activeInstance = null;
+    }
+
+    if (this.isRenameModalOpen() || this.isDeleteModalOpen()) {
+      this.setGlobalModalOpen(false);
+    }
+  }
+
+  private forceCloseAll() {
+    const hadOpenModal = this.isRenameModalOpen() || this.isDeleteModalOpen();
+
+    this.isMenuOpen.set(false);
+    this.isRenameModalOpen.set(false);
+    this.isDeleteModalOpen.set(false);
+    this.modalError.set('');
+
+    if (hadOpenModal) {
+      this.setGlobalModalOpen(false);
+    }
+
+    if (EditButtonComponent.activeInstance === this) {
+      EditButtonComponent.activeInstance = null;
+    }
+  }
+
+  private setGlobalModalOpen(isOpen: boolean) {
+    if (typeof document === 'undefined') {
+      return;
+    }
+
+    document.documentElement.classList.toggle('edit-modal-open', isOpen);
+  }
+  // Öppna en prompt/dialog, anropa API och uppdatera PreviewState
+  openRenameModal(event: Event) {
+    event.preventDefault();
+    event.stopPropagation();
+    EditButtonComponent.activeInstance?.forceCloseAll();
+    EditButtonComponent.activeInstance = this;
+    this.renameValue.set(this.item().title);
+    this.modalError.set('');
+    this.isRenameModalOpen.set(true);
+    this.isMenuOpen.set(false);
+    this.setGlobalModalOpen(true);
+  }
+
+  closeRenameModal(event?: Event) {
+    event?.preventDefault();
+    event?.stopPropagation();
+    this.isRenameModalOpen.set(false);
+    this.modalError.set('');
+
+    if (!this.isDeleteModalOpen()) {
+      this.setGlobalModalOpen(false);
+    }
+
+    if (!this.isDeleteModalOpen() && !this.isMenuOpen() && EditButtonComponent.activeInstance === this) {
+      EditButtonComponent.activeInstance = null;
+    }
+  }
+
+  async submitRename(event: Event) {
+    event.preventDefault();
+    event.stopPropagation();
+
     const item = this.item();
     if (!item.id) return;
 
-    const newName = prompt('Ange nytt namn:', item.title);
-
-    // Fortsätt bara om användaren skrev ett namn och det är annorlunda än det gamla
-    if (newName && newName.trim() !== item.title) {
-      try {
-        const trimmedName = newName.trim();
-
-        if (item.type === 'file') {
-          await this.apiService.updateFileName(item.id, trimmedName);
-          this.previewState.updateFileName(item.id, trimmedName);
-        } else {
-          await this.apiService.updateFolderName(item.id, trimmedName);
-          this.previewState.updateFolderName(item.id, trimmedName);
-        }
-
-        console.log('Namnet har uppdaterats!');
-      } catch (error) {
-        console.error('Kunde inte uppdatera namn:', error);
-        alert('Ett fel uppstod när namnet skulle ändras.');
-      }
+    const trimmedName = this.renameValue().trim();
+    if (!trimmedName) {
+      this.modalError.set('Ange ett namn innan du sparar.');
+      return;
     }
-    this.isMenuOpen.set(false);
+
+    if (trimmedName === item.title) {
+      this.closeRenameModal();
+      return;
+    }
+
+    this.isSubmitting.set(true);
+    this.modalError.set('');
+
+    try {
+      if (item.type === 'file') {
+        await this.apiService.updateFileName(item.id, trimmedName);
+        this.previewState.updateFileName(item.id, trimmedName);
+      } else {
+        await this.apiService.updateFolderName(item.id, trimmedName);
+        this.previewState.updateFolderName(item.id, trimmedName);
+      }
+
+      this.closeRenameModal();
+    } catch (error) {
+      console.error('Kunde inte uppdatera namn:', error);
+      this.modalError.set('Kunde inte spara ändringen. Försök igen.');
+    } finally {
+      this.isSubmitting.set(false);
+    }
   }
 
-  //  visa bekräftelse, anropa API och ta bort från PreviewState
+  openDeleteModal(event: Event) {
+    event.preventDefault();
+    event.stopPropagation();
+    EditButtonComponent.activeInstance?.forceCloseAll();
+    EditButtonComponent.activeInstance = this;
+    this.modalError.set('');
+    this.isDeleteModalOpen.set(true);
+    this.isMenuOpen.set(false);
+    this.setGlobalModalOpen(true);
+  }
 
-  async deleteItem() {
+  closeDeleteModal(event?: Event) {
+    event?.preventDefault();
+    event?.stopPropagation();
+    this.isDeleteModalOpen.set(false);
+    this.modalError.set('');
+
+    if (!this.isRenameModalOpen()) {
+      this.setGlobalModalOpen(false);
+    }
+
+    if (!this.isRenameModalOpen() && !this.isMenuOpen() && EditButtonComponent.activeInstance === this) {
+      EditButtonComponent.activeInstance = null;
+    }
+  }
+
+  async confirmDelete(event: Event) {
+    event.preventDefault();
+    event.stopPropagation();
+
     const item = this.item();
     if (!item.id) return;
 
-    if (confirm(`Är du säker på att du vill radera ${item.title}?`)) {
-      try {
-        if (item.type === 'file') {
-          await this.apiService.deleteFile(item.id!);
-          this.previewState.removeFileCard(item.id);
-        } else {
-          await this.apiService.deleteFolder(item.id!);
-          this.previewState.removeFolderCard(item.id);
-          console.log('Radering lyckades!');
-        }
-      } catch (error) {
-        console.error('Kunder inte raderas:', error);
-        alert('Ett fel uppstod vid radering.');
+    this.isSubmitting.set(true);
+    this.modalError.set('');
+
+    try {
+      if (item.type === 'file') {
+        await this.apiService.deleteFile(item.id);
+        this.previewState.removeFileCard(item.id);
+      } else {
+        await this.apiService.deleteFolder(item.id);
+        this.previewState.removeFolderCard(item.id);
       }
+
+      this.closeDeleteModal();
+    } catch (error) {
+      console.error('Kunder inte raderas:', error);
+      this.modalError.set('Kunde inte radera objektet. Försök igen.');
+    } finally {
+      this.isSubmitting.set(false);
     }
-    this.isMenuOpen.set(false);
   }
 }
