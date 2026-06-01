@@ -1,4 +1,6 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
+import { PreviewStateService } from '../../services/preview-state.service';
+
 
 export interface HeaderSiblingFolder {
   id: number;
@@ -17,6 +19,7 @@ export class MainHeaderComponent {
   showCollapsedPathMarker = input(false);
   currentPathLabel = input('Start');
   siblings = input<HeaderSiblingFolder[]>([]);
+  previewState = inject(PreviewStateService);
 
   isSiblingMenuOpen = signal(false);
 
@@ -37,5 +40,8 @@ export class MainHeaderComponent {
     this.siblingSelected.emit(folderId);
     this.closeSiblingMenu();
   }
+  showSummaryEvent = output<void>();
+  onShowSummary(): void {
+    this.showSummaryEvent.emit();
+  }
 }
-
