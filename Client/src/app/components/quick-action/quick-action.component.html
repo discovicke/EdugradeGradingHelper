@@ -16,14 +16,6 @@
     <main class="qa-content">
       @if (currentState === 'quickActionOverview' || forceOverview()) {
         <nav class="qa-options" aria-label="Menyval">
-          <button class="qa-option" [class.active]="currentState === 'editDirectoryView'" type="button" (click)="setState('showEditView')" [disabled]="!stateService.selectedFolderId()">
-            <svg class="qa-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            <span>Redigera mapp</span>
-          </button>
-          <button class="qa-option" [class.active]="currentState === 'deleteDirectoryView'" type="button" (click)="setState('showDeleteView')" [disabled]="!stateService.selectedFolderId()">
-            <svg class="qa-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-            <span>Radera mapp</span>
-          </button>
           <button class="qa-option" [class.active]="currentState === 'noteView'" type="button" (click)="setState('showNoteView')">
             <svg class="qa-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             <span>Skriv anteckning</span>
@@ -40,38 +32,6 @@
         </section>
       }
 
-       @if (currentState === 'editDirectoryView') {
-        <button class="icon-button qa-back-button" (click)="setState('showOverview')"> <- </button>
-        <section class="qa-panel" aria-label="Redigera mapp">
-          <h2 id="white-h2">Redigera mapp</h2>
-          <p>Ändra namnet på den valda mappen.</p>
-          <input
-            type="text"
-            placeholder="Nytt namn..."
-            #directoryName
-            (keyup.enter)="onEditSubmit(directoryName.value); directoryName.value = ''"
-          />
-          <button class="qa-action-btn" (click)="onEditSubmit(directoryName.value); directoryName.value = ''">Spara ändringar</button>
-        </section>
-      }
-
-      @if (currentState === 'deleteDirectoryView') {
-        <button class="icon-button qa-back-button" (click)="setState('showOverview')"> <- </button>
-        <section class="qa-panel" aria-label="Radera mapp">
-          <h2 id="white-h2">Radera mapp</h2>
-          <h3 id="grey-description">Är du säker på att du vill radera denna mapp?</h3>
-          <p>Detta går inte att ångra och alla filer i mappen kommer försvinna.</p>
-          <button class="qa-option" type="button" id="yes-button" (click)="onDeleteSubmit()">Ja, radera mappen</button>
-          <button class="qa-option" type="button" id="no-button" (click)="setState('showOverview')">Nej, avbryt</button>
-        </section>
-      }
-
-      @if (currentState === 'deletedInfoView') {
-        <button class="icon-button qa-back-button" (click)="setState('showOverview')"> <- </button>
-        <section class="qa-panel" aria-label="">
-          <h2 id="white-h2">Mappen är raderad!</h2>
-        </section>
-      }
     </main>
 
     <footer class="qa-footer" [class.qa-footer-hidden]="forceOverview()">Quick Actions</footer>

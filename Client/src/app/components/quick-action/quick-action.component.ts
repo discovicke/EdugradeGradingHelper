@@ -1,27 +1,17 @@
-import { Component, inject, input, output } from '@angular/core';
-import { PreviewStateService } from '../../services/preview-state.service';
+import { Component, input, output } from '@angular/core';
 import { TextNoteComponent } from '../text-note/text-note.component';
 
 export type activeMenuView =
   | 'quickActionOverview'
-  | 'editDirectoryView'
-  | 'deleteDirectoryView'
-  | 'deletedInfoView'
   | 'noteView'
 
 export type activeMenuAction =
   | 'showOverview'
-  | 'showEditView'
-  | 'showDeleteView'
-  | 'showDeletedInfoView'
   | 'showNoteView'
 
 
 const actionToState: Record<activeMenuAction, activeMenuView> = {
   showOverview: 'quickActionOverview',
-  showEditView: 'editDirectoryView',
-  showDeleteView: 'deleteDirectoryView',
-  showDeletedInfoView: 'deletedInfoView',
   showNoteView: 'noteView',
 };
 
@@ -32,8 +22,6 @@ const actionToState: Record<activeMenuAction, activeMenuView> = {
   styleUrl: './quick-action.component.scss',
 })
 export class Quickaction {
-  stateService = inject(PreviewStateService);
-
   isOpen = input.required<boolean>();
   forceOverview = input(false);
   readonly close = output<void>();
@@ -60,21 +48,4 @@ export class Quickaction {
     this.close.emit();
   }
 
-  onEditSubmit(dirName: string) {
-    if (!dirName) {
-      return;
-    }
-
-    console.log('Nu har vi ändrat filens namn till', dirName);
-  }
-
-  onDeleteSubmit() {
-
-    //TODO: Kolla vilken mapp vi befinner oss i - via state (när mappstrukturen funkar)
-    //TODO: Skicka anrop till apiService för att ta bort aktuell mapp.
-
-    console.log('Nu har du raderat mappen!');
-
-    this.setState('showDeletedInfoView');
-  }
 }
