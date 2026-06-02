@@ -179,8 +179,9 @@ button {
     }
 
     .plus-symbol {
-        font-size: 1.25rem;
-        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         color: #94a3b8;
         line-height: 1;
         user-select: none;
@@ -238,7 +239,7 @@ button {
     background: transparent;
     color: var(--cl-text-muted);
     border: none;
-    font-size: 1.35rem;
+    font-size: 1rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -257,6 +258,11 @@ button {
     &:active {
         background: #e0e0e0;
         color: #c60000;
+    }
+
+    svg {
+        width: 16px;
+        height: 16px;
     }
 }
 
@@ -330,5 +336,10 @@ button {
     &:active {
         background: #e0e0e0;
         color: #c60000;
+    }
+
+    svg {
+        width: 18px;
+        height: 18px;
     }
 }
