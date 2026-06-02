@@ -75,9 +75,9 @@
           <app-add-card class="grid-card" label="Ladda upp fil" (addClicked)="openFilePicker(filePicker)"></app-add-card>
           @for (file of fileView(); track file.id ?? (file.title + (file.createdAt ?? ''))) {
             @if (file.extension !== 'log') {
-              <button type="button" class="file-card-button" (click)="openFile(file)">
+              <div class="file-card-button" (click)="openFile(file)" role="button" tabindex="0">
                 <app-card class="is-interactive grid-card" [item]="file"></app-card>
-              </button>
+              </div>
             } @else {
               <app-card class="grid-card" [item]="file"></app-card>
             }
