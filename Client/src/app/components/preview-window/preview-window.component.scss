@@ -1,5 +1,7 @@
 :host {
-  --preview-radius: 12px;
+  --qa-primary: #004ac6;
+  --qa-on-primary: #ffffff;
+  --preview-radius: 16px;
 }
 
 .preview-backdrop {
@@ -9,21 +11,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
-  background: rgb(11 28 48 / 45%);
+  padding: 12px;
+  background: rgb(11 28 48 / 52%);
+  backdrop-filter: blur(2px);
 }
 
 .preview-modal {
-  width: min(100%, 1100px);
-  height: min(96dvh, 920px);
-  max-height: calc(100dvh - 16px);
+  width: min(100%, 1080px);
+  height: min(95dvh, 900px);
+  max-height: calc(100dvh - 24px);
   border-radius: var(--preview-radius);
   background: #fff;
-  color: var(--qa-on-primary);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 16%);
+  color: #0b1c30;
+  border: 1px solid #d8e1f2;
+  box-shadow: 0 20px 60px rgb(11 28 48 / 24%);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  animation: modal-enter 0.2s ease-out;
 }
 
 .preview-header,
@@ -43,15 +48,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  border-bottom: 1px solid #e6eaf2;
+  gap: 10px;
+  border-bottom: 1px solid #e0e8f7;
+  padding: 12px 14px;
 
   h3 {
     flex: 1;
     margin: 0;
     min-width: 0;
-    font-size: 0.95rem;
-    font-weight: 650;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--qa-primary);
     line-height: 1.2;
     text-align: center;
     overflow: hidden;
@@ -66,29 +73,78 @@
   z-index: 2;
 }
 
-.preview-action {
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  display: inline-flex;
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  font-size: 1.5rem;
+  cursor: pointer;
+  border-radius: 50%;
+  display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.1rem;
-  font-weight: 700;
+  color: #888;
   line-height: 1;
-  background: var(--qa-primary);
-  color: var(--qa-on-primary);
-  border: 1px solid var(--qa-outline-variant);
+  padding: 0;
+  flex-shrink: 0;
+
+  &:hover {
+    background: #f0f0f0;
+    color: #c60000;
+  }
+  &:active {
+    background: #e0e0e0;
+    color: #c60000;
+  }
+}
+
+.preview-download {
+  height: 36px;
+  border: 0;
   border-radius: 8px;
+  background: transparent;
+  color: #004ac6;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease, opacity 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+  flex-shrink: 0;
+
+  .download-icon {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+  }
+
+  .download-label {
+    line-height: 1;
+    white-space: nowrap;
+  }
 
   &:hover:not(:disabled) {
-    background: #e9f0ff;
+    background: #f0f0f0;
+    color: #0b1c30;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(0 74 198 / 20%);
+    background: #f0f0f0;
+  }
+
+  &:active:not(:disabled) {
+    background: #e0e0e0;
+    color: #0b1c30;
   }
 
   &:disabled {
-    opacity: 0.45;
+    opacity: 1;
+    color: #94a3b8;
     cursor: not-allowed;
   }
 }
@@ -122,7 +178,7 @@
 .preview-content {
   flex: 1;
   min-height: 0;
-  padding: 10px;
+  padding: 14px;
 }
 
 .preview-body--pdf {
@@ -142,7 +198,7 @@
 }
 
 .pdf-shell {
-  border: 1px solid #dde4f3;
+  border: 1px solid #d8e1f2;
   border-radius: 10px;
   overflow: hidden;
   background: #edf2fb;
@@ -161,12 +217,24 @@
   margin: 0;
   padding: 10px;
   border-radius: 8px;
-  border: 1px solid #e6eaf2;
+  border: 1px solid #d8e1f2;
   background: #f8faff;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   word-break: break-word;
   max-width: 100%;
+}
+
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @media (min-width: 768px) {
@@ -182,5 +250,14 @@
 @media (max-width: 640px) {
   .preview-header {
     padding: 6px 8px;
+  }
+
+  .preview-download {
+    height: 32px;
+    padding: 0 8px;
+
+    .download-label {
+      font-size: 0.8rem;
+    }
   }
 }

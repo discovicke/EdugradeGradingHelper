@@ -26,9 +26,6 @@
       </div>
     }
 
-
-
-
     <div class="content-area">
       <div class="top-controls">
         <div class="search-container"><app-searchbar (searchChange)="onSearch($event)"></app-searchbar></div>
@@ -65,6 +62,7 @@
               <app-card [item]="item"></app-card>
             </button>
           }
+        
         </div>
       </section>
 
@@ -75,9 +73,9 @@
           <app-add-card class="grid-card" label="Ladda upp fil" (addClicked)="openFilePicker(filePicker)"></app-add-card>
           @for (file of fileView(); track file.id ?? (file.title + (file.createdAt ?? ''))) {
             @if (file.extension !== 'log') {
-              <button type="button" class="file-card-button" (click)="openFile(file)">
+              <div class="file-card-button" (click)="openFile(file)" role="button" tabindex="0">
                 <app-card class="is-interactive grid-card" [item]="file"></app-card>
-              </button>
+              </div>
             } @else {
               <app-card class="grid-card" [item]="file"></app-card>
             }
@@ -132,7 +130,10 @@
   @if (isCreateFolderDialogOpen()) {
     <div class="create-folder-dialog-backdrop" (click)="closeCreateFolderDialog()"></div>
     <section class="create-folder-dialog" role="dialog" aria-modal="true" aria-label="Skapa mapp">
-      <h3>Skapa mapp</h3>
+      <header class="modal-header">
+        <h3>Skapa mapp</h3>
+        <button type="button" class="modal-close" aria-label="Stäng" (click)="closeCreateFolderDialog()">×</button>
+      </header>
       <p>Ange ett namn för din nya mapp.</p>
       <input
         #folderNameInput
@@ -146,7 +147,6 @@
         <p class="action-feedback action-feedback--error">{{ createFolderErrorMessage() }}</p>
       }
       <div class="create-folder-dialog-actions">
-        <button type="button" class="secondary" (click)="closeCreateFolderDialog()">Avbryt</button>
         <button type="button" class="primary" (click)="submitCreateFolder()">Skapa</button>
       </div>
     </section>
@@ -159,9 +159,4 @@
     </section>
   }
 
-  <app-preview-window [isOpen]="isPreviewOpen()" [fileName]="previewItem()?.title ?? ''"
-                      [fileExtension]="previewItem()?.extension ?? ''"
-                      [isLoading]="isLoadingPreview()" [previewUrl]="previewUrl()" [previewText]="previewText()"
-                      [errorMessage]="previewError()" [canPreview]="canPreviewCurrentFile()"
-                      (close)="closePreview()" (download)="downloadPreviewFile()"></app-preview-window>
 </div>

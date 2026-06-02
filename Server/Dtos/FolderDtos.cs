@@ -1,21 +1,16 @@
 namespace Server.Dtos;
 
-public record CreateFolderRequest(
-    string Name,
-    long? ParentId
-);
+public record CreateFolderRequest(string Name, long? ParentId);
 
-public record UpdateFolderRequest(
-    string? Name,
-    long? ParentId
-);
+public record UpdateFolderRequest(string? Name, long? ParentId);
 
 public record FolderResponse(
     long Id,
     string Name,
     DateTime CreatedAt,
     long? ParentId,
-    List<FolderResponse>? Children
+    List<FolderResponse>? Children,
+    bool? IsCompleted
 );
 
 public record FolderTreeNodeResponse(
@@ -24,8 +19,4 @@ public record FolderTreeNodeResponse(
     List<FolderTreeNodeResponse>? Children
 );
 
-public record FolderArchiveResult(
-    string FileName,
-    byte[] Content
-);
-
+public record FolderArchiveResult(string FileName, byte[] Content);

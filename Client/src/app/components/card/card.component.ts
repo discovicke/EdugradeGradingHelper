@@ -2,6 +2,8 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, computed, inject, inpu
 import { getIcon, IMAGE_EXTENSIONS, TEXT_EXTENSIONS } from './icon.constants';
 import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
 import { EditButtonComponent } from '../edit-button/edit-button.component';
+import { ChecklistInstance } from '../../models/checklist-instance-models';
+import { StatusMarkerComponent } from '../checklist/status-marker/status-marker.component';
 
 
 export type CardItemType = 'file' | 'folder' | 'checklist';
@@ -12,14 +14,18 @@ export interface CardItem {
   title: string;
   description?: string;
   fileSize?: string;
-  createdAt?: Date | string; // bara relevant när type === 'file'
+  createdAt?: Date | string;
   type: CardItemType;
-  extension?: string; // bara relevant när type === 'file'
+  extension?: string;
+  checklistInstance?: ChecklistInstance;
+  isCompleted?: boolean | null;
+  completedChecklistCount?: number;
+  totalChecklistCount?: number;
 }
 
 @Component({
   selector: 'app-card',
-  imports: [PreviewDatePipe,EditButtonComponent],
+  imports: [PreviewDatePipe, EditButtonComponent, StatusMarkerComponent],
   templateUrl: './card.component.html',
   styleUrl: './card.component.scss',
 })
@@ -49,6 +55,10 @@ export class Card implements AfterViewInit, OnDestroy {
 
   title = computed(() => this.item().title);
   description = computed(() => this.item().description);
+  checklistInstance = computed(() => this.item().checklistInstance);
+  isCompleted = computed(() => this.item().isCompleted);
+  completedChecklistCount = computed(() => this.item().completedChecklistCount);
+  totalChecklistCount = computed(() => this.item().totalChecklistCount);
   fileSize = computed(() => this.item().fileSize);
 
   // fallback om attribut saknas

@@ -17,6 +17,7 @@ public record UpdateChecklistInstanceRequest(
     string Name,
     bool IsCompleted,
     string[]? Comments,
+    long FolderId,
     List<CreateChecklistItemInstanceRequest>? NewItems,
     List<UpdateChecklistItemInstanceRequest>? ExistingItems
 );

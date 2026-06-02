@@ -2,12 +2,14 @@ using Backend.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Server.Endpoints;
+using Server.Helpers;
 using Server.Interfaces;
 using Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton<CancellationManager>();
 builder.Services.AddScoped<IFolderService, FolderService>();
 builder.Services.AddScoped<IFileService, FileService>();
 builder.Services.AddScoped<IChecklistService, ChecklistService>();
@@ -15,7 +17,7 @@ builder.Services.AddScoped<IChecklistInstanceService, ChecklistInstanceService>(
 builder.Services.AddAntiforgery();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite("Data Source=Infrastructure/app.db")
+    options.UseSqlite("Data Source=Infrastructure/app.db;Foreign Keys=True")
 );
 
 var app = builder.Build();
