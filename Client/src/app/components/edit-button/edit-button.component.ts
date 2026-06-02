@@ -11,6 +11,11 @@ import { CardItem } from '../card/card.component';
   imports: [CommonModule, LucideEllipsis, LucideX],
   templateUrl: './edit-button.component.html',
   styleUrl: './edit-button.component.scss',
+  host: {
+    '(click)': '$event.stopPropagation()',
+    '(mousedown)': '$event.stopPropagation()',
+    '(mouseup)': '$event.stopPropagation()'
+  }
 })
 export class EditButtonComponent implements OnDestroy {
   private static activeInstance: EditButtonComponent | null = null;
