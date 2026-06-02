@@ -1,6 +1,7 @@
 using Backend.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
+using Server.Helpers;
 using Server.Interfaces;
 using Server.Models;
 
@@ -9,7 +10,8 @@ namespace Server.Services;
 /// <summary>
 /// Service för CRUD-operationer på checklist-instanser.
 /// </summary>
-public class ChecklistInstanceService(AppDbContext dbContext) : IChecklistInstanceService
+public class ChecklistInstanceService(AppDbContext dbContext, CancellationManager cancellationManager)
+    : IChecklistInstanceService
 {
     /// <summary>
     /// Skapar en ny checklist-instans från en checklist-mall.
@@ -18,43 +20,48 @@ public class ChecklistInstanceService(AppDbContext dbContext) : IChecklistInstan
     /// <param name="request">Innehåller mall-ID och mapp-ID.</param>
     /// <returns>Den skapade instansen som <see cref="ChecklistInstanceResponse"/>.</returns>
     /// <exception cref="ArgumentException">Om mallen eller mappen inte hittas.</exception>
-    public async Task<ChecklistInstanceResponse?> CreateFromTemplateAsync(
+    public Task<ChecklistInstanceResponse?> CreateFromTemplateAsync(
         CreateChecklistInstanceRequest request
     )
     {
-        var template = await dbContext
-            .Checklists.Include(templates => templates.Items)
-            .FirstOrDefaultAsync(c => c.Id == request.ChecklistId);
+        return WithCancellationScopeAsync<ChecklistInstanceResponse?>(
+            $"create-instance:{request.ChecklistId}:{request.FolderId}",
+            async token =>
+            {
+                var template = await dbContext
+                    .Checklists.Include(templates => templates.Items)
+                    .FirstOrDefaultAsync(c => c.Id == request.ChecklistId, token);
 
-        if (template is null)
-            throw new ArgumentException("Checklist-mallen hittades inte.");
+                if (template is null)
+                    throw new ArgumentException("Checklist-mallen hittades inte.");
 
-        if (!await dbContext.Items.AnyAsync(i => i.Id == request.FolderId))
-            throw new ArgumentException("Mappen hittades inte.");
+                if (!await dbContext.Items.AnyAsync(i => i.Id == request.FolderId, token))
+                    throw new ArgumentException("Mappen hittades inte.");
 
-        var newInstance = new ChecklistInstance
-        {
-            Name = template.Name,
-            IsCompleted = false,
-            Comments = [],
-            FolderId = request.FolderId,
-            CreatedAt = DateTime.UtcNow,
-            EditedAt = DateTime.UtcNow,
-            ItemInstances = template
-                .Items.Select(item => new ChecklistItemInstance
+                var newInstance = new ChecklistInstance
                 {
-                    Name = item.Name,
+                    Name = template.Name,
                     IsCompleted = false,
                     Comments = [],
-                })
-                .ToList(),
-        };
+                    FolderId = request.FolderId,
+                    CreatedAt = DateTime.UtcNow,
+                    EditedAt = DateTime.UtcNow,
+                    ItemInstances = template
+                        .Items.Select(item => new ChecklistItemInstance
+                        {
+                            Name = item.Name,
+                            IsCompleted = false,
+                            Comments = [],
+                        })
+                        .ToList(),
+                };
 
-        // Spara den nya instansen i databasen
-        dbContext.ChecklistInstances.Add(newInstance);
-        await dbContext.SaveChangesAsync();
+                dbContext.ChecklistInstances.Add(newInstance);
+                await dbContext.SaveChangesAsync(token);
 
-        return MapToResponse(newInstance);
+                return MapToResponse(newInstance);
+            }
+        );
     }
 
     /// <summary>
@@ -63,16 +70,25 @@ public class ChecklistInstanceService(AppDbContext dbContext) : IChecklistInstan
     /// </summary>
     /// <param name="id">Instansens unika ID.</param>
     /// <returns><c>true</c> om borttagningen lyckades, <c>false</c> om instansen inte hittades.</returns>
-    public async Task<bool> DeleteAsync(long id)
+    public Task<bool> DeleteAsync(long id)
     {
-        var instance = await dbContext.ChecklistInstances.FindAsync(id);
+        return WithCancellationScopeAsync(
+            $"delete-instance:{id}",
+            async token =>
+            {
+                var instance = await dbContext.ChecklistInstances.FirstOrDefaultAsync(
+                    ci => ci.Id == id,
+                    token
+                );
 
-        if (instance is null)
-            return false;
+                if (instance is null)
+                    return false;
 
-        dbContext.ChecklistInstances.Remove(instance);
-        await dbContext.SaveChangesAsync();
-        return true;
+                dbContext.ChecklistInstances.Remove(instance);
+                await dbContext.SaveChangesAsync(token);
+                return true;
+            }
+        );
     }
 
     /// <summary>
@@ -80,16 +96,22 @@ public class ChecklistInstanceService(AppDbContext dbContext) : IChecklistInstan
     /// </summary>
     /// <param name="id">Instansens unika ID.</param>
     /// <returns><see cref="ChecklistInstanceResponse"/> om funnen, annars <c>null</c>.</returns>
-    public async Task<ChecklistInstanceResponse?> GetByIdAsync(long id)
+    public Task<ChecklistInstanceResponse?> GetByIdAsync(long id)
     {
-        var instance = await dbContext
-            .ChecklistInstances.Include(ci => ci.ItemInstances)
-            .FirstOrDefaultAsync(ci => ci.Id == id);
+        return WithCancellationScopeAsync(
+            $"get-instance:{id}",
+            async token =>
+            {
+                var instance = await dbContext
+                    .ChecklistInstances.Include(ci => ci.ItemInstances)
+                    .FirstOrDefaultAsync(ci => ci.Id == id, token);
 
-        if (instance is null)
-            return null;
+                if (instance is null)
+                    return null;
 
-        return MapToResponse(instance);
+                return MapToResponse(instance);
+            }
+        );
     }
 
     /// <summary>
@@ -97,14 +119,20 @@ public class ChecklistInstanceService(AppDbContext dbContext) : IChecklistInstan
     /// </summary>
     /// <param name="folderId">Mappens unika ID.</param>
     /// <returns>En lista med <see cref="ChecklistInstanceResponse"/>.</returns>
-    public async Task<List<ChecklistInstanceResponse>> GetByFolderAsync(long folderId)
+    public Task<List<ChecklistInstanceResponse>> GetByFolderAsync(long folderId)
     {
-        var instances = await dbContext
-            .ChecklistInstances.Include(ci => ci.ItemInstances)
-            .Where(ci => ci.FolderId == folderId)
-            .ToListAsync();
+        return WithCancellationScopeAsync(
+            $"get-instances-by-folder:{folderId}",
+            async token =>
+            {
+                var instances = await dbContext
+                    .ChecklistInstances.Include(ci => ci.ItemInstances)
+                    .Where(ci => ci.FolderId == folderId)
+                    .ToListAsync(token);
 
-        return instances.Select(MapToResponse).ToList();
+                return instances.Select(MapToResponse).ToList();
+            }
+        );
     }
 
     /// <summary>
@@ -115,68 +143,88 @@ public class ChecklistInstanceService(AppDbContext dbContext) : IChecklistInstan
     /// <param name="id">Instansens unika ID.</param>
     /// <param name="request">Data för uppdatering.</param>
     /// <returns>Den uppdaterade instansen som <see cref="ChecklistInstanceResponse"/>, eller <c>null</c> om instansen inte hittades.</returns>
-    public async Task<ChecklistInstanceResponse?> UpdateAsync(
+    public Task<ChecklistInstanceResponse?> UpdateAsync(
         long id,
         UpdateChecklistInstanceRequest request
     )
     {
-        var instance = await dbContext
-            .ChecklistInstances.Include(ci => ci.ItemInstances)
-            .FirstOrDefaultAsync(ci => ci.Id == id);
-
-        if (instance is null)
-            return null;
-
-        instance.Name = request.Name;
-        instance.IsCompleted = request.IsCompleted;
-        instance.Comments = request.Comments ?? [];
-        instance.EditedAt = DateTime.UtcNow;
-
-        // Hämta alla befintliga Idn från requesten
-        var incomingIds = request.ExistingItems?.Select(i => i.Id).ToHashSet() ?? [];
-
-        // Ta bort items som inte längre finns i requesten
-        var toRemove = instance.ItemInstances.Where(i => !incomingIds.Contains(i.Id)).ToList();
-        foreach (var remove in toRemove)
-        {
-            instance.ItemInstances.Remove(remove);
-        }
-
-        // Uppdatera befintliga items
-        if (request.ExistingItems is not null)
-        {
-            foreach (var updatedItem in request.ExistingItems)
+        return WithCancellationScopeAsync(
+            $"update-instance:{id}",
+            async token =>
             {
-                var existing = instance.ItemInstances.FirstOrDefault(i => i.Id == updatedItem.Id);
-                if (existing is not null)
+                var instance = await dbContext
+                    .ChecklistInstances.Include(ci => ci.ItemInstances)
+                    .FirstOrDefaultAsync(ci => ci.Id == id, token);
+
+                if (instance is null)
+                    return null;
+
+                instance.Name = request.Name;
+                instance.IsCompleted = request.IsCompleted;
+                instance.Comments = request.Comments ?? [];
+                instance.EditedAt = DateTime.UtcNow;
+
+                var incomingIds = request.ExistingItems?.Select(i => i.Id).ToHashSet() ?? [];
+
+                var toRemove = instance.ItemInstances.Where(i => !incomingIds.Contains(i.Id)).ToList();
+                foreach (var remove in toRemove)
                 {
-                    existing.Name = updatedItem.Name;
-                    existing.IsCompleted = updatedItem.IsCompleted;
-                    existing.Comments = updatedItem.Comments ?? [];
-                    existing.EditedAt = DateTime.UtcNow;
+                    instance.ItemInstances.Remove(remove);
                 }
-            }
-        }
 
-        // Lägg till nya items
-        if (request.NewItems is not null)
-        {
-            foreach (var newItem in request.NewItems)
-            {
-                instance.ItemInstances.Add(
-                    new ChecklistItemInstance
+                if (request.ExistingItems is not null)
+                {
+                    foreach (var updatedItem in request.ExistingItems)
                     {
-                        Name = newItem.Name,
-                        IsCompleted = newItem.IsCompleted,
-                        Comments = newItem.Comments ?? [],
+                        var existing = instance.ItemInstances.FirstOrDefault(i => i.Id == updatedItem.Id);
+                        if (existing is not null)
+                        {
+                            existing.Name = updatedItem.Name;
+                            existing.IsCompleted = updatedItem.IsCompleted;
+                            existing.Comments = updatedItem.Comments ?? [];
+                            existing.EditedAt = DateTime.UtcNow;
+                        }
                     }
-                );
+                }
+
+                if (request.NewItems is not null)
+                {
+                    foreach (var newItem in request.NewItems)
+                    {
+                        instance.ItemInstances.Add(
+                            new ChecklistItemInstance
+                            {
+                                Name = newItem.Name,
+                                IsCompleted = newItem.IsCompleted,
+                                Comments = newItem.Comments ?? [],
+                            }
+                        );
+                    }
+                }
+
+                await dbContext.SaveChangesAsync(token);
+
+                return MapToResponse(instance);
             }
+        );
+    }
+
+    private async Task<T> WithCancellationScopeAsync<T>(
+        string key,
+        Func<CancellationToken, Task<T>> operation
+    )
+    {
+        var normalizedKey = $"{nameof(ChecklistInstanceService)}:{key}";
+        var token = await cancellationManager.GetTokenAsync(normalizedKey);
+
+        try
+        {
+            return await operation(token);
         }
-
-        await dbContext.SaveChangesAsync();
-
-        return MapToResponse(instance);
+        finally
+        {
+            await cancellationManager.CancelAsync(normalizedKey);
+        }
     }
 
     /// <summary>
