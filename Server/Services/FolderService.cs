@@ -10,213 +10,329 @@ using ArchiveNode = Server.Helpers.FolderArchiveBuilderHelper.ArchiveNode;
 
 namespace Server.Services;
 
-public class FolderService(AppDbContext dbContext) : IFolderService
+public class FolderService(AppDbContext dbContext, CancellationManager cancellationManager)
+    : IFolderService
 {
     private const int FolderTreeDepth = 2;
     private const int ChildrenTreeDepth = 1;
 
-    public async Task<FolderResponse> CreateFolderAsync(CreateFolderRequest request)
+    public Task<FolderResponse> CreateFolderAsync(CreateFolderRequest request)
     {
-        try
-        {
-            // Kolla om namnet redan finns i samma parent-mapp
-            var folderExists = await dbContext.Items.AnyAsync(i =>
-                i.ParentId == request.ParentId
-                && i.Name.ToLower() == request.Name.ToLower()
-                && !i.IsFile
-            );
-
-            if (folderExists)
+        return WithCancellationScopeAsync(
+            $"create-folder:{request.ParentId}:{request.Name}",
+            async token =>
             {
-                throw new InvalidOperationException(
-                    $"En mapp med namnet '{request.Name}' finns redan på denna plats."
-                );
+                try
+                {
+                    var folderExists = await dbContext.Items.AnyAsync(i =>
+                        i.ParentId == request.ParentId
+                        && i.Name.ToLower() == request.Name.ToLower()
+                        && !i.IsFile,
+                        token
+                    );
+
+                    if (folderExists)
+                    {
+                        throw new InvalidOperationException(
+                            $"En mapp med namnet '{request.Name}' finns redan på denna plats."
+                        );
+                    }
+
+                    var item = new Item
+                    {
+                        Name = request.Name,
+                        IsFile = false,
+                        ParentId = request.ParentId,
+                        CreatedAt = DateTime.UtcNow,
+                    };
+
+                    dbContext.Items.Add(item);
+                    await dbContext.SaveChangesAsync(token);
+
+                    await dbContext.SaveChangesAsync(token);
+
+                    var response = await GetFolderCoreAsync(item.Id, token);
+                    return response!;
+                }
+                catch (InvalidOperationException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException(
+                        "Ett oväntat fel uppstod när mappen skulle skapas.",
+                        ex
+                    );
+                }
             }
-
-            // Skapa mappen i minnet
-            var item = new Item
-            {
-                Name = request.Name,
-                IsFile = false,
-                ParentId = request.ParentId,
-                CreatedAt = DateTime.UtcNow,
-            };
-
-            // Lägg till och spara första gången för att få ett databas-genererat ID
-            dbContext.Items.Add(item);
-            await dbContext.SaveChangesAsync();
-
-            // Bygg Path baserat på det nya ID't
-            // item.Path = await PathHelper.BuildPathAsync(item.ParentId, item.Id, dbContext);
-
-            // Spara till databasen
-            await dbContext.SaveChangesAsync();
-
-            // Hämta och returnera FolderResponse
-            var response = await GetFolderAsync(item.Id);
-            return response!;
-        }
-        catch (InvalidOperationException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException(
-                "Ett oväntat fel uppstod när mappen skulle skapas.",
-                ex
-            );
-        }
+        );
     }
 
-    public async Task<FolderResponse?> GetFolderAsync(long id)
+    public Task<FolderResponse?> GetFolderAsync(long id)
     {
-        var root = await GetFolderProjectionByIdAsync(id);
+        return WithCancellationScopeAsync($"get-folder:{id}", token => GetFolderCoreAsync(id, token));
+    }
+
+    public Task<List<FolderResponse>> GetFolderChildrenAsync(long parentId)
+    {
+        return WithCancellationScopeAsync(
+            $"get-folder-children:{parentId}",
+            async token =>
+            {
+                var parentExists = await dbContext
+                    .Items.AsNoTracking()
+                    .AnyAsync(i => i.Id == parentId && !i.IsFile, token);
+
+                if (!parentExists)
+                    return [];
+
+                var directChildren = await GetChildFolderProjectionsAsync(parentId, token);
+                var result = new List<FolderResponse>(directChildren.Count);
+
+                foreach (var child in directChildren)
+                {
+                    var mappedChild = await BuildFolderResponseAsync(
+                        child,
+                        ChildrenTreeDepth,
+                        token
+                    );
+                    result.Add(mappedChild);
+                }
+
+                return result;
+            }
+        );
+    }
+
+    public Task<List<FolderResponse>> GetRootFoldersAsync()
+    {
+        return WithCancellationScopeAsync(
+            "get-root-folders",
+            async token =>
+            {
+                var roots = await dbContext
+                    .Items.AsNoTracking()
+                    .Where(i => i.ParentId == null && !i.IsFile)
+                    .OrderBy(i => i.Name)
+                    .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
+                    .ToListAsync(token);
+
+                var result = new List<FolderResponse>(roots.Count);
+
+                foreach (var root in roots)
+                {
+                    var mappedRoot = await BuildFolderResponseAsync(root, ChildrenTreeDepth, token);
+                    result.Add(mappedRoot);
+                }
+
+                return result;
+            }
+        );
+    }
+
+    public Task<FolderTreeNodeResponse?> GetFolderTreeAsync(long id)
+    {
+        return WithCancellationScopeAsync(
+            $"get-folder-tree:{id}",
+            async token =>
+            {
+                var rootNode = await BuildArchiveTreeAsync(id, token);
+                return rootNode is null ? null : MapTreeNode(rootNode);
+            }
+        );
+    }
+
+    public Task<FolderArchiveResult> CreateRootArchiveAsync()
+    {
+        return WithCancellationScopeAsync(
+            "create-root-archive",
+            async token =>
+            {
+                var rootNode = await BuildArchiveTreeByParentIdAsync("root", null, token);
+                return await CreateArchiveFromNodeAsync(rootNode, token);
+            }
+        );
+    }
+
+    public Task<FolderArchiveResult> CreateFolderArchiveAsync(long id)
+    {
+        return WithCancellationScopeAsync(
+            $"create-folder-archive:{id}",
+            async token =>
+            {
+                var rootNode = await BuildArchiveTreeAsync(id, token);
+                if (rootNode is null)
+                    throw new KeyNotFoundException("Mappen hittades inte.");
+
+                return await CreateArchiveFromNodeAsync(rootNode, token);
+            }
+        );
+    }
+
+    public Task<List<FolderResponse>> GetSiblingFoldersAsync(long id)
+    {
+        return WithCancellationScopeAsync(
+            $"get-siblings:{id}",
+            async token =>
+            {
+                var currentFolder = await dbContext
+                    .Items.AsNoTracking()
+                    .Where(i => i.Id == id && !i.IsFile)
+                    .Select(i => new { i.Id, i.ParentId })
+                    .FirstOrDefaultAsync(token);
+
+                if (currentFolder is null)
+                    throw new KeyNotFoundException("Mappen hittades inte.");
+
+                var siblingRows = await dbContext
+                    .Items.AsNoTracking()
+                    .Where(i => !i.IsFile && i.ParentId == currentFolder.ParentId && i.Id != id)
+                    .OrderBy(i => i.Name)
+                    .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
+                    .ToListAsync(token);
+
+                return siblingRows
+                    .Select(sibling => new FolderResponse(
+                        sibling.Id,
+                        sibling.Name,
+                        sibling.CreatedAt,
+                        sibling.ParentId,
+                        []
+                    ))
+                    .ToList();
+            }
+        );
+    }
+
+    public Task<FolderResponse?> UpdateFolderAsync(long id, UpdateFolderRequest request)
+    {
+        return WithCancellationScopeAsync(
+            $"update-folder:{id}",
+            async token =>
+            {
+                var item = await GetFolderEntityAsync(id, token);
+                if (item is null)
+                    return null;
+
+                ApplyNameUpdate(item, request);
+                await ApplyParentUpdateAsync(item, request);
+
+                await dbContext.SaveChangesAsync(token);
+
+                return await GetFolderCoreAsync(id, token);
+            }
+        );
+    }
+
+    public Task<bool> DeleteFolderAsync(long id)
+    {
+        return WithCancellationScopeAsync(
+            $"delete-folder:{id}",
+            async token =>
+            {
+                try
+                {
+                    var deleted = await dbContext
+                        .Items
+                        .Where(i => i.Id == id && !i.IsFile)
+                        .ExecuteDeleteAsync(token);
+
+                    return deleted > 0;
+                }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException(
+                        $"Ett fel uppstod vid radering av mapp {id}.",
+                        ex
+                    );
+                }
+            }
+        );
+    }
+
+    public Task<List<FolderResponse>> GetSearchScopeFoldersAsync(long? folderId)
+    {
+        return WithCancellationScopeAsync(
+            $"search-scope-folders:{folderId?.ToString() ?? "root"}",
+            async token =>
+            {
+                if (folderId is null)
+                {
+                    return await dbContext
+                        .Items.AsNoTracking()
+                        .Where(i => !i.IsFile)
+                        .OrderBy(i => i.Name)
+                        .Select(i => new FolderResponse(
+                            i.Id,
+                            i.Name,
+                            i.CreatedAt,
+                            i.ParentId,
+                            new List<FolderResponse>()
+                        ))
+                        .ToListAsync(token);
+                }
+
+                var descendantIds = await dbContext
+                    .Database.SqlQuery<long>(
+                        $"""
+                        WITH RECURSIVE Descendants(Id, ParentId) AS (
+                            SELECT Id, ParentId FROM Items WHERE Id = {folderId} AND IsFile = 0
+                            UNION ALL
+                            SELECT i.Id, i.ParentId FROM Items i
+                            INNER JOIN Descendants d ON i.ParentId = d.Id
+                            WHERE i.IsFile = 0
+                        )
+                        SELECT Id FROM Descendants WHERE Id != {folderId}
+                        """
+                    )
+                    .ToListAsync(token);
+
+                return await dbContext
+                    .Items.AsNoTracking()
+                    .Where(i => descendantIds.Contains(i.Id))
+                    .OrderBy(i => i.Name)
+                    .Select(i => new FolderResponse(
+                        i.Id,
+                        i.Name,
+                        i.CreatedAt,
+                        i.ParentId,
+                        new List<FolderResponse>()
+                    ))
+                    .ToListAsync(token);
+            }
+        );
+    }
+
+    private async Task<FolderResponse?> GetFolderCoreAsync(long id, CancellationToken cancellationToken)
+    {
+        var root = await GetFolderProjectionByIdAsync(id, cancellationToken);
         if (root is null)
             return null;
 
-        return await BuildFolderResponseAsync(root, FolderTreeDepth);
-    }
-
-    public async Task<List<FolderResponse>> GetFolderChildrenAsync(long parentId)
-    {
-        var parentExists = await dbContext
-            .Items.AsNoTracking()
-            .AnyAsync(i => i.Id == parentId && !i.IsFile);
-
-        if (!parentExists)
-            return [];
-
-        var directChildren = await GetChildFolderProjectionsAsync(parentId);
-        var result = new List<FolderResponse>(directChildren.Count);
-
-        foreach (var child in directChildren)
-        {
-            var mappedChild = await BuildFolderResponseAsync(child, ChildrenTreeDepth);
-            result.Add(mappedChild);
-        }
-
-        return result;
-    }
-
-    public async Task<List<FolderResponse>> GetRootFoldersAsync()
-    {
-        var roots = await dbContext
-            .Items.AsNoTracking()
-            .Where(i => i.ParentId == null && !i.IsFile)
-            .OrderBy(i => i.Name)
-            .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
-            .ToListAsync();
-
-        var result = new List<FolderResponse>(roots.Count);
-
-        foreach (var root in roots)
-        {
-            // Inkludera en barn-nivå av kortbeskrivningar i root view
-            var mappedRoot = await BuildFolderResponseAsync(root, ChildrenTreeDepth);
-            result.Add(mappedRoot);
-        }
-
-        return result;
-    }
-
-    public async Task<FolderTreeNodeResponse?> GetFolderTreeAsync(long id)
-    {
-        var rootNode = await BuildArchiveTreeAsync(id);
-        return rootNode is null ? null : MapTreeNode(rootNode);
-    }
-
-    public async Task<FolderArchiveResult> CreateRootArchiveAsync()
-    {
-        var rootNode = await BuildArchiveTreeByParentIdAsync("root", null);
-        return await CreateArchiveFromNodeAsync(rootNode);
-    }
-
-    public async Task<FolderArchiveResult> CreateFolderArchiveAsync(long id)
-    {
-        var rootNode = await BuildArchiveTreeAsync(id);
-        if (rootNode is null)
-            throw new KeyNotFoundException("Mappen hittades inte.");
-
-        return await CreateArchiveFromNodeAsync(rootNode);
-    }
-
-    public async Task<List<FolderResponse>> GetSiblingFoldersAsync(long id)
-    {
-        var currentFolder = await dbContext
-            .Items.AsNoTracking()
-            .Where(i => i.Id == id && !i.IsFile)
-            .Select(i => new { i.Id, i.ParentId })
-            .FirstOrDefaultAsync();
-
-        if (currentFolder is null)
-            throw new KeyNotFoundException("Mappen hittades inte.");
-
-        var siblingRows = await dbContext
-            .Items.AsNoTracking()
-            .Where(i => !i.IsFile && i.ParentId == currentFolder.ParentId && i.Id != id)
-            .OrderBy(i => i.Name)
-            .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
-            .ToListAsync();
-
-        return siblingRows
-            .Select(sibling => new FolderResponse(
-                sibling.Id,
-                sibling.Name,
-                sibling.CreatedAt,
-                sibling.ParentId,
-                []
-            ))
-            .ToList();
-    }
-
-    public async Task<FolderResponse?> UpdateFolderAsync(long id, UpdateFolderRequest request)
-    {
-        var item = await GetFolderEntityAsync(id);
-        if (item is null)
-            return null;
-
-        ApplyNameUpdate(item, request);
-        await ApplyParentUpdateAsync(item, request);
-
-        await dbContext.SaveChangesAsync();
-
-        return await GetFolderAsync(id);
-    }
-
-    public async Task<bool> DeleteFolderAsync(long id)
-    {
-        try
-        {
-            var deleted = await dbContext
-                .Items
-                .Where(i => i.Id == id && !i.IsFile)
-                .ExecuteDeleteAsync();
-            
-            //.ExecuteDeleteAsync() returnerar heltal = hur många rader som tagits bort. > 0 => sant att något raderats 
-            return deleted > 0;
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException($"Ett fel uppstod vid radering av mapp {id}.", ex);
-        }
+        return await BuildFolderResponseAsync(root, FolderTreeDepth, cancellationToken);
     }
 
     private async Task<FolderResponse> BuildFolderResponseAsync(
         FolderProjection folder,
-        int remainingDepth
+        int remainingDepth,
+        CancellationToken cancellationToken
     )
     {
         List<FolderResponse> children = [];
 
         if (remainingDepth > 0)
         {
-            var childProjections = await GetChildFolderProjectionsAsync(folder.Id);
+            var childProjections = await GetChildFolderProjectionsAsync(folder.Id, cancellationToken);
             children = new List<FolderResponse>(childProjections.Count);
 
             foreach (var child in childProjections)
             {
-                var childResponse = await BuildFolderResponseAsync(child, remainingDepth - 1);
+                var childResponse = await BuildFolderResponseAsync(
+                    child,
+                    remainingDepth - 1,
+                    cancellationToken
+                );
                 children.Add(childResponse);
             }
         }
@@ -230,21 +346,28 @@ public class FolderService(AppDbContext dbContext) : IFolderService
         );
     }
 
-    private async Task<ArchiveNode?> BuildArchiveTreeAsync(long rootFolderId)
+    private async Task<ArchiveNode?> BuildArchiveTreeAsync(
+        long rootFolderId,
+        CancellationToken cancellationToken
+    )
     {
         var rootFolder = await dbContext
             .Items.AsNoTracking()
             .Where(i => i.Id == rootFolderId && !i.IsFile)
             .Select(i => new ArchiveItemProjection(i.Id, i.Name, i.IsFile, i.ContentPath, i.CreatedAt))
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(cancellationToken);
 
         if (rootFolder is null)
             return null;
 
-        return await BuildArchiveTreeRecursiveAsync(rootFolder);
+        return await BuildArchiveTreeRecursiveAsync(rootFolder, cancellationToken);
     }
 
-    private async Task<ArchiveNode> BuildArchiveTreeByParentIdAsync(string rootName, long? parentId)
+    private async Task<ArchiveNode> BuildArchiveTreeByParentIdAsync(
+        string rootName,
+        long? parentId,
+        CancellationToken cancellationToken
+    )
     {
         var rootChildren = await dbContext
             .Items.AsNoTracking()
@@ -252,24 +375,28 @@ public class FolderService(AppDbContext dbContext) : IFolderService
             .OrderBy(i => i.IsFile)
             .ThenBy(i => i.Name)
             .Select(i => new ArchiveItemProjection(i.Id, i.Name, i.IsFile, i.ContentPath, i.CreatedAt))
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         var mappedChildren = new List<ArchiveNode>(rootChildren.Count);
         foreach (var child in rootChildren)
         {
-            var mappedChild = await BuildArchiveTreeRecursiveAsync(child);
+            var mappedChild = await BuildArchiveTreeRecursiveAsync(child, cancellationToken);
             mappedChildren.Add(mappedChild);
         }
 
         return new ArchiveNode(rootName, false, null, DateTime.UtcNow, mappedChildren, []);
     }
 
-    private async Task<FolderArchiveResult> CreateArchiveFromNodeAsync(ArchiveNode rootNode)
+    private async Task<FolderArchiveResult> CreateArchiveFromNodeAsync(
+        ArchiveNode rootNode,
+        CancellationToken cancellationToken
+    )
     {
         var safeRootName = FolderArchiveBuilderHelper.SanitizeEntrySegment(rootNode.Name);
         var archiveContent = await FolderArchiveBuilderHelper.CreateArchiveContentAsync(
             rootNode,
-            safeRootName
+            safeRootName,
+            cancellationToken
         );
 
         return new FolderArchiveResult(
@@ -278,7 +405,10 @@ public class FolderService(AppDbContext dbContext) : IFolderService
         );
     }
 
-    private async Task<ArchiveNode> BuildArchiveTreeRecursiveAsync(ArchiveItemProjection node)
+    private async Task<ArchiveNode> BuildArchiveTreeRecursiveAsync(
+        ArchiveItemProjection node,
+        CancellationToken cancellationToken
+    )
     {
         if (node.IsFile)
         {
@@ -291,16 +421,19 @@ public class FolderService(AppDbContext dbContext) : IFolderService
             .OrderBy(i => i.IsFile)
             .ThenBy(i => i.Name)
             .Select(i => new ArchiveItemProjection(i.Id, i.Name, i.IsFile, i.ContentPath, i.CreatedAt))
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         var mappedChildren = new List<ArchiveNode>(children.Count);
         foreach (var child in children)
         {
-            var mappedChild = await BuildArchiveTreeRecursiveAsync(child);
+            var mappedChild = await BuildArchiveTreeRecursiveAsync(child, cancellationToken);
             mappedChildren.Add(mappedChild);
         }
 
-        var checklistInstances = await GetChecklistArchiveProjectionsForFolderAsync(node.Id);
+        var checklistInstances = await GetChecklistArchiveProjectionsForFolderAsync(
+            node.Id,
+            cancellationToken
+        );
         var mappedChecklists = checklistInstances
             .Select(MapChecklistProjectionToPrint)
             .ToList();
@@ -320,9 +453,9 @@ public class FolderService(AppDbContext dbContext) : IFolderService
     }
 
 
-    private Task<Item?> GetFolderEntityAsync(long id)
+    private Task<Item?> GetFolderEntityAsync(long id, CancellationToken cancellationToken)
     {
-        return dbContext.Items.FirstOrDefaultAsync(i => i.Id == id && !i.IsFile);
+        return dbContext.Items.FirstOrDefaultAsync(i => i.Id == id && !i.IsFile, cancellationToken);
     }
 
     private static void ApplyNameUpdate(Item item, UpdateFolderRequest request)
@@ -331,36 +464,43 @@ public class FolderService(AppDbContext dbContext) : IFolderService
             item.Name = request.Name;
     }
 
-    private async Task ApplyParentUpdateAsync(Item item, UpdateFolderRequest request)
+    private static Task ApplyParentUpdateAsync(Item item, UpdateFolderRequest request)
     {
         if (!request.ParentId.HasValue || request.ParentId.Value == item.ParentId)
-            return;
+            return Task.CompletedTask;
 
         item.ParentId = request.ParentId.Value;
-        // item.Path = await PathHelper.BuildPathAsync(item.ParentId, item.Id, dbContext);
+        return Task.CompletedTask;
     }
 
-    private Task<FolderProjection?> GetFolderProjectionByIdAsync(long id)
+    private Task<FolderProjection?> GetFolderProjectionByIdAsync(
+        long id,
+        CancellationToken cancellationToken
+    )
     {
         return dbContext
             .Items.AsNoTracking()
             .Where(i => i.Id == id && !i.IsFile)
             .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
-    private Task<List<FolderProjection>> GetChildFolderProjectionsAsync(long parentId)
+    private Task<List<FolderProjection>> GetChildFolderProjectionsAsync(
+        long parentId,
+        CancellationToken cancellationToken
+    )
     {
         return dbContext
             .Items.AsNoTracking()
             .Where(i => i.ParentId == parentId && !i.IsFile)
             .OrderBy(i => i.Name)
             .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
     private async Task<List<ChecklistArchiveProjection>> GetChecklistArchiveProjectionsForFolderAsync(
-        long folderId
+        long folderId,
+        CancellationToken cancellationToken
     )
     {
         var instances = await dbContext
@@ -369,7 +509,7 @@ public class FolderService(AppDbContext dbContext) : IFolderService
             .Include(ci => ci.ItemInstances)
             .OrderBy(ci => ci.Name)
             .ThenBy(ci => ci.CreatedAt)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return instances
             .Select(ci => new ChecklistArchiveProjection(
@@ -447,13 +587,25 @@ public class FolderService(AppDbContext dbContext) : IFolderService
         return result;
     }
 
-    private sealed record FolderProjection(
-        long Id,
-        string Name,
-        DateTime CreatedAt,
-        long? ParentId
-    );
+    private async Task<T> WithCancellationScopeAsync<T>(
+        string key,
+        Func<CancellationToken, Task<T>> operation
+    )
+    {
+        var normalizedKey = $"{nameof(FolderService)}:{key}";
+        var token = await cancellationManager.GetTokenAsync(normalizedKey);
 
+        try
+        {
+            return await operation(token);
+        }
+        finally
+        {
+            await cancellationManager.CancelAsync(normalizedKey);
+        }
+    }
+
+    private sealed record FolderProjection(long Id, string Name, DateTime CreatedAt, long? ParentId);
     private sealed record ArchiveItemProjection(
         long Id,
         string Name,
@@ -474,41 +626,5 @@ public class FolderService(AppDbContext dbContext) : IFolderService
         bool IsCompleted,
         string[] Comments
     );
-
-
-public async Task<List<FolderResponse>> GetSearchScopeFoldersAsync(long? folderId)
-{
-    if (folderId is null)
-    {
-        // Root: Hämta alla mappar
-        return await dbContext.Items
-            .AsNoTracking()
-            .Where(i => !i.IsFile)
-            .OrderBy(i => i.Name)
-            .Select(i => new FolderResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, new List<FolderResponse>()))
-            .ToListAsync();
-    }
-
-    // CTE för att hämta alla mappar nedåt i trädet
-    var descendantIds = await dbContext.Database.SqlQuery<long>($"""
-        WITH RECURSIVE Descendants(Id, ParentId) AS (
-            SELECT Id, ParentId FROM Items WHERE Id = {folderId} AND IsFile = 0
-            UNION ALL
-            SELECT i.Id, i.ParentId FROM Items i
-            INNER JOIN Descendants d ON i.ParentId = d.Id
-            WHERE i.IsFile = 0
-        )
-        SELECT Id FROM Descendants WHERE Id != {folderId}
-        """)
-        .ToListAsync();
-
-    return await dbContext.Items
-        .AsNoTracking()
-        .Where(i => descendantIds.Contains(i.Id))
-        .OrderBy(i => i.Name)
-        .Select(i => new FolderResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, new List<FolderResponse>()))
-        .ToListAsync();
-}
-
 
 }
