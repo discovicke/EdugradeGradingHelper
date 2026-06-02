@@ -164,7 +164,7 @@ public class FileService(AppDbContext dbContext) : IFileService
             .Where(i => i.IsFile && i.ParentId.HasValue && relevantFolderIds.Contains(i.ParentId.Value))
             .OrderBy(i => i.ParentId)
             .ThenBy(i => i.Name)
-            .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath))
+            .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath, i.Parent != null ? i.Parent.Name : null))
             .ToListAsync();
 
         return files;
