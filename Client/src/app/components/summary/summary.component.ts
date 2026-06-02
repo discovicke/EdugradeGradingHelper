@@ -3,6 +3,7 @@ import { ApiService, ServerFile } from '../../services/api.service';
 import { Card, CardItem } from '../card/card.component';
 import { CommonModule } from '@angular/common';
 
+
 export interface FolderWithFiles {
   folderName: string;
   folderId: number;
@@ -22,7 +23,7 @@ import { PreviewStateService } from '../../services/preview-state.service';
 export class SummaryComponent {
   private apiService = inject(ApiService);
 
-  // folderStack = input<Array<{ id: number; name: string }>>([]);
+  folderStack = input<Array<{ id: number; name: string }>>([]);
   folderId = input<number | null>(null);
 
   folderChain = signal<FolderWithFiles[]>([]);
