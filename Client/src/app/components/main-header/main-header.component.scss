@@ -45,14 +45,40 @@
 }
 
 .archive-btn {
-  min-width: 42px;
-  width: auto;
-  padding: 0 10px;
-  border: 1px solid rgb(255 255 255 / 35%);
-  background: rgb(255 255 255 / 10%);
+  min-width: 36px;
+  width: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
 
   &:hover:enabled {
+    background: rgb(255 255 255 / 10%);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 35%);
+    background: rgb(255 255 255 / 10%);
+  }
+
+  &:active:enabled {
     background: rgb(255 255 255 / 18%);
+  }
+
+  .archive-label {
+    display: none;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .archive-icon {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
   }
 }
 
@@ -70,6 +96,23 @@
     z-index: 110;
 
   }
+
+  .archive-btn {
+    width: auto;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    background: transparent;
+
+    &:hover:enabled {
+      background: rgb(255 255 255 / 10%);
+    }
+
+    .archive-label {
+      display: inline;
+    }
+  }
+
   .quickaction-btn {
     display: none;
   }
