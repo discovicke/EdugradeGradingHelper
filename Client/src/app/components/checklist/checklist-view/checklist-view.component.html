@@ -1,36 +1,84 @@
-<h1>{{ currentChecklist()?.name }}</h1>
-<div class="list-comments">
-  @for (comment of currentChecklist()?.comments; track comment) {
-    <ul> {{ comment }}</ul>
-  }
-  <input
-    type="text"
-    class="comment"
-    placeholder="Lägg till kommentar..."
-    #listCommentInput
-    (keyup.enter)="saveListComment(listCommentInput)"
-    (blur)="saveListComment(listCommentInput)"
-  />
+<div class="checklist-view-container">
+  <header class="checklist-header">
+    <h1>{{ currentChecklist()?.name }}</h1>
+    <button class="back-btn" (click)="router.navigate(['/'])">Bakåt</button>
+  </header>
+
+  <div class="checklist-content-body">
+    <!-- List comments section -->
+    <div class="general-comments-section">
+      <h3>Allmänna kommentarer</h3>
+      
+      <div class="general-comments-list">
+        @for (comment of currentChecklist()?.comments; track $index) {
+          <div class="general-comment-bubble">
+            <span class="comment-text">{{ comment }}</span>
+          </div>
+        } @empty {
+          <p class="no-comments-text">Inga allmänna kommentarer än.</p>
+        }
+      </div>
+
+      <div class="general-comment-input-wrapper">
+        <input
+          type="text"
+          class="general-comment-input"
+          placeholder="Skriv en allmän kommentar... (Tryck Enter)"
+          #listCommentInput
+          (keyup.enter)="saveListComment(listCommentInput)"
+          (blur)="saveListComment(listCommentInput)"
+        />
+      </div>
+    </div>
+
+    <!-- Items section -->
+    <div class="checklist-items-section">
+      <h3>Checklistans punkter</h3>
+      
+      <div class="checklist-items-list">
+        @for (item of currentChecklist()?.itemInstances; track item.id) {
+          <div class="checklist-item-row" [class.is-completed]="item.isCompleted">
+            <div class="item-main-content">
+              <label class="custom-checkbox-container">
+                <input
+                  type="checkbox"
+                  class="real-checkbox"
+                  [(ngModel)]="item.isCompleted"
+                  (change)="updateCheckbox(item)"
+                />
+                <span class="checkmark-circle"></span>
+              </label>
+              
+              <span class="item-name">{{ item.name }}</span>
+            </div>
+
+            @if (item.comments && item.comments.length > 0) {
+              <div class="item-comments-list">
+                @for (comment of item.comments; track $index) {
+                  <div class="comment-bubble">
+                    <span class="comment-icon">💬</span>
+                    <span class="comment-text">{{ comment }}</span>
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="comment-input-wrapper">
+              <input
+                type="text"
+                class="comment-input"
+                placeholder="Lägg till kommentar... (Tryck Enter)"
+                #commentInput
+                (keyup.enter)="saveComment(item, commentInput)"
+                (blur)="saveComment(item, commentInput)"
+              />
+            </div>
+          </div>
+        } @empty {
+          <p class="empty-items-text">Inga punkter finns i den här checklistan.</p>
+        }
+      </div>
+    </div>
+  </div>
 </div>
-<div class="checklist-items">
-  @for (item of currentChecklist()?.itemInstances; track item.id) {
-    <input
-      type="checkbox"
-      class="checkbox"
-      [(ngModel)]="item.isCompleted"
-      (change)="updateCheckbox(item)"
-    />
-    {{ item.name }}
-    @for (comment of item.comments; track comment) {
-      {{ comment }}
-    }
-    <input
-      type="text"
-      class="comment"
-      placeholder="Lägg till kommentar..."
-      #commentInput
-      (keyup.enter)="saveComment(item, commentInput)"
-      (blur)="saveComment(item, commentInput)"
-    />
-  }
-</div>
+

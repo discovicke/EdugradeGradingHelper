@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEvent, HttpEventType, HttpResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import {ChecklistInstance} from '../models/checklist-instance-models';
 
@@ -47,7 +47,7 @@ async getSearchScopeFiles(folderId: number | null): Promise<ServerFile[]> {
     );
     return files;
 }
- 
+
 
   async createFolder(folderName: string, parentId: number | null = null): Promise<Folder> {
 
@@ -109,6 +109,73 @@ async getSearchScopeFiles(folderId: number | null): Promise<ServerFile[]> {
 
   async getFilesByFolder(folderId: number): Promise<ServerFile[]> {
     return firstValueFrom(this.http.get<ServerFile[]>(`/api/files/by-folder/${folderId}`));
+  }
+
+  async downloadFolderArchive(
+    folderId: number,
+    onProgress?: (progress: number | null) => void,
+  ): Promise<HttpResponse<Blob>> {
+    if (!Number.isInteger(folderId) || folderId <= 0) {
+      throw new Error('Valid folder id is required');
+    }
+
+    return new Promise<HttpResponse<Blob>>((resolve, reject) => {
+      this.http
+        .get(`/api/folders/${folderId}/archive`, {
+          observe: 'events',
+          reportProgress: true,
+          responseType: 'blob',
+        })
+        .subscribe({
+          next: (event: HttpEvent<Blob>) => {
+            if (event.type === HttpEventType.DownloadProgress) {
+              if (event.total && event.total > 0) {
+                const progress = Math.round((event.loaded / event.total) * 100);
+                onProgress?.(Math.min(100, Math.max(0, progress)));
+              } else {
+                onProgress?.(null);
+              }
+            }
+
+            if (event.type === HttpEventType.Response) {
+              onProgress?.(100);
+              resolve(event);
+            }
+          },
+          error: reject,
+        });
+    });
+  }
+
+  async downloadRootArchive(
+    onProgress?: (progress: number | null) => void,
+  ): Promise<HttpResponse<Blob>> {
+    return new Promise<HttpResponse<Blob>>((resolve, reject) => {
+      this.http
+        .get('/api/folders/root/archive', {
+          observe: 'events',
+          reportProgress: true,
+          responseType: 'blob',
+        })
+        .subscribe({
+          next: (event: HttpEvent<Blob>) => {
+            if (event.type === HttpEventType.DownloadProgress) {
+              if (event.total && event.total > 0) {
+                const progress = Math.round((event.loaded / event.total) * 100);
+                onProgress?.(Math.min(100, Math.max(0, progress)));
+              } else {
+                onProgress?.(null);
+              }
+            }
+
+            if (event.type === HttpEventType.Response) {
+              onProgress?.(100);
+              resolve(event);
+            }
+          },
+          error: reject,
+        });
+    });
   }
 
   async uploadFile(file: File, parentId: number | null = null): Promise<UploadFileResponse> {
