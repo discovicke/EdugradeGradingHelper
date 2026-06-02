@@ -492,17 +492,11 @@ export class MainViewComponent {
     this.isUploading.set(true);
 
     try {
-      const uploadResult = await this.apiService.uploadFile(selectedFile, this.previewState.selectedFolderId());
-      const extension = selectedFile.name.split('.').pop()?.toLowerCase() ?? 'file';
+      // Invänta uppladdningen
+      await this.apiService.uploadFile(selectedFile, this.previewState.selectedFolderId());
 
-      this.previewState.prependFileCard({
-        id: uploadResult.id,
-        parentId: this.previewState.selectedFolderId(),
-        title: selectedFile.name,
-        type: 'file',
-        extension,
-        createdAt: uploadResult.createdAt,
-      });
+      // Vid 201 Created / 200 OK från servern, ladda om hela mappen i bakgrunden.
+      await this.loadFolderContext(this.previewState.selectedFolderId());
 
       this.uploadSuccessMessage.set('Filen är uppladdad.');
     } catch (error) {
@@ -511,6 +505,7 @@ export class MainViewComponent {
     } finally {
       this.isUploading.set(false);
       input.value = '';
+
     }
   }
 
@@ -607,6 +602,21 @@ export class MainViewComponent {
     }
   }
 
+  private parseArchiveFileName(contentDispositionHeader: string | null) {
+    if (!contentDispositionHeader) {
+      return null;
+    }
+
+    const encodedMatch = contentDispositionHeader.match(/filename\*=UTF-8''([^;]+)/i);
+    if (encodedMatch?.[1]) {
+      return decodeURIComponent(encodedMatch[1]).trim();
+    }
+
+    const plainMatch = contentDispositionHeader.match(/filename="?([^";]+)"?/i);
+    return plainMatch?.[1]?.trim() ?? null;
+  }
+
+
   private isTextLikeFile(extension: string, mimeType: string) {
     return this.textExtensions.has(extension) || mimeType.startsWith('text/');
   }
@@ -632,23 +642,4 @@ export class MainViewComponent {
     a.download = item.title;
     a.click();
   }
-  onShowContent(): void {
-    console.log('MainView tog emot eventet från Headern! Visar innehåll...');
-    this.isContentVisible.set(true); // Slå på synligheten
-
-  }
-  private parseArchiveFileName(contentDispositionHeader: string | null) {
-    if (!contentDispositionHeader) {
-      return null;
-    }
-
-    const encodedMatch = contentDispositionHeader.match(/filename\*=UTF-8''([^;]+)/i);
-    if (encodedMatch?.[1]) {
-      return decodeURIComponent(encodedMatch[1]).trim();
-    }
-
-    const plainMatch = contentDispositionHeader.match(/filename="?([^";]+)"?/i);
-    return plainMatch?.[1]?.trim() ?? null;
-  }
 }
-
