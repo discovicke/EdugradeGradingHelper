@@ -33,7 +33,7 @@ export class ChecklistViewComponent {
 
     const updatedChecklist = {
       ...checklist,
-      checklistItemInstance: updatedItems
+      itemInstances: updatedItems
     };
 
     this.currentChecklist.set(updatedChecklist);
@@ -76,8 +76,10 @@ export class ChecklistViewComponent {
 
     const updatedChecklist = {
       ...checklist,
-      checklistItemInstance: updatedItems
+      itemInstances: updatedItems
     };
+
+    this.currentChecklist.set(updatedChecklist);
 
     await this.service.editCheckListInstance(updatedChecklist, []);
 
