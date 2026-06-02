@@ -17,3 +17,15 @@ public record FolderResponse(
     long? ParentId,
     List<FolderResponse>? Children
 );
+
+public record FolderTreeNodeResponse(
+    string Name,
+    string Type,
+    List<FolderTreeNodeResponse>? Children
+);
+
+public record FolderArchiveResult(
+    string FileName,
+    byte[] Content
+);
+

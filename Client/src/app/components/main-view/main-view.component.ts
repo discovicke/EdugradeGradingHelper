@@ -76,6 +76,9 @@ export class MainViewComponent {
   folderStack = signal<Array<{ id: number; name: string }>>([]);
   siblingFolders = signal<HeaderSiblingFolder[]>([]);
   canGoBack = computed(() => this.folderStack().length > 0);
+  canDownloadArchive = computed(() => true);
+  isDownloadingFolderArchive = signal(false);
+  folderArchiveProgress = signal<number | null>(null);
 
   foldersShown = this.previewState.showFolder;
   folderView = this.previewState.folderView;
@@ -331,6 +334,49 @@ export class MainViewComponent {
     await this.router.navigate(['/folders', folderId]);
   }
 
+  async downloadCurrentFolderArchive() {
+    const folderId = this.previewState.selectedFolderId();
+    if (this.isDownloadingFolderArchive()) {
+      return;
+    }
+
+    this.isDownloadingFolderArchive.set(true);
+    this.folderArchiveProgress.set(0);
+
+    try {
+      const response =
+        folderId === null
+          ? await this.apiService.downloadRootArchive((progress) => {
+              this.folderArchiveProgress.set(progress);
+            })
+          : await this.apiService.downloadFolderArchive(folderId, (progress) => {
+              this.folderArchiveProgress.set(progress);
+            });
+
+      const archiveBlob = response.body;
+      if (!archiveBlob) {
+        console.error('Kunde inte läsa zip-innehåll från servern.');
+        return;
+      }
+
+      const fileName = this.parseArchiveFileName(response.headers.get('content-disposition'));
+      const fallbackName = folderId === null ? 'root.zip' : `${this.currentPathLabel() || 'folder'}.zip`;
+      const downloadName = fileName ?? fallbackName;
+
+      const blobUrl = URL.createObjectURL(archiveBlob);
+      const anchor = document.createElement('a');
+      anchor.href = blobUrl;
+      anchor.download = downloadName;
+      anchor.click();
+      URL.revokeObjectURL(blobUrl);
+    } catch (error) {
+      console.error('Kunde inte ladda ner mappen som zip', error);
+    } finally {
+      this.folderArchiveProgress.set(null);
+      this.isDownloadingFolderArchive.set(false);
+    }
+  }
+
   openQuickActions() {
     if (this.isDesktopLayout()) {
       return;
@@ -548,6 +594,20 @@ canPreviewCurrentFile = computed(() => {
     this.previewError.set('Kunde inte läsa filen för förhandsvisning.');
   } finally {
     this.isLoadingPreview.set(false);
+  }
+
+  private parseArchiveFileName(contentDispositionHeader: string | null) {
+    if (!contentDispositionHeader) {
+      return null;
+    }
+
+    const encodedMatch = contentDispositionHeader.match(/filename\*=UTF-8''([^;]+)/i);
+    if (encodedMatch?.[1]) {
+      return decodeURIComponent(encodedMatch[1]).trim();
+    }
+
+    const plainMatch = contentDispositionHeader.match(/filename="?([^";]+)"?/i);
+    return plainMatch?.[1]?.trim() ?? null;
   }
 }
 
