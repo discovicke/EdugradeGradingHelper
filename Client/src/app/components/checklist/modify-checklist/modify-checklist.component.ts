@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import type { Checklist, ChecklistItem } from '../../../models/checklist.models';
 import { CreateChecklistItemRequest, CreateChecklistRequest } from '../../../dtos/checklist.dtos';
 import { Router } from '@angular/router';
+import { ToastService } from '../../../services/toast.service';
 
 @Component({
   selector: 'app-modify-checklist',
@@ -14,6 +15,7 @@ import { Router } from '@angular/router';
 export class ModifyChecklistComponent {
   service = inject(ChecklistService);
   router = inject(Router);
+  toastService = inject(ToastService);
 
   embedded = input<boolean>(false);
   close = output<void>();
@@ -91,10 +93,15 @@ export class ModifyChecklistComponent {
     });
   }
   async onUpdateChecklist(checklist: Checklist) {
-    await this.service.editChecklist(checklist, this.newChecklistItems());
-
-    this.newChecklistItems.set([]);
-    await this.continueAfterSave();
+    try {
+      await this.service.editChecklist(checklist, this.newChecklistItems());
+      this.toastService.success(`Mallen "${checklist.name}" har uppdaterats.`);
+      this.newChecklistItems.set([]);
+      await this.continueAfterSave();
+    } catch (error) {
+      console.error('Kunde inte uppdatera checklistan', error);
+      this.toastService.error('Kunde inte uppdatera mallen.');
+    }
   }
 
   async onCreateChecklist() {
@@ -107,10 +114,15 @@ export class ModifyChecklistComponent {
       items: this.newChecklistItems(),
     };
 
-    await this.service.createChecklist(request);
-
-    this.newChecklistItems.set([]);
-    await this.continueAfterSave();
+    try {
+      await this.service.createChecklist(request);
+      this.toastService.success(`Mallen "${name}" har skapats.`);
+      this.newChecklistItems.set([]);
+      await this.continueAfterSave();
+    } catch (error) {
+      console.error('Kunde inte skapa checklistan', error);
+      this.toastService.error('Kunde inte skapa mallen.');
+    }
   }
 
   async continueAfterSave() {

@@ -13,6 +13,7 @@ import { ChecklistInstanceService } from '../../services/checklist-instance.serv
 import { ChecklistService } from '../../services/checklist.service';
 import { ChecklistInstance } from '../../models/checklist-instance-models';
 import { FolderStateService } from '../../services/folder-state.service';
+import { ToastService } from '../../services/toast.service';
 import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-header.component';
 import { AddCardComponent } from '../add-card/add-card.component';
 import { PreviewWindowComponent } from '../preview-window/preview-window.component';
@@ -67,6 +68,7 @@ export class MainViewComponent {
   checklistInstanceService = inject(ChecklistInstanceService);
   checklistService = inject(ChecklistService);
   folderState = inject(FolderStateService);
+  toastService = inject(ToastService);
 
   private searchScopeLoaded = false;
   private searchScopeFolders: Folder[] = [];
@@ -445,8 +447,6 @@ export class MainViewComponent {
   isCreateFolderDialogOpen = signal(false);
   newFolderName = signal('');
   createFolderErrorMessage = signal('');
-  uploadErrorMessage = signal('');
-  uploadSuccessMessage = signal('');
   isUploading = signal(false);
 
   // Konflikthantering
@@ -479,10 +479,12 @@ export class MainViewComponent {
     try {
       const createdFolder = await this.apiService.createFolder(trimmedName, this.previewState.selectedFolderId());
       this.previewState.addFolderCard(this.mapFolderToCard(createdFolder));
+      this.toastService.success(`Mappen "${trimmedName}" har skapats.`);
       this.closeCreateFolderDialog();
     } catch (error) {
       console.error('Kunde inte skapa mappen', error);
       this.createFolderErrorMessage.set('Kunde inte skapa mappen. Försök igen.');
+      this.toastService.error('Kunde inte skapa mappen.');
     }
   }
 
@@ -513,9 +515,8 @@ export class MainViewComponent {
   }
 
   async uploadFile(file: File, newName?: string) {
-    this.uploadErrorMessage.set('');
-    this.uploadSuccessMessage.set('');
     this.isUploading.set(true);
+    const toastId = this.toastService.startUpload(newName || file.name);
 
     try {
       let fileToUpload = file;
@@ -524,12 +525,18 @@ export class MainViewComponent {
         fileToUpload = new File([file], newName, { type: file.type });
       }
 
+      // Simulerad progress för att visa att komponenten fungerar
+      this.toastService.updateUploadProgress(toastId, 30);
+      
       await this.apiService.uploadFile(fileToUpload, this.previewState.selectedFolderId());
+      
+      this.toastService.updateUploadProgress(toastId, 100);
       await this.loadFolderContext(this.previewState.selectedFolderId());
-      this.uploadSuccessMessage.set('Filen är uppladdad.');
+      
+      this.toastService.finishUpload(toastId, true);
     } catch (error) {
       console.error('Kunde inte ladda upp filen', error);
-      this.uploadErrorMessage.set('Kunde inte ladda upp filen. Försök igen.');
+      this.toastService.finishUpload(toastId, false);
     } finally {
       this.isUploading.set(false);
     }
@@ -542,27 +549,35 @@ export class MainViewComponent {
 
     const currentFolderId = this.previewState.selectedFolderId() ?? 0;
     const existingId = this.existingFileId() ?? 0;
+    const finalName = resolution.newName || (resolution.action === ConflictEnum.AutoRename ? this.generateAutoName(file.name) : file.name);
 
-    const request: ConflictRequest = {
-      id: existingId,
-      name: resolution.newName || (resolution.action === ConflictEnum.AutoRename ? this.generateAutoName(file.name) : file.name),
-      parentId: currentFolderId,
-      conflictEnum: resolution.action
-    };
+    if (resolution.action === ConflictEnum.Overwrite) {
+      const request: ConflictRequest = {
+        id: existingId,
+        name: finalName,
+        parentId: currentFolderId,
+        conflictEnum: resolution.action
+      };
 
-    this.uploadErrorMessage.set('');
-    this.uploadSuccessMessage.set('');
-    this.isUploading.set(true);
+      this.isUploading.set(true);
+      const toastId = this.toastService.startUpload(finalName);
 
-    try {
-      await this.apiService.uploadFileWithConflict(file, request);
-      await this.loadFolderContext(this.previewState.selectedFolderId());
-      this.uploadSuccessMessage.set(resolution.action === ConflictEnum.Overwrite ? 'Filen har ersatts.' : 'Filen är uppladdad.');
-    } catch (error) {
-      console.error('Kunde inte hantera filkonflikt', error);
-      this.uploadErrorMessage.set('Kunde inte ladda upp filen. Försök igen.');
-    } finally {
-      this.isUploading.set(false);
+      try {
+        this.toastService.updateUploadProgress(toastId, 40);
+        await this.apiService.overwriteFile(file, request);
+        this.toastService.updateUploadProgress(toastId, 100);
+        await this.loadFolderContext(this.previewState.selectedFolderId());
+        this.toastService.finishUpload(toastId, true);
+      } catch (error) {
+        console.error('Kunde inte skriva över filen', error);
+        this.toastService.finishUpload(toastId, false);
+      } finally {
+        this.isUploading.set(false);
+        this.pendingFile.set(null);
+        this.existingFileId.set(null);
+      }
+    } else {
+      await this.uploadFile(file, finalName);
       this.pendingFile.set(null);
       this.existingFileId.set(null);
     }

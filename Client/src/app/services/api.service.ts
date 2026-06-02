@@ -197,7 +197,7 @@ async getSearchScopeFiles(folderId: number | null): Promise<ServerFile[]> {
     return firstValueFrom(this.http.post<UploadFileResponse>('/api/files', formData));
   }
 
-  async uploadFileWithConflict(file: File, conflictRequest: ConflictRequest): Promise<UploadFileResponse> {
+  async overwriteFile(file: File, conflictRequest: ConflictRequest): Promise<UploadFileResponse> {
     if (!file) {
       throw new Error('File is required');
     }
@@ -209,7 +209,7 @@ async getSearchScopeFiles(folderId: number | null): Promise<ServerFile[]> {
     formData.append('conflictEnum', String(conflictRequest.conflictEnum));
     formData.append('fileData', file, file.name);
 
-    return firstValueFrom(this.http.post<UploadFileResponse>('/api/files/resolve-conflict', formData));
+    return firstValueFrom(this.http.put<UploadFileResponse>(`/api/files/${conflictRequest.id}`, formData));
   }
 
  async deleteFile(id: number): Promise<void>{

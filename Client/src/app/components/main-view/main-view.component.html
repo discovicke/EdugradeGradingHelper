@@ -81,15 +81,6 @@
             }
           }
         </div>
-        @if (isUploading()) {
-          <p class="action-feedback">Laddar upp fil...</p>
-        }
-        @if (uploadSuccessMessage()) {
-          <p class="action-feedback action-feedback--success">{{ uploadSuccessMessage() }}</p>
-        }
-        @if (uploadErrorMessage()) {
-          <p class="action-feedback action-feedback--error">{{ uploadErrorMessage() }}</p>
-        }
       </section>
 
       @if (isDesktopLayout()) {
