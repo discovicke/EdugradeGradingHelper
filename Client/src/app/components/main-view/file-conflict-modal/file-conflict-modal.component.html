@@ -1,0 +1,54 @@
+<div class="modal-backdrop" (click)="onCancel()"></div>
+
+<div class="conflict-modal">
+  <header class="modal-header">
+    <h3>Filkonflikt</h3>
+    <button class="modal-close" (click)="onCancel()">×</button>
+  </header>
+
+  <div class="modal-body">
+    <p class="conflict-description">
+      En fil med namnet <strong>{{ fileName() }}</strong> finns redan i den här mappen. Vad vill du göra?
+    </p>
+
+    <div class="option-list">
+      <button class="option-card" (click)="onOverwrite()">
+        <div class="option-info">
+          <span class="option-title">Ersätt</span>
+          <span class="option-subtitle">Skriv över den befintliga filen</span>
+        </div>
+      </button>
+
+      <button class="option-card" (click)="onAutoRename()">
+        <div class="option-info">
+          <span class="option-title">Döp om automatiskt</span>
+          <span class="option-subtitle">Behåll båda genom att lägga till ett nummer</span>
+        </div>
+      </button>
+
+      <button class="option-card" (click)="onManualRename()">
+        <div class="option-info">
+          <span class="option-title">Döp om själv</span>
+          <span class="option-subtitle">Ange ett nytt namn för filen</span>
+        </div>
+      </button>
+    </div>
+
+    @if (showManualInput()) {
+      <div class="manual-rename-section">
+        <input 
+          type="text" 
+          [(ngModel)]="manualName" 
+          placeholder="Nytt filnamn" 
+          class="manual-input"
+          (keyup.enter)="confirmManualRename()"
+          autofocus
+        />
+        <div class="manual-actions">
+          <button class="secondary" (click)="showManualInput.set(false)">Avbryt</button>
+          <button class="primary" (click)="confirmManualRename()" [disabled]="!manualName().trim()">Spara</button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

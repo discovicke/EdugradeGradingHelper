@@ -159,4 +159,12 @@
     </section>
   }
 
+  @if (isConflictModalOpen()) {
+    <app-file-conflict-modal
+      [fileName]="conflictFileName()"
+      (resolve)="handleConflictResolve($event)"
+      (cancel)="handleConflictCancel()"
+    ></app-file-conflict-modal>
+  }
+
 </div>

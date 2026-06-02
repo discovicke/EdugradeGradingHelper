@@ -16,6 +16,9 @@ import { FolderStateService } from '../../services/folder-state.service';
 import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-header.component';
 import { AddCardComponent } from '../add-card/add-card.component';
 import { PreviewWindowComponent } from '../preview-window/preview-window.component';
+import { FileConflictModalComponent } from './file-conflict-modal/file-conflict-modal.component';
+import { ConflictEnum } from '../../models/conflict-enum.models';
+import { ConflictRequest } from '../../dtos/conflict.dtos';
 import fuzzysort from 'fuzzysort';
 import heic2any from 'heic2any';
 
@@ -32,6 +35,7 @@ import heic2any from 'heic2any';
     AddChecklistToFolderComponent,
     AddCardComponent,
     ModifyChecklistComponent,
+    FileConflictModalComponent,
   ],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
@@ -445,6 +449,12 @@ export class MainViewComponent {
   uploadSuccessMessage = signal('');
   isUploading = signal(false);
 
+  // Konflikthantering
+  isConflictModalOpen = signal(false);
+  conflictFileName = signal('');
+  pendingFile = signal<File | null>(null);
+  existingFileId = signal<number | null>(null);
+
   openCreateFolderDialog() {
     this.newFolderName.set('');
     this.createFolderErrorMessage.set('');
@@ -487,27 +497,108 @@ export class MainViewComponent {
       return;
     }
 
+    // Kolla efter konflikt
+    const existingFile = this.fileView().find((f) => f.title === selectedFile.name);
+    if (existingFile) {
+      this.pendingFile.set(selectedFile);
+      this.conflictFileName.set(selectedFile.name);
+      this.existingFileId.set(existingFile.id ?? null);
+      this.isConflictModalOpen.set(true);
+      input.value = '';
+      return;
+    }
+
+    await this.uploadFile(selectedFile);
+    input.value = '';
+  }
+
+  async uploadFile(file: File, newName?: string) {
     this.uploadErrorMessage.set('');
     this.uploadSuccessMessage.set('');
     this.isUploading.set(true);
 
     try {
-      // Invänta uppladdningen
-      await this.apiService.uploadFile(selectedFile, this.previewState.selectedFolderId());
+      let fileToUpload = file;
+      if (newName) {
+        // Skapa ett nytt File-objekt med det nya namnet
+        fileToUpload = new File([file], newName, { type: file.type });
+      }
 
-      // Vid 201 Created / 200 OK från servern, ladda om hela mappen i bakgrunden.
+      await this.apiService.uploadFile(fileToUpload, this.previewState.selectedFolderId());
       await this.loadFolderContext(this.previewState.selectedFolderId());
-
       this.uploadSuccessMessage.set('Filen är uppladdad.');
     } catch (error) {
       console.error('Kunde inte ladda upp filen', error);
       this.uploadErrorMessage.set('Kunde inte ladda upp filen. Försök igen.');
     } finally {
       this.isUploading.set(false);
-      input.value = '';
-
+    }
   }
-}
+
+  async handleConflictResolve(resolution: { action: ConflictEnum; newName?: string }) {
+    this.isConflictModalOpen.set(false);
+    const file = this.pendingFile();
+    if (!file) return;
+
+    const currentFolderId = this.previewState.selectedFolderId() ?? 0;
+    const existingId = this.existingFileId() ?? 0;
+
+    const request: ConflictRequest = {
+      id: existingId,
+      name: resolution.newName || (resolution.action === ConflictEnum.AutoRename ? this.generateAutoName(file.name) : file.name),
+      parentId: currentFolderId,
+      conflictEnum: resolution.action
+    };
+
+    this.uploadErrorMessage.set('');
+    this.uploadSuccessMessage.set('');
+    this.isUploading.set(true);
+
+    try {
+      await this.apiService.uploadFileWithConflict(file, request);
+      await this.loadFolderContext(this.previewState.selectedFolderId());
+      this.uploadSuccessMessage.set(resolution.action === ConflictEnum.Overwrite ? 'Filen har ersatts.' : 'Filen är uppladdad.');
+    } catch (error) {
+      console.error('Kunde inte hantera filkonflikt', error);
+      this.uploadErrorMessage.set('Kunde inte ladda upp filen. Försök igen.');
+    } finally {
+      this.isUploading.set(false);
+      this.pendingFile.set(null);
+      this.existingFileId.set(null);
+    }
+  }
+
+  handleConflictCancel() {
+    this.isConflictModalOpen.set(false);
+    this.pendingFile.set(null);
+    this.existingFileId.set(null);
+  }
+
+  generateAutoName(originalName: string): string {
+    const lastDotIndex = originalName.lastIndexOf('.');
+    if (lastDotIndex === -1) {
+      let counter = 1;
+      let newName = `${originalName} (${counter})`;
+      while (this.fileView().some((f) => f.title === newName)) {
+        counter++;
+        newName = `${originalName} (${counter})`;
+      }
+      return newName;
+    }
+
+    const baseName = originalName.substring(0, lastDotIndex);
+    const ext = originalName.substring(lastDotIndex); // Inkluderar punkten
+
+    let counter = 1;
+    let newName = `${baseName} (${counter})${ext}`;
+
+    while (this.fileView().some((f) => f.title === newName)) {
+      counter++;
+      newName = `${baseName} (${counter})${ext}`;
+    }
+
+    return newName;
+  }
 
 
   async onSearch(query: string) {

@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpEvent, HttpEventType, HttpResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import {ChecklistInstance} from '../models/checklist-instance-models';
+import { ConflictRequest } from '../dtos/conflict.dtos';
 
 
 export interface Folder {
@@ -194,6 +195,21 @@ async getSearchScopeFiles(folderId: number | null): Promise<ServerFile[]> {
     formData.append('fileData', file, file.name);
 
     return firstValueFrom(this.http.post<UploadFileResponse>('/api/files', formData));
+  }
+
+  async uploadFileWithConflict(file: File, conflictRequest: ConflictRequest): Promise<UploadFileResponse> {
+    if (!file) {
+      throw new Error('File is required');
+    }
+
+    const formData = new FormData();
+    formData.append('id', String(conflictRequest.id));
+    formData.append('name', conflictRequest.name);
+    formData.append('parentId', String(conflictRequest.parentId));
+    formData.append('conflictEnum', String(conflictRequest.conflictEnum));
+    formData.append('fileData', file, file.name);
+
+    return firstValueFrom(this.http.post<UploadFileResponse>('/api/files/resolve-conflict', formData));
   }
 
  async deleteFile(id: number): Promise<void>{
