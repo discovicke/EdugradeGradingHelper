@@ -204,7 +204,8 @@ app-add-card.grid-card {
 .create-folder-dialog-backdrop {
   position: fixed;
   inset: 0;
-  background: rgb(11 28 48 / 45%);
+  background: rgb(11 28 48 / 52%);
+  backdrop-filter: blur(2px);
   z-index: 70;
 }
 
@@ -213,38 +214,76 @@ app-add-card.grid-card {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: min(92vw, 420px);
-  border-radius: 12px;
-  border: 1px solid var(--qa-outline-variant);
+  width: min(92vw, 430px);
+  border-radius: 16px;
+  border: 1px solid #d8e1f2;
   background: var(--qa-on-primary);
-  padding: 16px;
+  padding: 20px;
   z-index: 71;
-  box-shadow: 0 16px 28px rgb(11 28 48 / 22%);
+  box-shadow: 0 20px 60px rgb(11 28 48 / 24%);
+  animation: modal-enter 0.2s ease-out;
 
-  h3 {
-    margin: 0;
-    color: var(--qa-primary);
-    font-size: 1.1rem;
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    h3 {
+      margin: 0;
+      color: var(--qa-primary);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+  }
+
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    font-size: 1.5rem;
+    cursor: pointer;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+    line-height: 1;
+    padding: 0;
+
+    &:hover {
+      background: #f0f0f0;
+      color: #c60000;
+    }
+
+    &:active {
+      background: #e0e0e0;
+      color: #c60000;
+    }
   }
 
   p {
-    margin: 6px 0 0;
+    margin: 8px 0 0;
     color: var(--qa-outline);
-    font-size: 0.9rem;
+    font-size: 0.92rem;
+    line-height: 1.45;
   }
 
   input {
     width: 100%;
-    margin-top: 12px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    border: 1px solid var(--qa-outline-variant);
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #d8e1f2;
+    background: #f8faff;
     font-size: 0.95rem;
     box-sizing: border-box;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
     &:focus {
-      outline: 2px solid rgb(0 74 198 / 35%);
-      outline-offset: 1px;
+      outline: none;
+      border-color: var(--qa-primary);
+      box-shadow: 0 0 0 3px rgb(0 74 198 / 15%);
     }
   }
 }
@@ -253,26 +292,41 @@ app-add-card.grid-card {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 16px;
 
   button {
-    border-radius: 8px;
-    border: 1px solid var(--qa-outline-variant);
-    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #c3cde2;
+    padding: 9px 14px;
     font-weight: 700;
+    font-size: 0.9rem;
     cursor: pointer;
-    background: var(--qa-surface);
+    background: #f1f4fa;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+
+    &:hover {
+      background: #e6ebf6;
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
   }
 
   .primary {
     border-color: var(--qa-primary);
     background: var(--qa-primary);
     color: var(--qa-on-primary);
+
+    &:hover {
+      background: #003da4;
+    }
   }
+
   .secondary {
-    border-color: var(--qa-outline-variant);
-    background: var(--qa-surface);
-    color: var(--qa-outline);
+    border-color: #c3cde2;
+    background: #f1f4fa;
+    color: #334155;
   }
 }
 
