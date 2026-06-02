@@ -311,15 +311,15 @@ sprintplanering plockat lappar från backlog samt gjort en tidsline för att se 
 
 #### Tisdag (2026-06-02)
 
-| Person            | Gjorde igår | Gör idag | Blockers |
-|-------------------|-------------|----------|----------|
-| André Pontén      |             |          |          |
-| Astrid Skoglund   |             |          |          |
-| Christian Gennari |             |          |          |
-| Linus Lönn        |             |          |          |
-| Marcus Löf        |             |          |          |
-| Mathilda Elfström |             |          |          |
-| Viktor Johansson  |             |          |          |
+| Person            | Gjorde igår                                                                                            | Gör idag                      | Blockers |
+|-------------------|--------------------------------------------------------------------------------------------------------|----------------------------------| NEJ |
+| André Pontén      | Fuzzysort för searchbar, preview heic för iphone                                                       | [Bugg] Uppladdade filer          | NEJ |
+| Astrid Skoglund   | Checklistor, codereview, löste att man kan ta bort allt innehåll i en mapp                             | Checklistor                      | NEJ |
+| Christian Gennari | Checklistor & UX design                                                                                | Checklistor hela dagen.          | NEJ |
+| Linus Lönn        | Sammanställningvyn                                                                                     | Sammanställningsvyn &Checklistor | NEJ |
+| Marcus Löf        | Sammanställningsvyn                                                                                    | Sammanställningsvyn &Checklistor | NEJ |
+| Mathilda Elfström | Fuzzysort för searchbar & heic för iphone stöd                                                         | Samla variabelnamn               | NEJ |
+| Viktor Johansson  | Layout startsida, Fixade edit knappen , Får ej server error när db är tom, fixade zippning, bugglappar | Trådsäkring                      | NEJ |
 
 #### Onsdag (2026-06-03)
 
