@@ -115,6 +115,7 @@
     <app-summary 
     [folderId]="previewState.selectedFolderId()"
     [folderStack]="folderStack()"
+    (fileClicked)="openFile($event)"
     ></app-summary>
   }
   <app-quickaction
