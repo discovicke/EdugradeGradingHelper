@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ApiService } from '../../services/api.service';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { CardItem } from '../card/card.component';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-edit-button',
@@ -22,6 +23,7 @@ export class EditButtonComponent implements OnDestroy {
   private apiService = inject(ApiService);
   private previewState = inject(PreviewStateService);
   private elementRef = inject(ElementRef);
+  private toastService = inject(ToastService);
 
   // för 'item' (CardItem) så vi vet att det är cardItem vi ska redigera
   item = input.required<CardItem>();
@@ -154,10 +156,12 @@ export class EditButtonComponent implements OnDestroy {
         this.previewState.updateFolderName(item.id, trimmedName);
       }
 
+      this.toastService.success('Namnet har uppdaterats.');
       this.closeRenameModal();
     } catch (error) {
       console.error('Kunde inte uppdatera namn:', error);
       this.modalError.set('Kunde inte spara ändringen. Försök igen.');
+      this.toastService.error('Kunde inte uppdatera namnet.');
     } finally {
       this.isSubmitting.set(false);
     }
@@ -208,10 +212,12 @@ export class EditButtonComponent implements OnDestroy {
         this.previewState.removeFolderCard(item.id);
       }
 
+      this.toastService.success(`${item.type === 'file' ? 'Filen' : 'Mappen'} har raderats.`);
       this.closeDeleteModal();
     } catch (error) {
       console.error('Kunder inte raderas:', error);
       this.modalError.set('Kunde inte radera objektet. Försök igen.');
+      this.toastService.error('Kunde inte radera objektet.');
     } finally {
       this.isSubmitting.set(false);
     }

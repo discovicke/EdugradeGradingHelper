@@ -5,6 +5,7 @@ import {Checklist} from '../../../models/checklist.models';
 import {CreateChecklistInstanceRequest} from '../../../dtos/checklist-instance.dtos';
 import {ChecklistInstanceService} from '../../../services/checklist-instance.service';
 import { AddCardComponent } from '../../add-card/add-card.component';
+import { ToastService } from '../../../services/toast.service';
 
 @Component({
   selector: 'app-add-checklist-to-folder',
@@ -16,13 +17,13 @@ export class AddChecklistToFolderComponent implements OnInit {
   checklistService = inject(ChecklistService);
   previewState = inject(PreviewStateService);
   checklistInstanceService = inject(ChecklistInstanceService);
+  toastService = inject(ToastService);
 
   showChecklists = signal(false);
 
   constructor() {
     effect(() => {
       if (this.autoOpenRequest() > 0) {
-        this.errorMessage.set('');
         this.showChecklists.set(true);
       }
     });
@@ -33,7 +34,6 @@ export class AddChecklistToFolderComponent implements OnInit {
   createTemplate = output<void>();
   editTemplate = output<void>();
   autoOpenRequest = input<number>(0);
-  errorMessage = signal('');
   isSubmitting = signal(false);
 
   openMenuId = signal<number | null>(null);
@@ -73,10 +73,11 @@ export class AddChecklistToFolderComponent implements OnInit {
     this.isSubmitting.set(true);
     try {
       await this.checklistService.deleteChecklist(template.id);
+      this.toastService.success(`Mallen "${template.name}" har raderats.`);
       this.closeDeleteConfirmation();
     } catch (error) {
       console.error('Kunde inte radera checklistan', error);
-      this.errorMessage.set('Kunde inte radera checklistan. Försök igen.');
+      this.toastService.error('Kunde inte radera mallen.');
     } finally {
       this.isSubmitting.set(false);
     }
@@ -102,11 +103,10 @@ export class AddChecklistToFolderComponent implements OnInit {
     const currentFolderId = this.previewState.selectedFolderId();
 
     if (!currentFolderId) {
-      this.errorMessage.set('Välj en mapp innan du lägger till en checklista.');
+      this.toastService.error('Välj en mapp innan du lägger till en checklista.');
       return;
     }
 
-    this.errorMessage.set('');
     this.isSubmitting.set(true);
 
     const instance: CreateChecklistInstanceRequest = {
@@ -116,10 +116,11 @@ export class AddChecklistToFolderComponent implements OnInit {
 
     try {
       await this.checklistInstanceService.createChecklistInstance(instance);
+      this.toastService.success(`Checklistan "${checklist.name}" har lagts till i mappen.`);
       this.closeModal();
     } catch (error) {
       console.error('Kunde inte länka checklistan till mappen', error);
-      this.errorMessage.set('Kunde inte lägga till checklistan. Försök igen.');
+      this.toastService.error('Kunde inte lägga till checklistan.');
     } finally {
       this.isSubmitting.set(false);
     }
@@ -132,7 +133,6 @@ export class AddChecklistToFolderComponent implements OnInit {
 
   closeModal() {
     this.showChecklists.set(false);
-    this.errorMessage.set('');
     this.openMenuId.set(null);
   }
 }

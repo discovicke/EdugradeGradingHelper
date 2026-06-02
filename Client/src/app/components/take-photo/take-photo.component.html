@@ -9,7 +9,3 @@
 <button class="qa-option" type="button" [disabled]="isUploading()" (click)="photoInput.click()">
   {{ isUploading() ? 'Laddar upp...' : 'Ta foto' }}
 </button>
-
-@if (uploadStatusMessage()) {
-  <p class="upload-status">{{ uploadStatusMessage() }}</p>
-}
