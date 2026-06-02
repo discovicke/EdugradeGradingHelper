@@ -2,6 +2,7 @@ import { Component, inject, input, signal, effect } from '@angular/core';
 import { ApiService, ServerFile } from '../../services/api.service';
 import { Card, CardItem } from '../card/card.component';
 import { CommonModule } from '@angular/common';
+import { output } from '@angular/core';
 
 export interface FolderWithFiles {
   folderName: string;
@@ -21,6 +22,12 @@ import { PreviewStateService } from '../../services/preview-state.service';
 })
 export class SummaryComponent {
   private apiService = inject(ApiService);
+  fileClicked = output<CardItem>();
+  onFileClicked(file: CardItem) {
+    if (file.extension !== 'log') {
+      this.fileClicked.emit(file);
+    }
+  }
 
   folderStack = input<Array<{ id: number; name: string }>>([]);
   folderId = input<number | null>(null);
