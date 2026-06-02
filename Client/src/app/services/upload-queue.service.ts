@@ -14,3 +14,22 @@ export interface UploadItem {
   errorMessage?: string;
   serverData?: UploadFileResponse;
 }
+
+@Injectable({
+  providedIn: 'root'
+})
+export class UploadQueueService {
+  private apiService = inject(ApiService);
+
+  // Signal som håller hela state för kön
+  private _queue = signal<UploadItem[]>([]);
+  public queue = this._queue.asReadonly();
+
+  private uploadSubject = new Subject<UploadItem>();
+
+  public uploadCompleted = new Subject<void>();
+
+  constructor() {
+    this.initQueueProcessor();
+  }
+
