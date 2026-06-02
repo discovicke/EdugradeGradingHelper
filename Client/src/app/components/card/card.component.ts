@@ -4,7 +4,7 @@ import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
 import { EditButtonComponent } from '../edit-button/edit-button.component';
 
 
-export type CardItemType = 'file' | 'folder';
+export type CardItemType = 'file' | 'folder' | 'checklist';
 
 export interface CardItem {
   id?: number;
@@ -35,6 +35,7 @@ export class Card implements AfterViewInit, OnDestroy {
 
   isFolder = computed(() => this.item().type === 'folder');
   isFile = computed(() => this.item().type === 'file');
+  isChecklist = computed(() => this.item().type === 'checklist');
 
    isTextDocument = computed(() => {
     const ext = this.extension().toLowerCase();

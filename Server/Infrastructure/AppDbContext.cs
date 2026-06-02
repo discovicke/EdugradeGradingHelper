@@ -5,10 +5,13 @@ namespace Backend.Infrastructure;
 
 public class AppDbContext : DbContext
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+    public AppDbContext(DbContextOptions<AppDbContext> options)
+        : base(options) { }
 
     public DbSet<Item> Items => Set<Item>();
     public DbSet<Checklist> Checklists => Set<Checklist>();
+    public DbSet<ChecklistInstance> ChecklistInstances => Set<ChecklistInstance>();
+    public DbSet<ChecklistItemInstance> ChecklistItemInstances => Set<ChecklistItemInstance>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -18,16 +21,31 @@ public class AppDbContext : DbContext
 
             entity.Property(e => e.Name).IsRequired();
 
-            entity.HasOne(e => e.Parent)
-                  .WithMany(e => e.Children)
-                  .HasForeignKey(e => e.ParentId)
-                  .OnDelete(DeleteBehavior.Restrict);
+            entity
+                .HasOne(e => e.Parent)
+                .WithMany(e => e.Children)
+                .HasForeignKey(e => e.ParentId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
-        modelBuilder.Entity<Checklist>()
-            .HasMany(c => c.Items)
-            .WithOne(i => i.Checklist)
-            .HasForeignKey(i => i.ChecklistId)
-            .OnDelete(DeleteBehavior.Cascade);
+        // Instance → Folder (Item)
+        modelBuilder.Entity<ChecklistInstance>(entity =>
+        {
+            entity
+                .HasOne(ci => ci.Folder)
+                .WithMany()
+                .HasForeignKey(ci => ci.FolderId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Instance → ItemInstances (cascade)
+        modelBuilder.Entity<ChecklistItemInstance>(entity =>
+        {
+            entity
+                .HasOne(cii => cii.ChecklistInstance)
+                .WithMany(ci => ci.ItemInstances)
+                .HasForeignKey(cii => cii.ChecklistInstanceId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
     }
 }

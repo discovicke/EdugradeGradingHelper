@@ -11,6 +11,19 @@ public static class FileEndpoints
     {
         var group = app.MapGroup("/api/files");
 
+        group.MapGet("/search-scope", async (IFileService FileService, [FromQuery] long? folderId) =>
+        {
+            try
+            {
+                var files = await FileService.GetSearchScopeFilesAsync(folderId);
+                return Results.Ok(files);
+            }
+            catch (Exception)
+            {
+            return Results.StatusCode(StatusCodes.Status500InternalServerError);
+            }
+        });
+
         // TODO - POST: acceptera multipart/form-data med IFormFile, streama till disk, returnera id + createdAt
         // TODO - använd .DisableAntiforgery() om nödvändigt
         group.MapPost("/", async (IFileService FileService, [FromForm] string name, [FromForm] long? parentId, IFormFile fileData) =>
@@ -42,6 +55,10 @@ public static class FileEndpoints
             {
                 var file = await FileService.GetFileAsync(id);
                 return file is not null ? Results.Ok(file) : Results.NotFound();
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return Results.NotFound(new { error = ex.Message });
             }
             catch (NotImplementedException)
             {
@@ -97,6 +114,10 @@ public static class FileEndpoints
                 var files = await FileService.GetFolderFilesAsync(folderId);
                 return files is not null ? Results.Ok(files) : Results.NotFound();
             }
+            catch (KeyNotFoundException ex)
+            {
+                return Results.NotFound(new { error = ex.Message });
+            }
             catch (NotImplementedException)
             {
                 return Results.StatusCode(501);
@@ -110,6 +131,10 @@ public static class FileEndpoints
             {
                 var files = await FileService.GetAllFilesAsync();
                 return Results.Ok(files);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return Results.Problem(detail: ex.Message, statusCode: 404);
             }
             catch (NotImplementedException)
             {
@@ -131,6 +156,10 @@ public static class FileEndpoints
                 var file = await FileService.UpdateFileAsync(request);
                 return file is not null ? Results.Ok(file) : Results.NotFound();
             }
+            catch (KeyNotFoundException ex)
+            {
+                return Results.NotFound(new { error = ex.Message });
+            }
             catch (NotImplementedException)
             {
                 return Results.StatusCode(501);
@@ -148,6 +177,10 @@ public static class FileEndpoints
             {
                 var deleted = await FileService.DeleteFileAsync(id);
                 return deleted ? Results.NoContent() : Results.NotFound();
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return Results.NotFound(new { error = ex.Message });
             }
             catch (NotImplementedException)
             {

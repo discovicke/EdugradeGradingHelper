@@ -1,8 +1,8 @@
 using Backend.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
 using Server.Interfaces;
 using Server.Models;
-using Microsoft.EntityFrameworkCore;
 
 namespace Server.Services;
 
@@ -60,8 +60,8 @@ public class FileService(AppDbContext dbContext) : IFileService
     }
 
     /// <summary>
-    /// Hämtar metadatan från en specifik fil baserat på dess ID. 
-    /// Den returnerar null om filen inte finns eller om den inte är en fil.  
+    /// Hämtar metadatan från en specifik fil baserat på dess ID.
+    /// Den returnerar null om filen inte finns eller om den inte är en fil.
     /// </summary>
     public async Task<FileResponse?> GetFileAsync(long id)
     {
@@ -88,18 +88,19 @@ public class FileService(AppDbContext dbContext) : IFileService
     }
 
     /// <summary>
-    /// Hämtar alla filer som finns i en specifik folder baserat på folderns ID. Returnerar en lista med filernas metadatan. 
+    /// Hämtar alla filer som finns i en specifik folder baserat på folderns ID. Returnerar en lista med filernas metadatan.
     /// Returnerar en tom lista om foldern inte finns eller om den inte innehåller några filer.
     /// </summary>
-
     public async Task<List<FileResponse>> GetFolderFilesAsync(long parentId)
     {
-        var folder = await dbContext.Items.FirstOrDefaultAsync(item => item.Id == parentId && !item.IsFile);
+        var folder = await dbContext.Items.FirstOrDefaultAsync(item =>
+            item.Id == parentId && !item.IsFile
+        );
         if (folder is null)
-            throw new KeyNotFoundException("Mappen hittades inte.");
+            return [];
 
-        return await dbContext.Items
-            .AsNoTracking()
+        return await dbContext
+            .Items.AsNoTracking()
             .Where(item => item.IsFile && item.ParentId == parentId)
             .OrderBy(item => item.Name)
             .Select(file => new FileResponse(
@@ -119,49 +120,54 @@ public class FileService(AppDbContext dbContext) : IFileService
     /// </summary>
     public async Task<List<FileResponse>> GetRelevantFilesForFolderAsync(long folderId)
     {
-        var folderExists = await dbContext.Items
-            .AsNoTracking()
+        var folderExists = await dbContext
+            .Items.AsNoTracking()
             .AnyAsync(i => i.Id == folderId && !i.IsFile);
 
         if (!folderExists)
             throw new KeyNotFoundException("Mappen hittades inte.");
 
         // Kör uppåt och nedåt som separata CTE:er så vi inte råkar traversera ned från ancestors.
-        var relevantFolderIds = await dbContext.Database.SqlQuery<long>($"""
-            WITH RECURSIVE
-            Ancestors(Id, ParentId) AS (
-                SELECT Id, ParentId
-                FROM Items
-                WHERE Id = {folderId} AND IsFile = 0
+        var relevantFolderIds = await dbContext
+            .Database.SqlQuery<long>(
+                $"""
+                WITH RECURSIVE
+                Ancestors(Id, ParentId) AS (
+                    SELECT Id, ParentId
+                    FROM Items
+                    WHERE Id = {folderId} AND IsFile = 0
 
+                    UNION
+
+                    SELECT i.Id, i.ParentId
+                    FROM Items i
+                    INNER JOIN Ancestors a ON i.Id = a.ParentId
+                    WHERE i.IsFile = 0
+                ),
+                Descendants(Id, ParentId) AS (
+                    SELECT Id, ParentId
+                    FROM Items
+                    WHERE Id = {folderId} AND IsFile = 0
+
+                    UNION
+
+                    SELECT i.Id, i.ParentId
+                    FROM Items i
+                    INNER JOIN Descendants d ON i.ParentId = d.Id
+                    WHERE i.IsFile = 0
+                )
+                SELECT Id FROM Ancestors
                 UNION
-
-                SELECT i.Id, i.ParentId
-                FROM Items i
-                INNER JOIN Ancestors a ON i.Id = a.ParentId
-                WHERE i.IsFile = 0
-            ),
-            Descendants(Id, ParentId) AS (
-                SELECT Id, ParentId
-                FROM Items
-                WHERE Id = {folderId} AND IsFile = 0
-
-                UNION
-
-                SELECT i.Id, i.ParentId
-                FROM Items i
-                INNER JOIN Descendants d ON i.ParentId = d.Id
-                WHERE i.IsFile = 0
+                SELECT Id FROM Descendants
+                """
             )
-            SELECT Id FROM Ancestors
-            UNION
-            SELECT Id FROM Descendants
-            """)
             .ToListAsync();
 
-        var files = await dbContext.Items
-            .AsNoTracking()
-            .Where(i => i.IsFile && i.ParentId.HasValue && relevantFolderIds.Contains(i.ParentId.Value))
+        var files = await dbContext
+            .Items.AsNoTracking()
+            .Where(i =>
+                i.IsFile && i.ParentId.HasValue && relevantFolderIds.Contains(i.ParentId.Value)
+            )
             .OrderBy(i => i.ParentId)
             .ThenBy(i => i.Name)
             .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath, i.Parent != null ? i.Parent.Name : null))
@@ -170,32 +176,33 @@ public class FileService(AppDbContext dbContext) : IFileService
         return files;
     }
 
-    /// <summary> 
+    /// <summary>
     /// Hämtar alla filer, vet inte om vi behöver den just nu men vi får se.
     ///  </summary>
     public async Task<List<FileResponse>> GetAllFilesAsync()
     {
         var files = await dbContext.Items.Where(file => file.IsFile).ToListAsync();
-        if (files is null || !files.Any())
-            throw new KeyNotFoundException("Inga filer hittades.");
 
-        return files.Select(file => new FileResponse(
-            file.Id,
-            file.Name,
-            file.CreatedAt,
-            file.ParentId,
-            file.ContentPath
-            )).ToList();
+        return files
+            .Select(file => new FileResponse(
+                file.Id,
+                file.Name,
+                file.CreatedAt,
+                file.ParentId,
+                file.ContentPath
+            ))
+            .ToList();
     }
 
     /// <summary>
-    /// Uppdaterar en fil baserat på dess ID. Och returnerar namnet och parentId. 
+    /// Uppdaterar en fil baserat på dess ID. Och returnerar namnet och parentId.
     /// Returnerar null om filen inte finns eller om den inte är en fil.
     /// </summary>
-
     public async Task<FileResponse?> UpdateFileAsync(UpdateFileRequest request)
     {
-        var item = await dbContext.Items.Where(i => i.Id == request.Id && i.IsFile).FirstOrDefaultAsync();
+        var item = await dbContext
+            .Items.Where(i => i.Id == request.Id && i.IsFile)
+            .FirstOrDefaultAsync();
         if (item is null)
             throw new KeyNotFoundException("Filen hittades inte.");
 
@@ -203,17 +210,11 @@ public class FileService(AppDbContext dbContext) : IFileService
         item.ParentId = request.ParentId;
         await dbContext.SaveChangesAsync();
 
-        return new FileResponse(
-            null,
-            item.Name,
-            item.CreatedAt,
-            item.ParentId,
-            item.ContentPath
-        );
+        return new FileResponse(item.Id, item.Name, item.CreatedAt, item.ParentId, item.ContentPath);
     }
 
     /// <summary>
-    /// Raderar en fil baserat på dess ID. Den tar bort både filen från disk och dess metadata från databasen. 
+    /// Raderar en fil baserat på dess ID. Den tar bort både filen från disk och dess metadata från databasen.
     /// Returnerar true om raderingen lyckas
     /// </summary>
     public async Task<bool> DeleteFileAsync(long id)
@@ -243,5 +244,38 @@ public class FileService(AppDbContext dbContext) : IFileService
             : Path.Combine(Directory.GetCurrentDirectory(), contentPath);
     }
 
-}
+    public async Task<List<FileResponse>> GetSearchScopeFilesAsync(long? folderId)
+{
+    if (folderId is null)
+    {
+        // Root: Hämta alla filer i systemet
+        return await dbContext.Items
+            .AsNoTracking()
+            .Where(i => i.IsFile)
+            .OrderBy(i => i.Name)
+            .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath))
+            .ToListAsync();
+    }
 
+    // CTE: Hitta alla undermappar för det aktuella scopet
+    var descendantFolderIds = await dbContext.Database.SqlQuery<long>($"""
+        WITH RECURSIVE Descendants(Id, ParentId) AS (
+            SELECT Id, ParentId FROM Items WHERE Id = {folderId} AND IsFile = 0
+            UNION ALL
+            SELECT i.Id, i.ParentId FROM Items i
+            INNER JOIN Descendants d ON i.ParentId = d.Id
+            WHERE i.IsFile = 0
+        )
+        SELECT Id FROM Descendants
+        """)
+        .ToListAsync();
+
+    // Hämta filer vars ParentId finns i listan över undermappar
+    return await dbContext.Items
+        .AsNoTracking()
+        .Where(i => i.IsFile && i.ParentId.HasValue && descendantFolderIds.Contains(i.ParentId.Value))
+        .OrderBy(i => i.Name)
+        .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath))
+        .ToListAsync();
+}
+}

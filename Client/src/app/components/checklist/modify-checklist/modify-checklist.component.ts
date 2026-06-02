@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { ChecklistService } from '../../../services/checklist.service';
 import { FormsModule } from '@angular/forms';
 import type { Checklist, ChecklistItem } from '../../../models/checklist.models';
@@ -15,9 +15,12 @@ export class ModifyChecklistComponent {
   service = inject(ChecklistService);
   router = inject(Router);
 
+  embedded = input<boolean>(false);
+  close = output<void>();
+  saved = output<void>();
+
   currentChecklist = this.service.currentChecklist;
   showAddItemInput = signal(false);
-  showConfirmation = signal(false);
   newItemName: string = '';
   newChecklistName: string = '';
 
@@ -53,8 +56,6 @@ export class ModifyChecklistComponent {
 
     const newItem: CreateChecklistItemRequest = {
       name,
-      isCompleted: false,
-      comments: [],
     };
 
     this.newChecklistItems.update(items => [...items, newItem]);
@@ -93,7 +94,7 @@ export class ModifyChecklistComponent {
     await this.service.editChecklist(checklist, this.newChecklistItems());
 
     this.newChecklistItems.set([]);
-    this.showConfirmation.set(true);
+    await this.continueAfterSave();
   }
 
   async onCreateChecklist() {
@@ -109,12 +110,21 @@ export class ModifyChecklistComponent {
     await this.service.createChecklist(request);
 
     this.newChecklistItems.set([]);
-    this.showConfirmation.set(true);
+    await this.continueAfterSave();
   }
 
-  async routeToMain() {
+  async continueAfterSave() {
     this.service.currentChecklist.set(null);
-    this.showConfirmation.set(false);
-    this.router.navigate(['/checklists']);
+    if (this.embedded()) {
+      this.saved.emit();
+      this.close.emit();
+    } else {
+      this.router.navigate(['/checklists']);
+    }
+  }
+
+  closeModal() {
+    this.service.currentChecklist.set(null);
+    this.close.emit();
   }
 }
