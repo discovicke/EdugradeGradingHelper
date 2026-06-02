@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, computed, inject, inpu
 import { IMAGE_EXTENSIONS, TEXT_EXTENSIONS } from './icon.constants';
 import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
 import { EditButtonComponent } from '../edit-button/edit-button.component';
-import { LucideFile, LucideFileImage, LucideFileText, LucideFolder, LucideListChecks } from '@lucide/angular';
+import { LucideFile, LucideFileImage, LucideFileText, LucideFolder, LucideListChecks, LucideMessageSquare } from '@lucide/angular';
 
 
 export type CardItemType = 'file' | 'folder' | 'checklist';
@@ -20,7 +20,7 @@ export interface CardItem {
 
 @Component({
   selector: 'app-card',
-  imports: [PreviewDatePipe, EditButtonComponent, LucideFile, LucideFileImage, LucideFileText, LucideFolder, LucideListChecks],
+  imports: [PreviewDatePipe, EditButtonComponent, LucideFile, LucideFileImage, LucideFileText, LucideFolder, LucideListChecks, LucideMessageSquare],
   templateUrl: './card.component.html',
   styleUrl: './card.component.scss',
 })
@@ -46,6 +46,7 @@ export class Card implements AfterViewInit, OnDestroy {
    });
 
   title = computed(() => this.item().title);
+  logDisplayTitle = computed(() => this.getLogDisplayTitle(this.title(), this.extension()));
   description = computed(() => this.item().description);
   fileSize = computed(() => this.item().fileSize);
 
@@ -105,6 +106,14 @@ export class Card implements AfterViewInit, OnDestroy {
       end: value.slice(-tailLength),
       isTruncated: true,
     };
+  }
+
+  private getLogDisplayTitle(value: string, extension: string) {
+    if (extension.toLowerCase() !== 'log') {
+      return value;
+    }
+
+    return value.replace(/\.log$/i, '');
   }
 }
 

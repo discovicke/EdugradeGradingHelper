@@ -158,6 +158,11 @@
     background: linear-gradient(180deg, var(--file-bg-start) 0%, var(--file-bg-end) 100%);
     border-color: #d8e1f2;
   }
+
+  &.file:has(.icon.icon-log) {
+    background: linear-gradient(180deg, #fffaf6 0%, #fff3ea 100%);
+    border-color: #f0d7c8;
+  }
 }
 
 .icon {
@@ -186,7 +191,7 @@
   }
 
   &.icon-log {
-    color: #943700;
+    color: #b4491a;
   }
 }
 
