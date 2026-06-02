@@ -1,5 +1,6 @@
 import { Component, inject, input, signal, HostListener, ElementRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LucideEllipsis, LucideX } from '@lucide/angular';
 import { ApiService } from '../../services/api.service';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { CardItem } from '../card/card.component';
@@ -7,7 +8,7 @@ import { CardItem } from '../card/card.component';
 @Component({
   selector: 'app-edit-button',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, LucideEllipsis, LucideX],
   templateUrl: './edit-button.component.html',
   styleUrl: './edit-button.component.scss',
 })

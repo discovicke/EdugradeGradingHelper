@@ -1,7 +1,8 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, computed, inject, input, signal } from '@angular/core';
-import { getIcon, IMAGE_EXTENSIONS, TEXT_EXTENSIONS } from './icon.constants';
+import { IMAGE_EXTENSIONS, TEXT_EXTENSIONS } from './icon.constants';
 import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
 import { EditButtonComponent } from '../edit-button/edit-button.component';
+import { LucideFile, LucideFileImage, LucideFileText, LucideFolder, LucideListChecks } from '@lucide/angular';
 
 
 export type CardItemType = 'file' | 'folder' | 'checklist';
@@ -19,7 +20,7 @@ export interface CardItem {
 
 @Component({
   selector: 'app-card',
-  imports: [PreviewDatePipe,EditButtonComponent],
+  imports: [PreviewDatePipe, EditButtonComponent, LucideFile, LucideFileImage, LucideFileText, LucideFolder, LucideListChecks],
   templateUrl: './card.component.html',
   styleUrl: './card.component.scss',
 })
@@ -29,9 +30,6 @@ export class Card implements AfterViewInit, OnDestroy {
   private resizeObserver?: ResizeObserver;
 
   item = input.required<CardItem>();
-  icon = computed(() =>
-    getIcon(this.item().type, this.item().extension)
-  );
 
   isFolder = computed(() => this.item().type === 'folder');
   isFile = computed(() => this.item().type === 'file');

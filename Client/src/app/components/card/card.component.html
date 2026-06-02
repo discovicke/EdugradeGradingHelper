@@ -4,11 +4,9 @@
       <app-edit-button [item]="item()"></app-edit-button>
     </div>
     <div class="left">
-    <span
-      class="icon"
-      [class.icon-folder]="isFolder()"
-      [style.--icon-url]="'url(' + icon() + ')'">
-</span>
+      <span class="icon" [class.icon-folder]="isFolder()">
+        <svg lucideFolder [size]="30" [strokeWidth]="2"></svg>
+      </span>
     </div>
     <div class="content">
       <h3>{{ title() }}</h3>
@@ -23,14 +21,21 @@
       <app-edit-button [item]="item()"></app-edit-button>
     </div>
     <div class="left">
-<span
-  class="icon"
-  [class.icon-folder]="isFolder()"
-  [class.icon-log]="isFile() && extension() === 'log'"
-  [class.icon-pdf]="isFile() && isTextDocument()"
-  [class.icon-jpg]="isFile() && isImage()"
-  [style.--icon-url]="'url(' + icon() + ')'">
-</span>
+      <span
+        class="icon"
+        [class.icon-folder]="isFolder()"
+        [class.icon-log]="isFile() && extension() === 'log'"
+        [class.icon-pdf]="isFile() && isTextDocument()"
+        [class.icon-jpg]="isFile() && isImage()"
+      >
+        @if (extension() === 'log' || isTextDocument()) {
+          <svg lucideFileText [size]="30" [strokeWidth]="2"></svg>
+        } @else if (isImage()) {
+          <svg lucideFileImage [size]="30" [strokeWidth]="2"></svg>
+        } @else {
+          <svg lucideFile [size]="30" [strokeWidth]="2"></svg>
+        }
+      </span>
     </div>
     <div class="content">
       @if (extension() === 'log') {
@@ -57,11 +62,9 @@
 @if (isChecklist()) {
   <div class="card file">
     <div class="left">
-<span
-  class="icon"
-  [class.icon-folder]="isChecklist()"
-  [style.--icon-url]="'url(' + icon() + ')'">
-</span>
+      <span class="icon" [class.icon-folder]="isChecklist()">
+        <svg lucideListChecks [size]="30" [strokeWidth]="2"></svg>
+      </span>
     </div>
     <div class="content">
       <h3>{{ title() }}</h3>

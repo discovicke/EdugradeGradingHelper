@@ -1,7 +1,7 @@
 <div class="edit-wrapper" [class.menu-open]="isMenuOpen()" (click)="$event.stopPropagation()">
 
     <button type="button" class="menu-trigger" (click)="toggleMenu($event)">
-      <span class="icon-dots"></span>
+      <svg class="icon-dots" lucideEllipsis [size]="18" [strokeWidth]="2.4"></svg>
 
   </button>
 
@@ -18,7 +18,9 @@
   <section class="edit-modal" role="dialog" aria-modal="true" aria-label="Redigera namn" (click)="$event.stopPropagation()">
     <header class="modal-header">
       <h3>Redigera {{ item().type === 'file' ? 'fil' : 'mapp' }}</h3>
-      <button type="button" class="modal-close" aria-label="Stäng" (click)="closeRenameModal($event)">×</button>
+      <button type="button" class="modal-close" aria-label="Stäng" (click)="closeRenameModal($event)">
+        <svg lucideX [size]="18" [strokeWidth]="2.5"></svg>
+      </button>
     </header>
     <p>Uppdatera namnet på {{ item().type === 'file' ? 'filen' : 'mappen' }}.</p>
     <input
@@ -43,7 +45,9 @@
   <section class="edit-modal" role="dialog" aria-modal="true" aria-label="Radera" (click)="$event.stopPropagation()">
     <header class="modal-header">
       <h3>Radera {{ item().type === 'file' ? 'fil' : 'mapp' }}</h3>
-      <button type="button" class="modal-close" aria-label="Stäng" (click)="closeDeleteModal($event)">×</button>
+      <button type="button" class="modal-close" aria-label="Stäng" (click)="closeDeleteModal($event)">
+        <svg lucideX [size]="18" [strokeWidth]="2.5"></svg>
+      </button>
     </header>
     <p>Detta kan inte ångras. Vill du radera {{ item().type === 'file' ? 'filen' : 'mappen' }}?</p>
     @if (modalError()) {
