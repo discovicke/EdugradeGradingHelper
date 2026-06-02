@@ -2,6 +2,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
 using Server.Interfaces;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Server.Endpoints;
 
@@ -14,6 +15,10 @@ public static class FolderEndpoints
             NotImplementedException => Results.StatusCode(StatusCodes.Status501NotImplemented),
             ArgumentException argumentException => Results.BadRequest(argumentException.Message),
             KeyNotFoundException => Results.NotFound(),
+            FileNotFoundException fileNotFoundException => Results.NotFound(new
+            {
+                error = fileNotFoundException.Message
+            }),
             InvalidOperationException invalidOperationException => Results.Conflict(new
             {
                 error = invalidOperationException.Message
@@ -40,9 +45,9 @@ public static class FolderEndpoints
 
         group.MapPost("/", async (IFolderService FolderService, CreateFolderRequest request) =>
         {
-            if(request == null || string.IsNullOrWhiteSpace(request.Name))
+            if (request == null || string.IsNullOrWhiteSpace(request.Name))
             {
-                return Results.BadRequest("Mappnamn får inte vara tomt.");    
+                return Results.BadRequest("Mappnamn får inte vara tomt.");
             }
 
             try
@@ -59,7 +64,7 @@ public static class FolderEndpoints
 
         group.MapGet("/{id:long}", async (IFolderService FolderService, long id) =>
         {
-            if(id <= 0)
+            if (id <= 0)
             {
                 return Results.BadRequest("Ogiltigt ID.");
             }
@@ -93,9 +98,58 @@ public static class FolderEndpoints
             }
         });
 
+        group.MapGet("/{id:long}/tree", async (IFolderService FolderService, long id) =>
+        {
+            if (id <= 0)
+            {
+                return Results.BadRequest("Ogiltigt ID.");
+            }
+
+            try
+            {
+                var tree = await FolderService.GetFolderTreeAsync(id);
+                return tree is not null ? Results.Ok(tree) : Results.NotFound();
+            }
+            catch (Exception ex)
+            {
+                return HandleFolderException(ex);
+            }
+        });
+
+        group.MapGet("/{id:long}/archive", async (IFolderService FolderService, long id) =>
+        {
+            if (id <= 0)
+            {
+                return Results.BadRequest("Ogiltigt ID.");
+            }
+
+            try
+            {
+                var archive = await FolderService.CreateFolderArchiveAsync(id);
+                return Results.File(archive.Content, "application/zip", archive.FileName);
+            }
+            catch (Exception ex)
+            {
+                return HandleFolderException(ex);
+            }
+        });
+
+        group.MapGet("/root/archive", async (IFolderService FolderService) =>
+        {
+            try
+            {
+                var archive = await FolderService.CreateRootArchiveAsync();
+                return Results.File(archive.Content, "application/zip", archive.FileName);
+            }
+            catch (Exception ex)
+            {
+                return HandleFolderException(ex);
+            }
+        });
+
         group.MapGet("/{id:long}/children", async (IFolderService FolderService, long id) =>
         {
-            if(id <= 0)
+            if (id <= 0)
             {
                 return Results.BadRequest("Ogiltigt ID");
             }
@@ -116,6 +170,20 @@ public static class FolderEndpoints
                 return HandleFolderException(ex);
             }
         });
+
+        group.MapGet("/search-scope", async (IFolderService FolderService, [FromQuery] long? folderId) =>
+        {
+            try
+            {
+                 var folders = await FolderService.GetSearchScopeFoldersAsync(folderId);
+                return Results.Ok(folders);
+            }
+            catch (Exception ex)
+            {
+                return HandleFolderException(ex);
+            }
+        });
+
 
         group.MapGet("/{id:long}/siblings", async (IFolderService FolderService, long id) =>
         {
@@ -150,32 +218,32 @@ public static class FolderEndpoints
 
         group.MapPut("/{id:long}", async (IFolderService FolderService, long id, UpdateFolderRequest request) =>
         {
-             if(id <= 0)
-             {
-                 return Results.BadRequest("Ogiltigt ID");
-             }
-             if (request == null || string.IsNullOrWhiteSpace(request.Name))
-             {
-                 return Results.BadRequest("Mappnamnet får inte vara tomt.");
-             }
-             try
-             {
-                 var folder = await FolderService.UpdateFolderAsync(id, request);
-                 return folder is not null ? Results.Ok(folder) : Results.NotFound();
-             }
-             catch (Exception ex)
-             {
-                   return HandleFolderException(ex);
-             }
+            if (id <= 0)
+            {
+                return Results.BadRequest("Ogiltigt ID");
+            }
+            if (request == null || string.IsNullOrWhiteSpace(request.Name))
+            {
+                return Results.BadRequest("Mappnamnet får inte vara tomt.");
+            }
+            try
+            {
+                var folder = await FolderService.UpdateFolderAsync(id, request);
+                return folder is not null ? Results.Ok(folder) : Results.NotFound();
+            }
+            catch (Exception ex)
+            {
+                return HandleFolderException(ex);
+            }
         });
 
         group.MapDelete("/{id:long}", async (IFolderService FolderService, long id) =>
         {
-            if(id <= 0)
+            if (id <= 0)
             {
                 return Results.BadRequest("Ogiltigt ID");
             }
-            
+
             try
             {
                 var deleted = await FolderService.DeleteFolderAsync(id);

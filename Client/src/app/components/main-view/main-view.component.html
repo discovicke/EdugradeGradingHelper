@@ -5,8 +5,12 @@
     [showCollapsedPathMarker]="showCollapsedPathMarker()"
     [currentPathLabel]="currentPathLabel()"
     [siblings]="siblingFolders()"
+    [canDownloadArchive]="canDownloadArchive()"
+    [isArchiveDownloading]="isDownloadingFolderArchive()"
+    [archiveDownloadProgress]="folderArchiveProgress()"
     (backClicked)="goBackOneLevel()"
     (rootClicked)="navigateToRootFromHeader()"
+    (archiveClicked)="downloadCurrentFolderArchive()"
     (quickActionsClicked)="openQuickActions()"
     (siblingSelected)="navigateToSiblingFolder($event)"
     (showContentRequested)="onShowContent()"
@@ -22,9 +26,12 @@
       </div>
     }
 
+
+
+
     <div class="content-area">
       <div class="top-controls">
-        <div class="search-container"><app-searchbar></app-searchbar></div>
+        <div class="search-container"><app-searchbar (searchChange)="onSearch($event)"></app-searchbar></div>
         <div class="toggle-container">
           <button [class.active]="foldersShown()" (click)="showFolders()">Visa mappar</button>
           <button [class.active]="!foldersShown()" (click)="hideFolders()">Göm mappar</button>
@@ -35,6 +42,7 @@
         <section class="view-section">
           <h2>Mappar</h2>
           <div class="folder-item">
+            <app-add-card class="grid-card" label="Skapa mapp" (addClicked)="openCreateFolderDialog()"></app-add-card>
             @for (item of folderView(); track item.id ?? item.title) {
               <button class="folder-card-button" type="button" (click)="openFolder(item)">
                 <app-card class="is-interactive grid-card" [item]="item"></app-card>
@@ -45,9 +53,27 @@
       }
 
       <section class="view-section">
+        <h2>Checklistor</h2>
+        <div class="checklist-item">
+          <app-add-checklist-to-folder class="grid-card" triggerVariant="card" triggerLabel="Lägg till checklista" [autoOpenRequest]="addChecklistModalOpenRequest()" (createTemplate)="openCreateTemplateModal()" (editTemplate)="openCreateTemplateModal()"></app-add-checklist-to-folder>
+          @for (item of checklistView(); track item.id) {
+            <button
+              class="checklist-card-button"
+              type="button"
+              (click)="openChecklistInstance(item.id)"
+            >
+              <app-card [item]="item"></app-card>
+            </button>
+          }
+        </div>
+      </section>
+
+      <section class="view-section">
         <h2>Filer</h2>
+        <input #filePicker class="hidden-file-input" type="file" (change)="onFileSelected($event)" />
         <div class="file-item">
-          @for (file of fileView(); track file.id ?? file.title + (file.createdAt ?? '')) {
+          <app-add-card class="grid-card" label="Ladda upp fil" (addClicked)="openFilePicker(filePicker)"></app-add-card>
+          @for (file of fileView(); track file.id ?? (file.title + (file.createdAt ?? ''))) {
             @if (file.extension !== 'log') {
               <button type="button" class="file-card-button" (click)="openFile(file)">
                 <app-card class="is-interactive grid-card" [item]="file"></app-card>
@@ -57,7 +83,23 @@
             }
           }
         </div>
+        @if (isUploading()) {
+          <p class="action-feedback">Laddar upp fil...</p>
+        }
+        @if (uploadSuccessMessage()) {
+          <p class="action-feedback action-feedback--success">{{ uploadSuccessMessage() }}</p>
+        }
+        @if (uploadErrorMessage()) {
+          <p class="action-feedback action-feedback--error">{{ uploadErrorMessage() }}</p>
+        }
       </section>
+
+      @if (isDesktopLayout()) {
+        <section class="view-section comment-section">
+          <h2>Kommentar</h2>
+          <app-text-note-component></app-text-note-component>
+        </section>
+      }
     </div>
   </div>
 
@@ -80,6 +122,48 @@
     [forceOverview]="isDesktopLayout()"
     (close)="closeQuickActions()"
   ></app-quickaction>
+
+  <app-preview-window
+    [isOpen]="isPreviewOpen()"
+    [fileName]="previewItem()?.title ?? ''"
+    [fileExtension]="previewItem()?.extension ?? ''"
+    [isLoading]="isLoadingPreview()"
+    [previewUrl]="previewUrl()"
+    [previewText]="previewText()"
+    [errorMessage]="previewError()"
+    [canPreview]="canPreviewCurrentFile()"
+    (close)="closePreview()"
+    (download)="downloadPreviewFile()"
+  ></app-preview-window>
+  @if (isCreateFolderDialogOpen()) {
+    <div class="create-folder-dialog-backdrop" (click)="closeCreateFolderDialog()"></div>
+    <section class="create-folder-dialog" role="dialog" aria-modal="true" aria-label="Skapa mapp">
+      <h3>Skapa mapp</h3>
+      <p>Ange ett namn för din nya mapp.</p>
+      <input
+        #folderNameInput
+        type="text"
+        placeholder="Namn på mapp"
+        [value]="newFolderName()"
+        (input)="newFolderName.set(folderNameInput.value)"
+        (keyup.enter)="submitCreateFolder()"
+      />
+      @if (createFolderErrorMessage()) {
+        <p class="action-feedback action-feedback--error">{{ createFolderErrorMessage() }}</p>
+      }
+      <div class="create-folder-dialog-actions">
+        <button type="button" class="secondary" (click)="closeCreateFolderDialog()">Avbryt</button>
+        <button type="button" class="primary" (click)="submitCreateFolder()">Skapa</button>
+      </div>
+    </section>
+  }
+
+  @if (isCreateTemplateOpen()) {
+    <div class="template-dialog-backdrop" (click)="closeCreateTemplateModal()"></div>
+    <section class="template-dialog" role="dialog" aria-modal="true" aria-label="Skapa checklistmall">
+      <app-modify-checklist [embedded]="true" (close)="closeCreateTemplateModal()" (saved)="handleTemplateSaved()"></app-modify-checklist>
+    </section>
+  }
 
   <app-preview-window
     [isOpen]="isPreviewOpen()"

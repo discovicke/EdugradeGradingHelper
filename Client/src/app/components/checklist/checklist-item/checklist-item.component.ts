@@ -11,6 +11,4 @@ export class ChecklistItemComponent {
   item = input.required<ChecklistItem>();
 
   name = computed(() => this.item().name);
-  isCompleted = computed(() => this.item().isCompleted);
-  comments = computed(() => this.item().comments ?? []);
 }

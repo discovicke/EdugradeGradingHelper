@@ -7,38 +7,91 @@ import { TakePhotoComponent } from '../take-photo/take-photo.component';
 import { SearchbarComponent } from '../searchbar/searchbar.component';
 import { ApiService, Folder, ServerFile } from '../../services/api.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { PreviewWindowComponent } from '../preview-window/preview-window.component';
+import { AddChecklistToFolderComponent } from '../checklist/add-checklist-to-folder/add-checklist-to-folder.component';
+import { ModifyChecklistComponent } from '../checklist/modify-checklist/modify-checklist.component';
+import { ChecklistInstanceService } from '../../services/checklist-instance.service';
+import { ChecklistService } from '../../services/checklist.service';
+import { ChecklistInstance } from '../../models/checklist-instance-models';
+import { FolderStateService } from '../../services/folder-state.service';
 import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-header.component';
 import { SummaryComponent } from '../summary/summary.component';
+import { AddCardComponent } from '../add-card/add-card.component';
+import { PreviewWindowComponent } from '../preview-window/preview-window.component';
+import { fuzzysort } from 'fuzzysort';
+import { heic2any } from 'heic2any';
+
 
 @Component({
   selector: 'app-main-view.component',
-  imports: [Card, TextNoteComponent, Quickaction, SearchbarComponent, TakePhotoComponent, MainHeaderComponent, PreviewWindowComponent, SummaryComponent],
+  imports: [
+    Card,
+    TextNoteComponent,
+    Quickaction,
+    SearchbarComponent,
+    TakePhotoComponent,
+    MainHeaderComponent,
+    PreviewWindowComponent,
+    AddChecklistToFolderComponent,
+    AddCardComponent,
+    ModifyChecklistComponent,
+    SummaryComponent,
+  ],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
 })
 export class MainViewComponent {
   private readonly textExtensions = new Set([
-    'txt', 'md', 'json', 'xml', 'csv', 'yml', 'yaml', 'log',
-    'html', 'css', 'js', 'ts', 'sql', 'cs', 'sh', 'ps1'
+    'txt',
+    'md',
+    'json',
+    'xml',
+    'csv',
+    'yml',
+    'yaml',
+    'log',
+    'html',
+    'css',
+    'js',
+    'ts',
+    'sql',
+    'cs',
+    'sh',
+    'ps1',
   ]);
 
   previewState = inject(PreviewStateService);
   apiService = inject(ApiService);
   route = inject(ActivatedRoute);
   router = inject(Router);
+  checklistInstanceService = inject(ChecklistInstanceService);
+  checklistService = inject(ChecklistService);
+  folderState = inject(FolderStateService);
+
+  private searchScopeLoaded = false;
+  private searchScopeFolders: Folder[] = [];
+  private searchScopeFiles: ServerFile[] = [];
+
   isQuickActionOpen = signal(false);
-  isDesktopLayout = signal(typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches);
-  quickActionVisible = computed(() => this.isDesktopLayout() || this.isQuickActionOpen());
+  isDesktopLayout = signal(
+    typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches,
+  );
+  quickActionVisible = computed(() => !this.isDesktopLayout() && this.isQuickActionOpen());
   folderStack = signal<Array<{ id: number; name: string }>>([]);
   siblingFolders = signal<HeaderSiblingFolder[]>([]);
   canGoBack = computed(() => this.folderStack().length > 0);
+  canDownloadArchive = computed(() => true);
+  isDownloadingFolderArchive = signal(false);
+  folderArchiveProgress = signal<number | null>(null);
 
   isContentVisible = signal(false); // Ny signal för att styra synligheten av innehållet
 
   foldersShown = this.previewState.showFolder;
   folderView = this.previewState.folderView;
   fileView = this.previewState.fileView;
+  checklists = this.checklistInstanceService.checklistInstances;
+  checklistView = computed(() =>
+    this.checklists().map((checklist) => this.mapChecklistInstanceToCard(checklist)),
+  );
 
   currentPathLabel = computed(() => {
     const stack = this.folderStack();
@@ -106,10 +159,7 @@ export class MainViewComponent {
     try {
       const siblings = await this.apiService.getSiblingFolders(currentFolderId);
 
-      this.siblingFolders.set(
-        siblings
-          .map((folder) => ({ id: folder.id, name: folder.name }))
-      );
+      this.siblingFolders.set(siblings.map((folder) => ({ id: folder.id, name: folder.name })));
     } catch (error) {
       console.error('Kunde inte hämta syskonmappar', error);
       this.siblingFolders.set([]);
@@ -142,20 +192,34 @@ export class MainViewComponent {
   }
 
   private async loadFolderContext(folderId: number | null) {
+
+    this.searchScopeLoaded = false;
+    this.searchScopeFolders = [];
+    this.searchScopeFiles = [];
+
     this.previewState.selectedFolderId.set(folderId);
+    this.folderState.changeFolder(folderId);
 
     if (folderId === null) {
-      await Promise.all([
-        this.loadRootFolders(),
-        this.loadRootFiles(),
-      ]);
+      this.checklistInstanceService.checklistInstances.set([]);
+      await Promise.all([this.loadRootFolders(), this.loadRootFiles()]);
       return;
     }
 
     await Promise.all([
       this.loadChildFolders(folderId),
       this.loadFilesForFolder(folderId),
+      this.loadChecklistInstances(),
     ]);
+  }
+
+  private async loadChecklistInstances() {
+    try {
+      await this.checklistInstanceService.getChecklistInstances();
+    } catch (error) {
+      console.error('Kunde inte hämta checklist-instanser', error);
+      this.checklistInstanceService.checklistInstances.set([]);
+    }
   }
 
   private async loadRootFolders() {
@@ -184,7 +248,9 @@ export class MainViewComponent {
       const mappedFiles = files
         .filter((file) => file.parentId === null)
         .map((file) => this.mapFileToCard(file))
-        .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime());
+        .sort(
+          (a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime(),
+        );
 
       this.previewState.fileView.set(mappedFiles);
     } catch (error) {
@@ -198,7 +264,9 @@ export class MainViewComponent {
       const files = await this.apiService.getFilesByFolder(folderId);
       const mappedFiles = files
         .map((file) => this.mapFileToCard(file))
-        .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime());
+        .sort(
+          (a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime(),
+        );
 
       this.previewState.fileView.set(mappedFiles);
     } catch (error) {
@@ -271,6 +339,49 @@ export class MainViewComponent {
     await this.router.navigate(['/folders', folderId]);
   }
 
+  async downloadCurrentFolderArchive() {
+    const folderId = this.previewState.selectedFolderId();
+    if (this.isDownloadingFolderArchive()) {
+      return;
+    }
+
+    this.isDownloadingFolderArchive.set(true);
+    this.folderArchiveProgress.set(0);
+
+    try {
+      const response =
+        folderId === null
+          ? await this.apiService.downloadRootArchive((progress) => {
+              this.folderArchiveProgress.set(progress);
+            })
+          : await this.apiService.downloadFolderArchive(folderId, (progress) => {
+              this.folderArchiveProgress.set(progress);
+            });
+
+      const archiveBlob = response.body;
+      if (!archiveBlob) {
+        console.error('Kunde inte läsa zip-innehåll från servern.');
+        return;
+      }
+
+      const fileName = this.parseArchiveFileName(response.headers.get('content-disposition'));
+      const fallbackName = folderId === null ? 'root.zip' : `${this.currentPathLabel() || 'folder'}.zip`;
+      const downloadName = fileName ?? fallbackName;
+
+      const blobUrl = URL.createObjectURL(archiveBlob);
+      const anchor = document.createElement('a');
+      anchor.href = blobUrl;
+      anchor.download = downloadName;
+      anchor.click();
+      URL.revokeObjectURL(blobUrl);
+    } catch (error) {
+      console.error('Kunde inte ladda ner mappen som zip', error);
+    } finally {
+      this.folderArchiveProgress.set(null);
+      this.isDownloadingFolderArchive.set(false);
+    }
+  }
+
   openQuickActions() {
     if (this.isDesktopLayout()) {
       return;
@@ -291,6 +402,151 @@ export class MainViewComponent {
     console.log(name);
   }
 
+  private mapChecklistInstanceToCard(checklistInstance: ChecklistInstance): CardItem {
+    return {
+      id: checklistInstance.id, //kan senare användas för att hitta kopplad ChecklistInstance
+      title: checklistInstance.name,
+      type: 'checklist',
+    };
+  }
+
+  async openChecklistInstance(id?: number) {
+    if (!id) return;
+
+    const checklistInstance = this.checklists().find((cli) => cli.id === id);
+
+    if (!checklistInstance) return;
+
+    this.checklistInstanceService.currentChecklistInstance.set(checklistInstance);
+
+    await this.router.navigate(['/checklist-view', id]);
+  }
+  isCreateTemplateOpen = signal(false);
+  addChecklistModalOpenRequest = signal(0);
+
+  openCreateTemplateModal() {
+    this.isCreateTemplateOpen.set(true);
+  }
+
+  closeCreateTemplateModal() {
+    this.isCreateTemplateOpen.set(false);
+  }
+
+  async handleTemplateSaved() {
+    await this.checklistService.getChecklists();
+    this.addChecklistModalOpenRequest.update(n => n + 1);
+    this.isCreateTemplateOpen.set(false);
+  }
+
+  isCreateFolderDialogOpen = signal(false);
+  newFolderName = signal('');
+  createFolderErrorMessage = signal('');
+  uploadErrorMessage = signal('');
+  uploadSuccessMessage = signal('');
+  isUploading = signal(false);
+
+  openCreateFolderDialog() {
+    this.newFolderName.set('');
+    this.createFolderErrorMessage.set('');
+    this.isCreateFolderDialogOpen.set(true);
+  }
+
+  closeCreateFolderDialog() {
+    this.isCreateFolderDialogOpen.set(false);
+    this.newFolderName.set('');
+    this.createFolderErrorMessage.set('');
+  }
+
+  async submitCreateFolder() {
+    const trimmedName = this.newFolderName().trim();
+    if (!trimmedName) {
+      this.createFolderErrorMessage.set('Du behöver ange ett mappnamn.');
+      return;
+    }
+
+    this.createFolderErrorMessage.set('');
+
+    try {
+      const createdFolder = await this.apiService.createFolder(trimmedName, this.previewState.selectedFolderId());
+      this.previewState.addFolderCard(this.mapFolderToCard(createdFolder));
+      this.closeCreateFolderDialog();
+    } catch (error) {
+      console.error('Kunde inte skapa mappen', error);
+      this.createFolderErrorMessage.set('Kunde inte skapa mappen. Försök igen.');
+    }
+  }
+
+  openFilePicker(fileInput: HTMLInputElement) {
+    fileInput.click();
+  }
+
+  async onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const selectedFile = input.files?.[0];
+    if (!selectedFile) {
+      return;
+    }
+
+    this.uploadErrorMessage.set('');
+    this.uploadSuccessMessage.set('');
+    this.isUploading.set(true);
+
+    try {
+      const uploadResult = await this.apiService.uploadFile(selectedFile, this.previewState.selectedFolderId());
+      const extension = selectedFile.name.split('.').pop()?.toLowerCase() ?? 'file';
+
+      this.previewState.prependFileCard({
+        id: uploadResult.id,
+        parentId: this.previewState.selectedFolderId(),
+        title: selectedFile.name,
+        type: 'file',
+        extension,
+        createdAt: uploadResult.createdAt,
+      });
+
+      this.uploadSuccessMessage.set('Filen är uppladdad.');
+    } catch (error) {
+      console.error('Kunde inte ladda upp filen', error);
+      this.uploadErrorMessage.set('Kunde inte ladda upp filen. Försök igen.');
+    } finally {
+      this.isUploading.set(false);
+      input.value = '';
+    }
+  }
+
+
+  async onSearch(query: string) {
+    const currentFolderId = this.previewState.selectedFolderId();
+
+    // Om sökfältet töms, ladda normala vyn
+    if (!query) {
+      await this.loadFolderContext(currentFolderId);
+      return;
+    }
+
+    // Ladda sök-scopet (alla undermappar och filer) EN gång per mapp
+    if (!this.searchScopeLoaded) {
+      const [folders, files] = await Promise.all([
+        this.apiService.getSearchScopeFolders(currentFolderId),
+        this.apiService.getSearchScopeFiles(currentFolderId)
+      ]);
+      this.searchScopeFolders = folders;
+      this.searchScopeFiles = files;
+      this.searchScopeLoaded = true;
+    }
+
+    // Använd Fuzzysort för att hitta mappar
+    const folderResults = fuzzysort.go(query, this.searchScopeFolders, { key: 'name' });
+    const matchedFolders = folderResults.map(result => result.obj);
+
+    // Använd Fuzzysort för att hitta filer
+    const fileResults = fuzzysort.go(query, this.searchScopeFiles, { key: 'name' });
+    const matchedFiles = fileResults.map(result => result.obj);
+
+    // Skriv över vy-statet så att GUI uppdateras direkt
+    this.previewState.folderView.set(matchedFolders.map(f => this.mapFolderToCard(f)));
+    this.previewState.fileView.set(matchedFiles.map(f => this.mapFileToCard(f)));
+  }
   // Preview-state
   isPreviewOpen = signal(false);
   isLoadingPreview = signal(false);
@@ -315,11 +571,30 @@ export class MainViewComponent {
     this.isLoadingPreview.set(true);
 
     try {
-      const blob = await this.apiService.getFileContent(file.id);
+      let blob = await this.apiService.getFileContent(file.id);
       const ext = (file.extension ?? '').toLowerCase();
+
+      // HEIC-Konvertering
+      if (ext === 'heic') {
+        try {
+          const convertedBlob = await heic2any({
+            blob,
+            toType: 'image/jpeg',
+            quality: 0.8 // 80% kvalitet för snabbare laddning
+          });
+
+          // heic2any kan returnera en array av blobs
+          blob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+        } catch (conversionError) {
+          console.error('Kunde inte konvertera HEIC:', conversionError);
+          this.previewError.set('Ett fel uppstod vid inläsning av bilden.');
+          return;
+        }
+      }
+
       const blobUrl = URL.createObjectURL(blob);
 
-      // Keep a download URL for all files shown in preview.
+      // Spara URL:en så att preview-window kan visa den och ladda ner den.
       this.previewUrl.set(blobUrl);
 
       if (this.isTextLikeFile(ext, blob.type)) {
@@ -360,5 +635,20 @@ export class MainViewComponent {
   onShowContent(): void {
     console.log('MainView tog emot eventet från Headern! Visar innehåll...');
     this.isContentVisible.set(true); // Slå på synligheten
+  
+  }
+    private parseArchiveFileName(contentDispositionHeader: string | null) {
+    if (!contentDispositionHeader) {
+      return null;
+    }
+
+    const encodedMatch = contentDispositionHeader.match(/filename\*=UTF-8''([^;]+)/i);
+    if (encodedMatch?.[1]) {
+      return decodeURIComponent(encodedMatch[1]).trim();
+    }
+
+    const plainMatch = contentDispositionHeader.match(/filename="?([^";]+)"?/i);
+    return plainMatch?.[1]?.trim() ?? null;
   }
 }
+

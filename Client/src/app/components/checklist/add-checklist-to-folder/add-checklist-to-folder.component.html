@@ -1,0 +1,72 @@
+<div class="button-container">
+  @if (triggerVariant() === 'card') {
+    <app-add-card class="checklist-add-card" [label]="triggerLabel()" (addClicked)="showChecklists.set(true)"></app-add-card>
+  } @else {
+    <button class="show-checklist-button" (click)="showChecklists.set(true)">
+      + Checklistor
+    </button>
+  }
+
+  @if (showChecklists()) {
+    <div class="modal-backdrop" (click)="closeModal()"></div>
+
+    <div class="checklist-modal">
+      <header class="modal-header">
+        <h3>Lägg till checklista</h3>
+        <button class="modal-close" (click)="closeModal()">×</button>
+      </header>
+
+      <div class="modal-body">
+        <button class="template-option template-option--create" (click)="openCreateTemplate()">
+          <span class="template-title">Skapa mall</span>
+          <span class="template-subtitle">Skapa en ny checklista som mall</span>
+        </button>
+
+        <p class="template-list-title">Välj befintlig mall</p>
+
+        <div class="template-list">
+          @for (checklist of checklists(); track checklist.id) {
+            <div class="template-option" [class.is-disabled]="isSubmitting()" (click)="addChecklistToFolder(checklist)">
+              <div class="template-info">
+                <span class="template-title">{{ checklist.name }}</span>
+                <span class="template-subtitle">Lägg till i aktuell mapp</span>
+              </div>
+              
+              <div class="template-menu-container" (click)="$event.stopPropagation()">
+                <button type="button" class="menu-trigger" (click)="toggleMenu(checklist, $event)">
+                  <span class="icon-dots"></span>
+                </button>
+                @if (openMenuId() === checklist.id) {
+                  <article class="dropdown-menu">
+                    <button type="button" class="outline" (click)="editChecklist(checklist, $event)">Redigera</button>
+                    <button type="button" class="outline error" (click)="openDeleteConfirmation(checklist, $event)">Radera</button>
+                  </article>
+                }
+              </div>
+            </div>
+          } @empty {
+            <p class="empty-message">Inga checklistor tillgängliga</p>
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <p class="error-message">{{ errorMessage() }}</p>
+        }
+      </div>
+    </div>
+  }
+
+  @if (templateToDelete(); as template) {
+    <div class="modal-backdrop modal-backdrop--delete" (click)="closeDeleteConfirmation()"></div>
+    <section class="delete-modal" role="dialog" aria-modal="true" aria-label="Radera mall" (click)="$event.stopPropagation()">
+      <h3>Radera mall</h3>
+      <p>Är du säker på att du vill radera mallen <strong>{{ template.name }}</strong>? Detta kan inte ångras.</p>
+      <div class="modal-actions">
+        <button type="button" class="secondary" (click)="closeDeleteConfirmation()">Avbryt</button>
+        <button type="button" class="danger" [disabled]="isSubmitting()" (click)="confirmDelete()">Radera</button>
+      </div>
+    </section>
+  }
+</div>
+
+

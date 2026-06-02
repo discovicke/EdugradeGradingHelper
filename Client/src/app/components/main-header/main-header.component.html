@@ -79,4 +79,27 @@
   <button class="icon-btn quickaction-btn" type="button" (click)="previewState.toggleSummary(true)">
     ☰
   </button>
+  <button
+    class="icon-btn archive-btn"
+    type="button"
+    [disabled]="!canDownloadArchive() || isArchiveDownloading()"
+    [attr.aria-label]="isArchiveDownloading() ? 'Laddar ner zip' : 'Ladda ner mapp som zip'"
+    [attr.title]="isArchiveDownloading() ? 'Laddar ner zip' : 'Ladda ner mapp som zip'"
+    (click)="archiveClicked.emit()"
+  >
+    @if (isArchiveDownloading()) {
+      @if (archiveDownloadProgress() !== null) {
+        <span class="archive-progress">{{ archiveDownloadProgress() }}%</span>
+      } @else {
+        <span class="archive-progress">...</span>
+      }
+    } @else {
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 3V15M12 15L7 10M12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    }
+  </button>
+
+  <button class="icon-btn quickaction-btn" type="button" (click)="quickActionsClicked.emit()">☰</button>
 </header>
