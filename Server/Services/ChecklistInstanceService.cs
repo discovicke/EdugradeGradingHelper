@@ -1,3 +1,4 @@
+using System.Security.Authentication;
 using Backend.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
@@ -37,6 +38,16 @@ public class ChecklistInstanceService(AppDbContext dbContext, CancellationManage
 
                 if (!await dbContext.Items.AnyAsync(i => i.Id == request.FolderId, token))
                     throw new ArgumentException("Mappen hittades inte.");
+
+                    var exists = await dbContext.ChecklistInstances
+                    .AnyAsync(ci => 
+                    ci.FolderId == request.FolderId &&
+                     ci.Name == template.Name,
+                      token);
+                      if (exists)
+                      {
+                        throw new InvalidOperationException("Denna checklist-instans finns redan i mappen.");
+                      }
 
                 var newInstance = new ChecklistInstance
                 {
