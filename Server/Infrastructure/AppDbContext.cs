@@ -25,7 +25,7 @@ public class AppDbContext : DbContext
                 .HasOne(e => e.Parent)
                 .WithMany(e => e.Children)
                 .HasForeignKey(e => e.ParentId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         // Instance → Folder (Item)
@@ -35,7 +35,7 @@ public class AppDbContext : DbContext
                 .HasOne(ci => ci.Folder)
                 .WithMany()
                 .HasForeignKey(ci => ci.FolderId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         // Instance → ItemInstances (cascade)
