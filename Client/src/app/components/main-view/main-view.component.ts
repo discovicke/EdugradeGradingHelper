@@ -279,7 +279,7 @@ export class MainViewComponent {
       id: folder.id,
       parentId: folder.parentId,
       title: folder.name,
-      description: childFolderNames.join(', '),
+      description: childFolderNames.join(' • '),
       type: 'folder',
     };
   }

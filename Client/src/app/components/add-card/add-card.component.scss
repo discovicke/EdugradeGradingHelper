@@ -10,7 +10,7 @@
 
 .add-card {
   width: 100%;
-  min-height: 96px;
+  min-height: 82px;
   border: 2px dashed var(--qa-outline-variant);
   border-radius: 12px;
   background: var(--qa-surface);
@@ -21,7 +21,7 @@
   justify-content: center;
   gap: 6px;
   cursor: pointer;
-  padding: 12px;
+  padding: 10px;
   transition: border-color 0.18s ease, background-color 0.18s ease;
 
   &:hover {
@@ -51,8 +51,12 @@
 }
 
 @media (min-width: 1100px) {
+  :host(.grid-card) {
+    max-width: 176px;
+  }
+
   .add-card {
-    min-height: 170px;
+    min-height: 144px;
   }
 }
 

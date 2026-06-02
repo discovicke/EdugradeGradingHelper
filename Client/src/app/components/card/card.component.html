@@ -16,7 +16,7 @@
 }
 
 @if (isFile()) {
-  <div class="card file">
+  <div class="card file" [class.log-card]="extension() === 'log'">
     <div class="actions">
       <app-edit-button [item]="item()"></app-edit-button>
     </div>
@@ -71,9 +71,6 @@
     <div class="content">
       <h3>{{ title() }}</h3>
       <p>{{ description() }}</p>
-    </div>
-    <div class="arrow">
-      >
     </div>
   </div>
 }
