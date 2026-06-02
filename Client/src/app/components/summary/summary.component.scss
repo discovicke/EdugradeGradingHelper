@@ -71,7 +71,10 @@
 
     .drawer-header_title p {
         font-size: 14px;
+        font-weight: 700;
         color: var(--qa-on-primary);
+        letter-spacing: 1.5px;
+
     }
 }
 
@@ -132,7 +135,7 @@
         justify-content: center;
 
         border-radius: 50%;
-        background: var(--qa-outline);
+        background: var(--qa-on-primary);
         z-index: 1;
     }
 

@@ -3,7 +3,7 @@ import { ApiService, ServerFile } from '../../services/api.service';
 import { Card, CardItem } from '../card/card.component';
 import { CommonModule } from '@angular/common';
 import { output } from '@angular/core';
-
+import { PreviewStateService } from '../../services/preview-state.service';
 
 export interface FolderWithFiles {
   folderName: string;
@@ -13,7 +13,6 @@ export interface FolderWithFiles {
 }
 
 
-import { PreviewStateService } from '../../services/preview-state.service';
 
 @Component({
   selector: 'app-summary',
@@ -22,13 +21,16 @@ import { PreviewStateService } from '../../services/preview-state.service';
   styleUrl: './summary.component.scss',
 })
 export class SummaryComponent {
-  private apiService = inject(ApiService);
   fileClicked = output<CardItem>();
   onFileClicked(file: CardItem) {
     if (file.extension !== 'log') {
       this.fileClicked.emit(file);
     }
   }
+  private apiService = inject(ApiService);
+  previewState = inject(PreviewStateService);
+
+  parentPathLabel = this.previewState.parentPathLabel;
 
   folderStack = input<Array<{ id: number; name: string }>>([]);
   folderId = input<number | null>(null);
@@ -40,10 +42,13 @@ export class SummaryComponent {
     effect(() => {
       const id = this.folderId();
       if (id === null) return;
+      const label = this.folderStack().at(-1)?.name ?? 'Root';
+      this.previewState.setParentPathLabel(label);
+
       void this.loadChain();
     })
   }
-
+  // Bygger och sorterar mappkedjan baserat på senaste filen i varje mapp, och uppdaterar sedan state när man navigerar
   private async loadChain(): Promise<void> {
     const id = this.folderId();
     try {
@@ -74,7 +79,6 @@ export class SummaryComponent {
 
     }
   }
-  previewState = inject(PreviewStateService);
   closeSummary() {
     this.previewState.toggleSummary(false);
   }
