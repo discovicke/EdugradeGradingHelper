@@ -15,6 +15,7 @@ import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-he
 import { AddCardComponent } from '../add-card/add-card.component';
 import { PreviewWindowComponent } from '../preview-window/preview-window.component';
 import fuzzysort from 'fuzzysort';
+import heic2any from 'heic2any';
 
 @Component({
   selector: 'app-main-view.component',
@@ -447,19 +448,19 @@ export class MainViewComponent {
 
     // Om sökfältet töms, ladda normala vyn
     if (!query) {
-        await this.loadFolderContext(currentFolderId);
-        return;
+      await this.loadFolderContext(currentFolderId);
+      return;
     }
 
     // Ladda sök-scopet (alla undermappar och filer) EN gång per mapp
     if (!this.searchScopeLoaded) {
-        const [folders, files] = await Promise.all([
-            this.apiService.getSearchScopeFolders(currentFolderId),
-            this.apiService.getSearchScopeFiles(currentFolderId)
-        ]);
-        this.searchScopeFolders = folders;
-        this.searchScopeFiles = files;
-        this.searchScopeLoaded = true;
+      const [folders, files] = await Promise.all([
+        this.apiService.getSearchScopeFolders(currentFolderId),
+        this.apiService.getSearchScopeFiles(currentFolderId)
+      ]);
+      this.searchScopeFolders = folders;
+      this.searchScopeFiles = files;
+      this.searchScopeLoaded = true;
     }
 
     // Använd Fuzzysort för att hitta mappar
@@ -473,7 +474,7 @@ export class MainViewComponent {
     // Skriv över vy-statet så att GUI uppdateras direkt
     this.previewState.folderView.set(matchedFolders.map(f => this.mapFolderToCard(f)));
     this.previewState.fileView.set(matchedFiles.map(f => this.mapFileToCard(f)));
-}
+  }
   // Preview-state
   isPreviewOpen = signal(false);
   isLoadingPreview = signal(false);
@@ -498,11 +499,30 @@ export class MainViewComponent {
     this.isLoadingPreview.set(true);
 
     try {
-      const blob = await this.apiService.getFileContent(file.id);
+      let blob = await this.apiService.getFileContent(file.id);
       const ext = (file.extension ?? '').toLowerCase();
+
+      // HEIC-Konvertering
+      if (ext === 'heic') {
+        try {
+          const convertedBlob = await heic2any({
+            blob,
+            toType: 'image/jpeg',
+            quality: 0.8 // 80% kvalitet för snabbare laddning
+          });
+
+          // heic2any kan returnera en array av blobs
+          blob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+        } catch (conversionError) {
+          console.error('Kunde inte konvertera HEIC:', conversionError);
+          this.previewError.set('Ett fel uppstod vid inläsning av bilden.');
+          return;
+        }
+      }
+
       const blobUrl = URL.createObjectURL(blob);
 
-      // Keep a download URL for all files shown in preview.
+      // Spara URL:en så att preview-window kan visa den och ladda ner den.
       this.previewUrl.set(blobUrl);
 
       if (this.isTextLikeFile(ext, blob.type)) {

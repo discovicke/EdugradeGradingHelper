@@ -1,3 +1,4 @@
+using System.Data;
 using Backend.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
@@ -164,24 +165,13 @@ public class FolderService(AppDbContext dbContext) : IFolderService
     {
         try
         {
-            var item = await dbContext
-                .Items.Include(i => i.Children)
-                .FirstOrDefaultAsync(i => i.Id == id && !i.IsFile);
-
-            if (item == null)
-                return false;
-
-            if (item.Children != null && item.Children.Any())
-            {
-                throw new InvalidOperationException(
-                    $"Mappen '{item.Name}' kan inte raderas eftersom den innehåller filer eller undermappar."
-                );
-            }
-
-            dbContext.Items.Remove(item);
-            await dbContext.SaveChangesAsync();
-
-            return true;
+            var deleted = await dbContext
+                .Items
+                .Where(i => i.Id == id && !i.IsFile)
+                .ExecuteDeleteAsync();
+            
+            //.ExecuteDeleteAsync() returnerar heltal = hur många rader som tagits bort. > 0 => sant att något raderats 
+            return deleted > 0;
         }
         catch (Exception ex)
         {
