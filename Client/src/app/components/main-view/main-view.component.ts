@@ -489,17 +489,11 @@ export class MainViewComponent {
     this.isUploading.set(true);
 
     try {
-      const uploadResult = await this.apiService.uploadFile(selectedFile, this.previewState.selectedFolderId());
-      const extension = selectedFile.name.split('.').pop()?.toLowerCase() ?? 'file';
+      // Invänta uppladdningen
+      await this.apiService.uploadFile(selectedFile, this.previewState.selectedFolderId());
 
-      this.previewState.prependFileCard({
-        id: uploadResult.id,
-        parentId: this.previewState.selectedFolderId(),
-        title: selectedFile.name,
-        type: 'file',
-        extension,
-        createdAt: uploadResult.createdAt,
-      });
+      // Vid 201 Created / 200 OK från servern, ladda om hela mappen i bakgrunden.
+      await this.loadFolderContext(this.previewState.selectedFolderId());
 
       this.uploadSuccessMessage.set('Filen är uppladdad.');
     } catch (error) {
@@ -508,127 +502,102 @@ export class MainViewComponent {
     } finally {
       this.isUploading.set(false);
       input.value = '';
-    }
+
   }
+}
 
 
   async onSearch(query: string) {
-    const currentFolderId = this.previewState.selectedFolderId();
+  const currentFolderId = this.previewState.selectedFolderId();
 
-    // Om sökfältet töms, ladda normala vyn
-    if (!query) {
-      await this.loadFolderContext(currentFolderId);
-      return;
-    }
-
-    // Ladda sök-scopet (alla undermappar och filer) EN gång per mapp
-    if (!this.searchScopeLoaded) {
-      const [folders, files] = await Promise.all([
-        this.apiService.getSearchScopeFolders(currentFolderId),
-        this.apiService.getSearchScopeFiles(currentFolderId)
-      ]);
-      this.searchScopeFolders = folders;
-      this.searchScopeFiles = files;
-      this.searchScopeLoaded = true;
-    }
-
-    // Använd Fuzzysort för att hitta mappar
-    const folderResults = fuzzysort.go(query, this.searchScopeFolders, { key: 'name' });
-    const matchedFolders = folderResults.map(result => result.obj);
-
-    // Använd Fuzzysort för att hitta filer
-    const fileResults = fuzzysort.go(query, this.searchScopeFiles, { key: 'name' });
-    const matchedFiles = fileResults.map(result => result.obj);
-
-    // Skriv över vy-statet så att GUI uppdateras direkt
-    this.previewState.folderView.set(matchedFolders.map(f => this.mapFolderToCard(f)));
-    this.previewState.fileView.set(matchedFiles.map(f => this.mapFileToCard(f)));
+  // Om sökfältet töms, ladda normala vyn
+  if (!query) {
+    await this.loadFolderContext(currentFolderId);
+    return;
   }
-  // Preview-state
-  isPreviewOpen = signal(false);
-  isLoadingPreview = signal(false);
-  previewError = signal<string | null>(null);
-  previewItem = signal<CardItem | null>(null);
-  previewUrl = signal<string | null>(null);
-  previewText = signal<string | null>(null);
 
-  canPreviewCurrentFile = computed(() => {
-    const item = this.previewItem();
-    return !!item && item.type === 'file' && item.extension !== 'log';
-  });
+  // Ladda sök-scopet (alla undermappar och filer) EN gång per mapp
+  if (!this.searchScopeLoaded) {
+    const [folders, files] = await Promise.all([
+      this.apiService.getSearchScopeFolders(currentFolderId),
+      this.apiService.getSearchScopeFiles(currentFolderId)
+    ]);
+    this.searchScopeFolders = folders;
+    this.searchScopeFiles = files;
+    this.searchScopeLoaded = true;
+  }
+
+  // Använd Fuzzysort för att hitta mappar
+  const folderResults = fuzzysort.go(query, this.searchScopeFolders, { key: 'name' });
+  const matchedFolders = folderResults.map(result => result.obj);
+
+  // Använd Fuzzysort för att hitta filer
+  const fileResults = fuzzysort.go(query, this.searchScopeFiles, { key: 'name' });
+  const matchedFiles = fileResults.map(result => result.obj);
+
+  // Skriv över vy-statet så att GUI uppdateras direkt
+  this.previewState.folderView.set(matchedFolders.map(f => this.mapFolderToCard(f)));
+  this.previewState.fileView.set(matchedFiles.map(f => this.mapFileToCard(f)));
+}
+// Preview-state
+isPreviewOpen = signal(false);
+isLoadingPreview = signal(false);
+previewError = signal<string | null>(null);
+previewItem = signal<CardItem | null>(null);
+previewUrl = signal<string | null>(null);
+previewText = signal<string | null>(null);
+
+canPreviewCurrentFile = computed(() => {
+  const item = this.previewItem();
+  return !!item && item.type === 'file' && item.extension !== 'log';
+});
 
   async openFile(file: CardItem) {
-    if (!file.id || file.extension === 'log') return;
+  if (!file.id || file.extension === 'log') return;
 
-    this.previewItem.set(file);
-    this.previewError.set(null);
-    this.previewText.set(null);
-    this.previewUrl.set(null);
-    this.isPreviewOpen.set(true);
-    this.isLoadingPreview.set(true);
+  this.previewItem.set(file);
+  this.previewError.set(null);
+  this.previewText.set(null);
+  this.previewUrl.set(null);
+  this.isPreviewOpen.set(true);
+  this.isLoadingPreview.set(true);
 
-    try {
-      let blob = await this.apiService.getFileContent(file.id);
-      const ext = (file.extension ?? '').toLowerCase();
+  try {
+    let blob = await this.apiService.getFileContent(file.id);
+    const ext = (file.extension ?? '').toLowerCase();
 
-      // HEIC-Konvertering
-      if (ext === 'heic') {
-        try {
-          const convertedBlob = await heic2any({
-            blob,
-            toType: 'image/jpeg',
-            quality: 0.8 // 80% kvalitet för snabbare laddning
-          });
+    // HEIC-Konvertering
+    if (ext === 'heic') {
+      try {
+        const convertedBlob = await heic2any({
+          blob,
+          toType: 'image/jpeg',
+          quality: 0.8 // 80% kvalitet för snabbare laddning
+        });
 
-          // heic2any kan returnera en array av blobs
-          blob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
-        } catch (conversionError) {
-          console.error('Kunde inte konvertera HEIC:', conversionError);
-          this.previewError.set('Ett fel uppstod vid inläsning av bilden.');
-          return;
-        }
+        // heic2any kan returnera en array av blobs
+        blob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+      } catch (conversionError) {
+        console.error('Kunde inte konvertera HEIC:', conversionError);
+        this.previewError.set('Ett fel uppstod vid inläsning av bilden.');
+        return;
       }
-
-      const blobUrl = URL.createObjectURL(blob);
-
-      // Spara URL:en så att preview-window kan visa den och ladda ner den.
-      this.previewUrl.set(blobUrl);
-
-      if (this.isTextLikeFile(ext, blob.type)) {
-        this.previewText.set(await blob.text());
-      }
-    } catch (e) {
-      this.previewError.set('Kunde inte läsa filen för förhandsvisning.');
-    } finally {
-      this.isLoadingPreview.set(false);
     }
+
+    const blobUrl = URL.createObjectURL(blob);
+
+    // Spara URL:en så att preview-window kan visa den och ladda ner den.
+    this.previewUrl.set(blobUrl);
+
+    if (this.isTextLikeFile(ext, blob.type)) {
+      this.previewText.set(await blob.text());
+    }
+  } catch (e) {
+    this.previewError.set('Kunde inte läsa filen för förhandsvisning.');
+  } finally {
+    this.isLoadingPreview.set(false);
   }
-
-  private isTextLikeFile(extension: string, mimeType: string) {
-    return this.textExtensions.has(extension) || mimeType.startsWith('text/');
-  }
-
-  closePreview() {
-    const url = this.previewUrl();
-    if (url) URL.revokeObjectURL(url);
-
-    this.isPreviewOpen.set(false);
-    this.previewItem.set(null);
-    this.previewUrl.set(null);
-    this.previewText.set(null);
-    this.previewError.set(null);
-  }
-
-  downloadPreviewFile() {
-    const item = this.previewItem();
-    const url = this.previewUrl();
-    if (!item || !url) return;
-
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = item.title;
-    a.click();
-  }
+}
 
   private parseArchiveFileName(contentDispositionHeader: string | null) {
     if (!contentDispositionHeader) {
@@ -643,4 +612,31 @@ export class MainViewComponent {
     const plainMatch = contentDispositionHeader.match(/filename="?([^";]+)"?/i);
     return plainMatch?.[1]?.trim() ?? null;
   }
+
+
+  private isTextLikeFile(extension: string, mimeType: string) {
+  return this.textExtensions.has(extension) || mimeType.startsWith('text/');
+}
+
+closePreview() {
+  const url = this.previewUrl();
+  if (url) URL.revokeObjectURL(url);
+
+  this.isPreviewOpen.set(false);
+  this.previewItem.set(null);
+  this.previewUrl.set(null);
+  this.previewText.set(null);
+  this.previewError.set(null);
+}
+
+downloadPreviewFile() {
+  const item = this.previewItem();
+  const url = this.previewUrl();
+  if (!item || !url) return;
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = item.title;
+  a.click();
+}
 }

@@ -2,12 +2,14 @@ using Backend.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Server.Endpoints;
+using Server.Helpers;
 using Server.Interfaces;
 using Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton<CancellationManager>();
 builder.Services.AddScoped<IFolderService, FolderService>();
 builder.Services.AddScoped<IFileService, FileService>();
 builder.Services.AddScoped<IChecklistService, ChecklistService>();
