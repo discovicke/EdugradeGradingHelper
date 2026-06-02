@@ -17,8 +17,8 @@ import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-he
 import { SummaryComponent } from '../summary/summary.component';
 import { AddCardComponent } from '../add-card/add-card.component';
 import { PreviewWindowComponent } from '../preview-window/preview-window.component';
-import { fuzzysort } from 'fuzzysort';
-import { heic2any } from 'heic2any';
+import  fuzzysort from 'fuzzysort';
+import  heic2any from 'heic2any';
 
 
 @Component({

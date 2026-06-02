@@ -22,7 +22,7 @@ import { PreviewStateService } from '../../services/preview-state.service';
 export class SummaryComponent {
   private apiService = inject(ApiService);
 
-  // folderStack = input<Array<{ id: number; name: string }>>([]);
+  folderStack = input<Array<{ id: number; name: string }>>([]);
   folderId = input<number | null>(null);
 
   folderChain = signal<FolderWithFiles[]>([]);
