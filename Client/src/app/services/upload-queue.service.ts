@@ -73,3 +73,35 @@ export class UploadQueueService {
     this.uploadCompleted.next(); 
     return result;
   }
+
+  // Anropas från MainView när användaren väljer filer
+  public enqueueFiles(files: FileList | File[], parentId: number | null) {
+    const newItems: UploadItem[] = Array.from(files).map(file => ({
+      id: crypto.randomUUID(), // Skapa ett unikt ID för kön
+      file,
+      parentId,
+      progress: 0,
+      state: 'queued'
+    }));
+
+    this._queue.update(current => [...current, ...newItems]);
+
+    newItems.forEach(item => this.uploadSubject.next(item));
+  }
+
+  // Hjälpmetod för att uppdatera state i vår signal
+  private updateItemState(id: string, updates: Partial<UploadItem>) {
+    this._queue.update(items =>
+      items.map(item => item.id === id ? { ...item, ...updates } : item)
+    );
+  }
+
+  private getItemState(id: string): UploadState | null {
+    return this._queue().find(i => i.id === id)?.state ?? null;
+  }
+
+  // Rensar kön på filer som är klara
+  public clearCompleted() {
+    this._queue.update(items => items.filter(i => i.state !== 'completed'));
+  }
+}
