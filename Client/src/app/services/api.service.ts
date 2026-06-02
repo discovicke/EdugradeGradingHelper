@@ -178,7 +178,7 @@ async getSearchScopeFiles(folderId: number | null): Promise<ServerFile[]> {
     });
   }
 
-  async uploadFile(file: File, parentId: number | null = null): Promise<UploadFileResponse> {
+  async uploadFile(file: File, parentId: number | null = null, onProgress?: (progress: number) => void): Promise<UploadFileResponse> {
     if (!file) {
       throw new Error('File is required');
     }
@@ -190,7 +190,34 @@ async getSearchScopeFiles(folderId: number | null): Promise<ServerFile[]> {
     }
     formData.append('fileData', file, file.name);
 
-    return firstValueFrom(this.http.post<UploadFileResponse>('/api/files', formData));
+     return new Promise<UploadFileResponse>((resolve, reject) => {
+  this.http
+    .post<UploadFileResponse>('/api/files', formData, {
+      reportProgress: true, 
+      observe: 'events',
+    })
+    .subscribe({
+      next: (event: HttpEvent<UploadFileResponse>) => {
+        if (event.type === HttpEventType.UploadProgress) {
+          if (event.total && event.total > 0) {
+            const progress = Math.round((event.loaded / event.total) * 100);
+            onProgress?.(progress); // Skicka uppdateringen till kön
+          }
+        } else if (event.type === HttpEventType.Response) {
+          if (event.body) {
+            onProgress?.(100);
+            resolve(event.body);
+          } else {
+            reject(new Error('Inget svar från servern.'));
+          }
+        }
+      },
+      error: (err) => {
+        reject(err);
+      },
+    });
+});
+
   }
 
  async deleteFile(id: number): Promise<void>{
