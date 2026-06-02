@@ -1,13 +1,15 @@
 import { Component, inject, input, signal, effect } from '@angular/core';
-import { ApiService, Folder, ServerFile } from '../../services/api.service';
+import { ApiService, ServerFile } from '../../services/api.service';
 import { Card, CardItem } from '../card/card.component';
 import { CommonModule } from '@angular/common';
 
 export interface FolderWithFiles {
-  folder: Folder;
+  folderName: string;
+  folderId: number;
   files: CardItem[];
-  subFolders?: CardItem[];
+  latestFileDate: number;
 }
+
 
 import { PreviewStateService } from '../../services/preview-state.service';
 
@@ -20,11 +22,10 @@ import { PreviewStateService } from '../../services/preview-state.service';
 export class SummaryComponent {
   private apiService = inject(ApiService);
 
-  // folderId = input.required<number>(); // mappen användaren är i
-
+  // folderStack = input<Array<{ id: number; name: string }>>([]);
   folderId = input<number | null>(null);
-  folderChain = signal<FolderWithFiles[]>([]);
 
+  folderChain = signal<FolderWithFiles[]>([]);
   isLoading = signal(true);
 
   constructor() {
@@ -39,20 +40,20 @@ export class SummaryComponent {
     const id = this.folderId();
     try {
       if (id === null) return;
-      const chain = await this.apiService.getFolderChainWithFiles(id);
+      const files = await this.apiService.getRelevantFilesForFolder(id);
+      const sorted = [...files].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
       this.folderChain.set(
-        chain.map(({ folder, files }) => ({
-          folder,
-          files: files.map(file => this.mapToCardItem(file))
-            .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime()),
-
+        sorted.map(file => ({
+          folderId: file.parentId ?? 0,
+          folderName: file.parentName ?? 'Mapp ${file.parentId}',
+          files: [this.mapToCardItem(file)],
+          latestFileDate: new Date(file.createdAt).getTime(),
         }))
       );
     } finally {
       this.isLoading.set(false);
     }
   }
-
   private mapToCardItem(file: | ServerFile): CardItem {
     return {
       id: file.id,
