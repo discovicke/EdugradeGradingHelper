@@ -16,21 +16,23 @@
 @if (isRenameModalOpen()) {
   <div class="modal-backdrop" (click)="closeRenameModal($event)"></div>
   <section class="edit-modal" role="dialog" aria-modal="true" aria-label="Redigera namn" (click)="$event.stopPropagation()">
-    <h3>Redigera namn</h3>
-    <p>Uppdatera namnet på objektet.</p>
+    <header class="modal-header">
+      <h3>Redigera {{ item().type === 'file' ? 'fil' : 'mapp' }}</h3>
+      <button type="button" class="modal-close" aria-label="Stäng" (click)="closeRenameModal($event)">×</button>
+    </header>
+    <p>Uppdatera namnet på {{ item().type === 'file' ? 'filen' : 'mappen' }}.</p>
     <input
       #renameInput
       type="text"
       [value]="renameValue()"
       (input)="renameValue.set(renameInput.value)"
       (keyup.enter)="submitRename($event)"
-      placeholder="Nytt namn"
+      [placeholder]="item().type === 'file' ? 'Nytt filnamn' : 'Nytt mappnamn'"
     />
     @if (modalError()) {
       <p class="modal-error">{{ modalError() }}</p>
     }
     <div class="modal-actions">
-      <button type="button" class="secondary" (click)="closeRenameModal($event)">Avbryt</button>
       <button type="button" class="primary" [disabled]="isSubmitting()" (click)="submitRename($event)">Spara</button>
     </div>
   </section>
@@ -39,13 +41,15 @@
 @if (isDeleteModalOpen()) {
   <div class="modal-backdrop" (click)="closeDeleteModal($event)"></div>
   <section class="edit-modal" role="dialog" aria-modal="true" aria-label="Radera" (click)="$event.stopPropagation()">
-    <h3>Radera objekt</h3>
-    <p>Detta kan inte ångras. Vill du fortsätta?</p>
+    <header class="modal-header">
+      <h3>Radera {{ item().type === 'file' ? 'fil' : 'mapp' }}</h3>
+      <button type="button" class="modal-close" aria-label="Stäng" (click)="closeDeleteModal($event)">×</button>
+    </header>
+    <p>Detta kan inte ångras. Vill du radera {{ item().type === 'file' ? 'filen' : 'mappen' }}?</p>
     @if (modalError()) {
       <p class="modal-error">{{ modalError() }}</p>
     }
     <div class="modal-actions">
-      <button type="button" class="secondary" (click)="closeDeleteModal($event)">Avbryt</button>
       <button type="button" class="danger" [disabled]="isSubmitting()" (click)="confirmDelete($event)">Radera</button>
     </div>
   </section>
