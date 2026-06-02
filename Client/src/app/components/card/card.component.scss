@@ -1,16 +1,4 @@
 :host {
-  --qa-primary: #004ac6;
-  --qa-on-primary: #ffffff;
-  --qa-on-background: #0b1c30;
-  --qa-surface: #f8f9ff;
-  --qa-surface-container: #e5eeff;
-  --qa-surface-container-high: #dce9ff;
-  --qa-outline: #737686;
-  --qa-outline-variant: #c3c6d7;
-  --qa-title: #0B1C31;
-  --qa-margin-mobile: 16px;
-  --qa-margin-desktop: 40px;
-  --qa-radius-xl: 12px;
   --outline-high: #bccef4;
   --folder-bg-start: #f1f6ff;
   --folder-bg-end: #e2ecff;
@@ -236,6 +224,7 @@
       line-height: 1.3;
       display: -webkit-box;
       -webkit-line-clamp: 2;
+      line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -244,6 +233,7 @@
     i {
       display: -webkit-box;
       -webkit-line-clamp: 2;
+      line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }

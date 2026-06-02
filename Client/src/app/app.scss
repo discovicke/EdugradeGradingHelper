@@ -1,11 +1,55 @@
-body,
-html {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
+:host {
+  color-scheme: light;
+
+  --qa-primary: #004ac6;
+  --qa-primary-hover: #003694;
+  --qa-on-primary: #ffffff;
+  --qa-on-background: #0b1c30;
+  --qa-title: #0b1c31;
+
+  --qa-surface: #f8f9ff;
+  --qa-surface-raised: #ffffff;
+  --qa-surface-container: #e5eeff;
+  --qa-surface-container-high: #dce9ff;
+
+  --qa-outline: #737686;
+  --qa-outline-variant: #c3c6d7;
+  --qa-outline-soft: #d8e1f2;
+
+  --qa-on-danger: #c0392b;
+  --qa-danger: #d32f2f;
+  --qa-success: #016b61;
+  --qa-warning: #943700;
+
+  --qa-backdrop: rgb(11 28 48 / 45%);
+  --qa-shadow-soft: 0 6px 18px rgb(11 28 48 / 8%);
+  --qa-shadow-modal: 0 20px 60px rgb(0 0 0 / 30%);
+
+  --qa-margin-mobile: 16px;
+  --qa-margin-desktop: 40px;
+
+  --qa-radius-sm: 8px;
+  --qa-radius-md: 10px;
+  --qa-radius-xl: 12px;
+
+  --qa-font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+
+  --cl-backdrop: rgba(0, 0, 0, 0.5);
+  --cl-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  --cl-border-light: #e0e0e0;
+  --cl-border-lighter: #f0f0f0;
+  --cl-text-muted: #888;
+  --cl-modal-close-hover: #f0f0f0;
+  --cl-option-border: #d8e1f2;
+  --cl-option-bg: #f8faff;
+
+  display: block;
+  min-height: 100%;
+  background: var(--qa-surface);
+  color: var(--qa-on-background);
+  font-family: var(--qa-font-family);
 }
 
 .dumb-angular {
-    display: none;
+  display: none;
 }
