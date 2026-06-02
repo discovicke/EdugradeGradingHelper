@@ -1,6 +1,7 @@
 using Backend.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
+using Server.Helpers;
 using Server.Interfaces;
 using Server.Models;
 
@@ -9,7 +10,8 @@ namespace Server.Services;
 /// <summary>
 /// Service för CRUD-operationer på checklistor.
 /// </summary>
-public class ChecklistService(AppDbContext dbContext) : IChecklistService
+public class ChecklistService(AppDbContext dbContext, CancellationManager cancellationManager)
+    : IChecklistService
 {
     /// <summary>
     /// Skapar en ny checklista.
@@ -17,34 +19,41 @@ public class ChecklistService(AppDbContext dbContext) : IChecklistService
     /// <param name="request">Data för den nya checklistan (namn, kommentarer).</param>
     /// <returns>Den skapade checklistan som <see cref="ChecklistResponse"/>.</returns>
     /// <exception cref="InvalidOperationException">Om en checklista med samma namn redan finns.</exception>
-    public async Task<ChecklistResponse?> CreateChecklistAsync(CreateChecklistRequest request)
+    public Task<ChecklistResponse?> CreateChecklistAsync(CreateChecklistRequest request)
     {
-        var checklistExists = await dbContext.Checklists.AnyAsync(c =>
-            c.Name.ToLower() == request.Name.ToLower()
-        );
-        if (checklistExists)
-        {
-            throw new InvalidOperationException(
-                $"En checklista med namnet '{request.Name}' finns redan."
-            );
-        }
+        return WithCancellationScopeAsync<ChecklistResponse?>(
+            $"create-checklist:{request.Name}",
+            async token =>
+            {
+                var checklistExists = await dbContext.Checklists.AnyAsync(
+                    c => c.Name.ToLower() == request.Name.ToLower(),
+                    token
+                );
+                if (checklistExists)
+                {
+                    throw new InvalidOperationException(
+                        $"En checklista med namnet '{request.Name}' finns redan."
+                    );
+                }
 
-        var checklist = new Checklist
-        {
-            Name = request.Name,
-            Items = request.Items.Select(i => new ChecklistItem { Name = i.Name }).ToList(),
-            CreatedAt = DateTime.UtcNow,
-            EditedAt = DateTime.UtcNow,
-        };
-        dbContext.Checklists.Add(checklist);
-        await dbContext.SaveChangesAsync();
+                var checklist = new Checklist
+                {
+                    Name = request.Name,
+                    Items = request.Items.Select(i => new ChecklistItem { Name = i.Name }).ToList(),
+                    CreatedAt = DateTime.UtcNow,
+                    EditedAt = DateTime.UtcNow,
+                };
+                dbContext.Checklists.Add(checklist);
+                await dbContext.SaveChangesAsync(token);
 
-        return new ChecklistResponse(
-            checklist.Id,
-            checklist.Name,
-            checklist.CreatedAt,
-            checklist.EditedAt,
-            checklist.Items.Select(i => new ChecklistItemResponse(i.Id, i.Name)).ToList()
+                return new ChecklistResponse(
+                    checklist.Id,
+                    checklist.Name,
+                    checklist.CreatedAt,
+                    checklist.EditedAt,
+                    checklist.Items.Select(i => new ChecklistItemResponse(i.Id, i.Name)).ToList()
+                );
+            }
         );
     }
 
@@ -53,35 +62,47 @@ public class ChecklistService(AppDbContext dbContext) : IChecklistService
     /// </summary>
     /// <param name="id">Checklistans unika ID.</param>
     /// <returns><c>true</c> om borttagningen lyckades, <c>false</c> om checklistan inte hittades.</returns>
-    public async Task<bool> DeleteChecklistAsync(long id)
+    public Task<bool> DeleteChecklistAsync(long id)
     {
-        var checklist = await dbContext.Checklists.FindAsync(id);
-        if (checklist is null)
-        {
-            return false;
-        }
+        return WithCancellationScopeAsync(
+            $"delete-checklist:{id}",
+            async token =>
+            {
+                var checklist = await dbContext.Checklists.FirstOrDefaultAsync(c => c.Id == id, token);
+                if (checklist is null)
+                {
+                    return false;
+                }
 
-        dbContext.Checklists.Remove(checklist);
-        await dbContext.SaveChangesAsync();
-        return true;
+                dbContext.Checklists.Remove(checklist);
+                await dbContext.SaveChangesAsync(token);
+                return true;
+            }
+        );
     }
 
     /// <summary>
     /// Hämtar alla checklistor.
     /// </summary>
     /// <returns>En lista med <see cref="ChecklistResponse"/>.</returns>
-    public async Task<List<ChecklistResponse>> GetAllChecklistsAsync()
+    public Task<List<ChecklistResponse>> GetAllChecklistsAsync()
     {
-        var checklists = await dbContext.Checklists.Include(c => c.Items).ToListAsync();
-        return checklists
-            .Select(c => new ChecklistResponse(
-                c.Id,
-                c.Name,
-                c.CreatedAt,
-                c.EditedAt,
-                c.Items.Select(i => new ChecklistItemResponse(i.Id, i.Name)).ToList()
-            ))
-            .ToList();
+        return WithCancellationScopeAsync(
+            "get-all-checklists",
+            async token =>
+            {
+                var checklists = await dbContext.Checklists.Include(c => c.Items).ToListAsync(token);
+                return checklists
+                    .Select(c => new ChecklistResponse(
+                        c.Id,
+                        c.Name,
+                        c.CreatedAt,
+                        c.EditedAt,
+                        c.Items.Select(i => new ChecklistItemResponse(i.Id, i.Name)).ToList()
+                    ))
+                    .ToList();
+            }
+        );
     }
 
     /// <summary>
@@ -89,22 +110,28 @@ public class ChecklistService(AppDbContext dbContext) : IChecklistService
     /// </summary>
     /// <param name="id">Checklistans unika ID.</param>
     /// <returns><see cref="ChecklistResponse"/> om funnen, annars <c>null</c>.</returns>
-    public async Task<ChecklistResponse?> GetChecklistByIdAsync(long id)
+    public Task<ChecklistResponse?> GetChecklistByIdAsync(long id)
     {
-        var checklist = await dbContext
-            .Checklists.Include(c => c.Items)
-            .FirstOrDefaultAsync(c => c.Id == id);
-        if (checklist is null)
-        {
-            return null;
-        }
+        return WithCancellationScopeAsync(
+            $"get-checklist:{id}",
+            async token =>
+            {
+                var checklist = await dbContext
+                    .Checklists.Include(c => c.Items)
+                    .FirstOrDefaultAsync(c => c.Id == id, token);
+                if (checklist is null)
+                {
+                    return null;
+                }
 
-        return new ChecklistResponse(
-            checklist.Id,
-            checklist.Name,
-            checklist.CreatedAt,
-            checklist.EditedAt,
-            checklist.Items.Select(i => new ChecklistItemResponse(i.Id, i.Name)).ToList()
+                return new ChecklistResponse(
+                    checklist.Id,
+                    checklist.Name,
+                    checklist.CreatedAt,
+                    checklist.EditedAt,
+                    checklist.Items.Select(i => new ChecklistItemResponse(i.Id, i.Name)).ToList()
+                );
+            }
         );
     }
 
@@ -115,65 +142,81 @@ public class ChecklistService(AppDbContext dbContext) : IChecklistService
     /// <param name="id">Checklistans unika ID.</param>
     /// <param name="request">Uppdateringsdata (namn, status, kommentarer, items).</param>
     /// <returns><see cref="ChecklistResponse"/> om uppdateringen lyckades, annars <c>null</c>.</returns>
-    public async Task<ChecklistResponse?> UpdateChecklistAsync(
-        long id,
-        UpdateChecklistRequest request
-    )
+    public Task<ChecklistResponse?> UpdateChecklistAsync(long id, UpdateChecklistRequest request)
     {
-        // Check om checklistan finns
-        var checklist = await dbContext
-            .Checklists.Include(c => c.Items)
-            .FirstOrDefaultAsync(c => c.Id == id);
-        if (checklist is null)
-        {
-            return null;
-        }
-
-        checklist.Name = request.Name;
-        checklist.EditedAt = DateTime.UtcNow;
-
-        // Hämta alla befintliga Idn från requesten
-        var incomingIds = request.ExistingItems?.Select(i => i.Id).ToHashSet() ?? [];
-
-        // Ta bort items som inte längre finns i requesten
-        var toRemove = checklist.Items.Where(i => !incomingIds.Contains(i.Id)).ToList();
-        foreach (var remove in toRemove)
-        {
-            dbContext.Remove(remove);
-        }
-
-        // Uppdatera befintliga items
-        if (request.ExistingItems is not null)
-        {
-            foreach (var itemDto in request.ExistingItems)
+        return WithCancellationScopeAsync(
+            $"update-checklist:{id}",
+            async token =>
             {
-                var existing = checklist.Items.FirstOrDefault(i => i.Id == itemDto.Id);
-                if (existing is not null)
+                var checklist = await dbContext
+                    .Checklists.Include(c => c.Items)
+                    .FirstOrDefaultAsync(c => c.Id == id, token);
+                if (checklist is null)
                 {
-                    existing.Name = itemDto.Name;
+                    return null;
                 }
-            }
-        }
 
-        // Lägg till nya items
-        if (request.NewItems is not null)
-        {
-            foreach (var itemDto in request.NewItems)
-            {
-                checklist.Items.Add(
-                    new ChecklistItem { Name = itemDto.Name, ChecklistId = checklist.Id }
+                checklist.Name = request.Name;
+                checklist.EditedAt = DateTime.UtcNow;
+
+                var incomingIds = request.ExistingItems?.Select(i => i.Id).ToHashSet() ?? [];
+
+                var toRemove = checklist.Items.Where(i => !incomingIds.Contains(i.Id)).ToList();
+                foreach (var remove in toRemove)
+                {
+                    dbContext.Remove(remove);
+                }
+
+                if (request.ExistingItems is not null)
+                {
+                    foreach (var itemDto in request.ExistingItems)
+                    {
+                        var existing = checklist.Items.FirstOrDefault(i => i.Id == itemDto.Id);
+                        if (existing is not null)
+                        {
+                            existing.Name = itemDto.Name;
+                        }
+                    }
+                }
+
+                if (request.NewItems is not null)
+                {
+                    foreach (var itemDto in request.NewItems)
+                    {
+                        checklist.Items.Add(
+                            new ChecklistItem { Name = itemDto.Name, ChecklistId = checklist.Id }
+                        );
+                    }
+                }
+
+                await dbContext.SaveChangesAsync(token);
+
+                return new ChecklistResponse(
+                    checklist.Id,
+                    checklist.Name,
+                    checklist.CreatedAt,
+                    checklist.EditedAt,
+                    checklist.Items.Select(i => new ChecklistItemResponse(i.Id, i.Name)).ToList()
                 );
             }
-        }
-
-        await dbContext.SaveChangesAsync();
-
-        return new ChecklistResponse(
-            checklist.Id,
-            checklist.Name,
-            checklist.CreatedAt,
-            checklist.EditedAt,
-            checklist.Items.Select(i => new ChecklistItemResponse(i.Id, i.Name)).ToList()
         );
+    }
+
+    private async Task<T> WithCancellationScopeAsync<T>(
+        string key,
+        Func<CancellationToken, Task<T>> operation
+    )
+    {
+        var normalizedKey = $"{nameof(ChecklistService)}:{key}";
+        var token = await cancellationManager.GetTokenAsync(normalizedKey);
+
+        try
+        {
+            return await operation(token);
+        }
+        finally
+        {
+            await cancellationManager.CancelAsync(normalizedKey);
+        }
     }
 }
