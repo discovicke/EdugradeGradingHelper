@@ -207,7 +207,6 @@ public class FileService(AppDbContext dbContext) : IFileService
             throw new KeyNotFoundException("Filen hittades inte.");
 
         item.Name = request.Name;
-        item.ParentId = request.ParentId;
         await dbContext.SaveChangesAsync();
 
         return new FileResponse(item.Id, item.Name, item.CreatedAt, item.ParentId, item.ContentPath);

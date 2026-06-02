@@ -7,8 +7,7 @@ public record CreateFileRequest(
 
 public record UpdateFileRequest(
     long? Id,
-    string Name,
-    long? ParentId
+    string Name
 );
 
 public record FileResponse(
