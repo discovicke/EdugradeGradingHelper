@@ -2,8 +2,13 @@
 
 <div class="conflict-modal">
   <header class="modal-header">
-    <h3>Filkonflikt</h3>
-    <button class="modal-close" (click)="onCancel()">×</button>
+    <div class="header-title">
+      <svg lucideAlertTriangle size="20" class="warning-icon"></svg>
+      <h3>Filkonflikt</h3>
+    </div>
+    <button class="modal-close" (click)="onCancel()">
+      <svg lucideX size="20"></svg>
+    </button>
   </header>
 
   <div class="modal-body">
@@ -13,6 +18,9 @@
 
     <div class="option-list">
       <button class="option-card" (click)="onOverwrite()">
+        <div class="option-icon-wrapper">
+          <svg lucideFileUp size="24"></svg>
+        </div>
         <div class="option-info">
           <span class="option-title">Ersätt</span>
           <span class="option-subtitle">Skriv över den befintliga filen</span>
@@ -20,6 +28,9 @@
       </button>
 
       <button class="option-card" (click)="onAutoRename()">
+        <div class="option-icon-wrapper">
+          <svg lucideCopy size="24"></svg>
+        </div>
         <div class="option-info">
           <span class="option-title">Döp om automatiskt</span>
           <span class="option-subtitle">Behåll båda genom att lägga till ett nummer</span>
@@ -27,6 +38,9 @@
       </button>
 
       <button class="option-card" (click)="onManualRename()">
+        <div class="option-icon-wrapper">
+          <svg lucideType size="24"></svg>
+        </div>
         <div class="option-info">
           <span class="option-title">Döp om själv</span>
           <span class="option-subtitle">Ange ett nytt namn för filen</span>

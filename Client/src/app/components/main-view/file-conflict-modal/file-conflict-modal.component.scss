@@ -55,6 +55,16 @@
   padding: 16px 20px;
   border-bottom: 1px solid var(--cl-border-light);
 
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .warning-icon {
+      color: #f59e0b;
+    }
+  }
+
   h3 {
     margin: 0;
     font-size: 1.125rem;
@@ -68,14 +78,12 @@
   height: 32px;
   border: none;
   background: transparent;
-  font-size: 1.5rem;
   cursor: pointer;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--cl-text-muted);
-  line-height: 1;
   padding: 0;
 
   &:hover {
@@ -114,7 +122,9 @@
   padding: 14px;
   text-align: left;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
   cursor: pointer;
   transition: all 0.16s ease;
 
@@ -123,11 +133,29 @@
     background: #eff4ff;
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(0, 74, 198, 0.08);
+
+    .option-icon-wrapper {
+      color: var(--qa-primary);
+      background: white;
+    }
   }
 
   &:active {
     transform: translateY(0);
   }
+}
+
+.option-icon-wrapper {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  background: #f0f4f9;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5f6475;
+  transition: all 0.16s ease;
 }
 
 .option-info {
