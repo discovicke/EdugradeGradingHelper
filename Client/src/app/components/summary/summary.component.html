@@ -3,12 +3,6 @@
 
     <!-- Drawer Header -->
     <div class="drawer-header-holder">
-
-        <!-- Navigeringen -->
-        <nav class="breadcrum">    
-           <!-- Renderas mappar för att navigera in i? -->
-        </nav>
-
         <!-- Titel för personen + stäng knapp -->
         <div class="drawer-header">
             <div class="drawer-header_title">
@@ -35,7 +29,9 @@
                     @for (entry of folderChain(); track entry.folderId) {
                         <div class="timeline-item">
                             <div class="timeline-dot">
-
+                                <svg width="20px" height="20px" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M3 17V7C3 5.89543 3.89543 5 5 5H9.58579C9.851 5 10.1054 5.10536 10.2929 5.29289L12 7H19C20.1046 7 21 7.89543 21 9V17C21 18.1046 20.1046 19 19 19H5C3.89543 19 3 18.1046 3 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
                             </div>
                             <div class="timeline-content">
                                 <div class="timeline-content_header">
@@ -63,7 +59,6 @@
                 }
             </div>
         </div>
-
         <!-- Höger column: Checklistor -->
          <div class="drawer-col drawer-col--aside">
             <h3 class="section-label">Checklistor</h3>
