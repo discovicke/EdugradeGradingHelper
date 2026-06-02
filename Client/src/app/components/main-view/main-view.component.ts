@@ -500,7 +500,7 @@ export class MainViewComponent {
     } finally {
       this.isUploading.set(false);
       input.value = '';
-    
+
   }
 }
 
@@ -595,6 +595,7 @@ canPreviewCurrentFile = computed(() => {
   } finally {
     this.isLoadingPreview.set(false);
   }
+}
 
   private parseArchiveFileName(contentDispositionHeader: string | null) {
     if (!contentDispositionHeader) {
@@ -609,7 +610,7 @@ canPreviewCurrentFile = computed(() => {
     const plainMatch = contentDispositionHeader.match(/filename="?([^";]+)"?/i);
     return plainMatch?.[1]?.trim() ?? null;
   }
-}
+
 
   private isTextLikeFile(extension: string, mimeType: string) {
   return this.textExtensions.has(extension) || mimeType.startsWith('text/');
