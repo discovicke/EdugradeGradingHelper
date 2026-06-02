@@ -1,8 +1,8 @@
 :host {
-  font-family: var(--qa-font-family);
+    font-family: var(--qa-font-family);
     display: block;
     min-height: 100vh;
-    background: #fdfdfe;
+    background: var(--qa-surface);
     color: var(--qa-on-background);
 }
 
@@ -20,7 +20,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 2px solid #e2e8f0;
+    border-bottom: 2px solid var(--qa-outline-variant);
     padding-bottom: 16px;
     margin-bottom: 24px;
     gap: 16px;
@@ -39,7 +39,7 @@
 .back-btn {
     border-radius: var(--qa-radius-xl);
     border: 1px solid var(--qa-outline-variant);
-    background: var(--qa-on-primary);
+    background: var(--qa-surface-raised);
     color: var(--qa-on-background);
     padding: 8px 16px;
     font-weight: 700;
@@ -49,10 +49,10 @@
     white-space: nowrap;
 
     &:hover {
-        background: #f1f3f9;
-        border-color: #a0aec0;
+        background: var(--qa-surface-container);
+        border-color: var(--qa-outline);
     }
-    
+
     &:active {
         transform: scale(0.97);
     }
@@ -75,8 +75,8 @@ h3 {
 
 /* General comments section */
 .general-comments-section {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: var(--qa-surface-container);
+    border: 1px solid var(--qa-outline-variant);
     border-radius: var(--qa-radius-xl);
     padding: 16px;
 }
@@ -89,12 +89,12 @@ h3 {
 }
 
 .general-comment-bubble {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: var(--qa-surface-raised);
+    border: 1px solid var(--qa-outline-variant);
     border-radius: 8px;
     padding: 8px 12px;
     font-size: 0.9rem;
-    color: #334155;
+    color: var(--qa-on-background);
     line-height: 1.4;
 }
 
@@ -115,7 +115,7 @@ h3 {
     padding: 10px 14px;
     border: 1px solid var(--qa-outline-variant);
     border-radius: var(--qa-radius-xl);
-    background: #ffffff;
+    background: var(--qa-surface-raised);
     font-size: 0.9rem;
     box-sizing: border-box;
     transition: all 0.2s ease;
@@ -135,7 +135,7 @@ h3 {
 }
 
 .checklist-item-row {
-    background: #ffffff;
+    background: var(--qa-surface-raised);
     border: 1px solid var(--qa-outline-variant);
     border-radius: var(--qa-radius-xl);
     padding: 16px;
@@ -143,26 +143,27 @@ h3 {
     flex-direction: column;
     gap: 10px;
     transition: all 0.16s ease;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 
     &:hover {
-        border-color: #b1c7f5;
+        border-color: var(--qa-primary);
+        
         box-shadow: 0 2px 8px rgba(0, 74, 198, 0.05);
     }
 
     &.is-completed {
-        background: #f8fafc;
-        border-color: #cbd5e1;
-        
+        background: var(--qa-surface-container);
+        border-color: var(--qa-outline-variant);
+
         .item-name {
             text-decoration: line-through;
-            color: #94a3b8;
+            color: var(--qa-outline);
         }
 
         .checkmark-circle {
             background-color: var(--qa-primary);
             border-color: var(--qa-primary);
-            
+
             &::after {
                 display: block;
             }
@@ -208,8 +209,8 @@ h3 {
     left: 0;
     height: 22px;
     width: 22px;
-    background-color: #ffffff;
-    border: 2px solid #a0aec0;
+    background-color: var(--qa-surface-raised);
+    border: 2px solid var(--qa-outline);
     border-radius: 50%;
     transition: all 0.16s ease;
     box-sizing: border-box;
@@ -228,7 +229,7 @@ h3 {
     }
 }
 
-.custom-checkbox-container:hover .real-checkbox ~ .checkmark-circle {
+.custom-checkbox-container:hover .real-checkbox~.checkmark-circle {
     border-color: var(--qa-primary);
 }
 
@@ -245,8 +246,8 @@ h3 {
     align-items: flex-start;
     gap: 6px;
     font-size: 0.85rem;
-    color: #475569;
-    background: #f1f5f9;
+    color: var(--qa-outline);
+    background: var(--qa-surface-container);
     padding: 6px 10px;
     border-radius: 6px;
     line-height: 1.4;
@@ -275,7 +276,7 @@ h3 {
         outline: none;
         border-style: solid;
         border-color: var(--qa-primary);
-        background: #ffffff;
+        background: var(--qa-surface-raised);
         box-shadow: 0 0 0 3px rgba(0, 74, 198, 0.12);
     }
 }

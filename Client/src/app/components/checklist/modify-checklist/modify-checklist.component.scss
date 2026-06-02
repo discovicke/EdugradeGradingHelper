@@ -78,7 +78,7 @@ h3 {
     display: inline-block;
     width: 18px;
     height: 18px;
-    border: 2px solid #cbd5e1;
+    border: 2px solid var(--qa-primary);
     border-radius: 50%;
     background: transparent;
     flex-shrink: 0;
@@ -146,9 +146,9 @@ button {
     display: flex;
     align-items: center;
     gap: 10px;
-    border: 1px dashed #cbd5e1;
+    border: 1px dashed var(--qa-primary);
     border-radius: 10px;
-    background: #f8fafc;
+    background: var(--cl-option-bg);
     padding: 6px 6px 6px 14px;
     transition: all 0.2s ease;
     box-sizing: border-box;
@@ -157,14 +157,14 @@ button {
     &:focus-within {
         border-color: var(--qa-primary);
         border-style: solid;
-        background: #ffffff;
+        background: var(--qa-surface-raised);
         box-shadow: 0 0 0 3px rgba(0, 74, 198, 0.15);
     }
 
     .plus-symbol {
         font-size: 1.25rem;
         font-weight: 500;
-        color: #94a3b8;
+        color: var(--cl-text-muted);
         line-height: 1;
         user-select: none;
     }
@@ -181,7 +181,7 @@ button {
     box-shadow: none !important;
 
     &::placeholder {
-        color: #94a3b8;
+        color: var(--cl-text-muted);
     }
 }
 
@@ -199,7 +199,7 @@ button {
 
     &:disabled {
         background: #e2e8f0;
-        color: #94a3b8;
+        color: var(--cl-text-muted);
         cursor: not-allowed;
     }
 

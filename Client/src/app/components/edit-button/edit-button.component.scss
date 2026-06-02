@@ -38,7 +38,7 @@
   display: inline-block;
   width: 18px;
   height: 18px;
-  background-color: #5f6475;
+  background-color: var(--qa-on-background);
 
   mask-image: url('/assets/icons/dots.svg');
   -webkit-mask-image: url('/assets/icons/dots.svg');
@@ -106,20 +106,20 @@
   transform: translate(-50%, -50%);
   width: min(92vw, 400px);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--qa-surface-raised);
   border: 1px solid #cfd7ea;
   box-shadow: 0 20px 36px rgb(11 28 48 / 22%);
   padding: 16px;
 
   h3 {
     margin: 0;
-    color: #0b1c30;
+    color: var(--qa-primary);
     font-size: 1.05rem;
   }
 
   p {
     margin: 8px 0 0;
-    color: #586070;
+    color: var(--qa-outline);
     font-size: 0.9rem;
   }
 
@@ -127,7 +127,7 @@
     width: 100%;
     margin-top: 12px;
     border-radius: 8px;
-    border: 1px solid #c3c6d7;
+    border: 1px solid var(--qa-outline-variant);
     padding: 10px 12px;
     box-sizing: border-box;
 
@@ -152,9 +152,9 @@
 
   button {
     border-radius: 8px;
-    border: 1px solid #c3c6d7;
-    background: #f8f9ff;
-    color: #0b1c30;
+    border: 1px solid var(--qa-outline-variant);
+    background: var(--qa-surface-container);
+    color: var(--qa-primary);
     padding: 8px 12px;
     font-weight: 700;
     cursor: pointer;

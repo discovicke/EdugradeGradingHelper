@@ -22,11 +22,11 @@
 
   &:hover {
     border-color: var(--qa-primary);
-    background: #eef4ff;
+    background: var(--qa-surface-container);
   }
 
   &:active {
-    background: #e4eeff;
+    background: var(--qa-surface-container);
   }
 
   &:focus-visible {

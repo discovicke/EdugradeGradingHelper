@@ -1,5 +1,5 @@
 :host {
-  color-scheme: light;
+  color-scheme: light dark;
 
   --qa-primary: #004ac6;
   --qa-primary-hover: #003694;
@@ -48,6 +48,29 @@
   background: var(--qa-surface);
   color: var(--qa-on-background);
   font-family: var(--qa-font-family);
+}
+
+@media (prefers-color-scheme: dark) {
+  :host {
+    --qa-on-background: #f8fafc;
+    --qa-title: #f8fafc;
+
+    --qa-surface: #0f172a;
+    --qa-surface-raised: #1e293b;
+    --qa-surface-container: #1e293b;
+    --qa-surface-container-high: #334155;
+
+    --qa-outline: #94a3b8;
+    --qa-outline-variant: #475569;
+    --qa-outline-soft: #334155;
+
+    --cl-border-light: #475569;
+    --cl-border-lighter: #334155;
+    --cl-text-muted: #94a3b8;
+    --cl-modal-close-hover: #334155;
+    --cl-option-border: #475569;
+    --cl-option-bg: #1e293b;
+  }
 }
 
 .dumb-angular {

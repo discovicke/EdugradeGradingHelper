@@ -90,7 +90,7 @@
       }
 
       &.active {
-        background: var(--qa-on-primary);
+        background: var(--qa-surface-raised);
         color: var(--qa-primary);
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
       }
@@ -205,7 +205,7 @@ app-add-card.grid-card {
   width: min(92vw, 420px);
   border-radius: 12px;
   border: 1px solid var(--qa-outline-variant);
-  background: var(--qa-on-primary);
+  background: var(--qa-surface-raised);
   padding: 16px;
   z-index: 71;
   box-shadow: 0 16px 28px rgb(11 28 48 / 22%);
@@ -281,7 +281,7 @@ app-add-card.grid-card {
   max-height: 80vh;
   border-radius: 12px;
   border: 1px solid var(--qa-outline-variant);
-  background: var(--qa-on-primary);
+  background: var(--qa-surface-raised);
   padding: 0;
   z-index: 1000;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);

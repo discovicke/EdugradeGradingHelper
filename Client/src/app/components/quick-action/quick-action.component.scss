@@ -157,7 +157,7 @@
     padding: 14px;
     border: none;
     border-radius: 12px;
-    background: var(--qa-on-primary);
+    background: var(--qa-surface-container);
     color: var(--qa-primary);
     font-weight: 700;
     font-size: 1rem;
@@ -331,9 +331,9 @@
     }
 
     &.active {
-      background: var(--qa-on-primary);
+      background: var(--qa-surface-raised);
       color: var(--qa-primary);
-      border-color: var(--qa-on-primary);
+      border-color: var(--qa-surface-raised);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     }
 
@@ -354,7 +354,7 @@
     top: -10px;
     left: 320px;
     width: 440px;
-    background: #ffffff;
+    background: var(--qa-primary);
     color: var(--qa-on-background);
     border-radius: 16px;
     border: 1px solid var(--qa-outline-variant);
