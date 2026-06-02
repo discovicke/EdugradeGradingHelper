@@ -15,6 +15,10 @@ public static class FolderEndpoints
             NotImplementedException => Results.StatusCode(StatusCodes.Status501NotImplemented),
             ArgumentException argumentException => Results.BadRequest(argumentException.Message),
             KeyNotFoundException => Results.NotFound(),
+            FileNotFoundException fileNotFoundException => Results.NotFound(new
+            {
+                error = fileNotFoundException.Message
+            }),
             InvalidOperationException invalidOperationException => Results.Conflict(new
             {
                 error = invalidOperationException.Message
@@ -87,6 +91,55 @@ public static class FolderEndpoints
             {
                 var files = await fileService.GetRelevantFilesForFolderAsync(id);
                 return Results.Ok(files);
+            }
+            catch (Exception ex)
+            {
+                return HandleFolderException(ex);
+            }
+        });
+
+        group.MapGet("/{id:long}/tree", async (IFolderService FolderService, long id) =>
+        {
+            if (id <= 0)
+            {
+                return Results.BadRequest("Ogiltigt ID.");
+            }
+
+            try
+            {
+                var tree = await FolderService.GetFolderTreeAsync(id);
+                return tree is not null ? Results.Ok(tree) : Results.NotFound();
+            }
+            catch (Exception ex)
+            {
+                return HandleFolderException(ex);
+            }
+        });
+
+        group.MapGet("/{id:long}/archive", async (IFolderService FolderService, long id) =>
+        {
+            if (id <= 0)
+            {
+                return Results.BadRequest("Ogiltigt ID.");
+            }
+
+            try
+            {
+                var archive = await FolderService.CreateFolderArchiveAsync(id);
+                return Results.File(archive.Content, "application/zip", archive.FileName);
+            }
+            catch (Exception ex)
+            {
+                return HandleFolderException(ex);
+            }
+        });
+
+        group.MapGet("/root/archive", async (IFolderService FolderService) =>
+        {
+            try
+            {
+                var archive = await FolderService.CreateRootArchiveAsync();
+                return Results.File(archive.Content, "application/zip", archive.FileName);
             }
             catch (Exception ex)
             {
