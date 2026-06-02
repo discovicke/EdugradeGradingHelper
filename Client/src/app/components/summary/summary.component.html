@@ -32,7 +32,7 @@
                 @if (isLoading()){
                     <p>Laddar...</p>
                 } @else {
-                    @for (entry of folderChain(); track entry.folder.id) {
+                    @for (entry of folderChain(); track entry.folderId) {
                         <div class="timeline-item">
                             <div class="timeline-dot">
 
@@ -40,7 +40,7 @@
                             <div class="timeline-content">
                                 <div class="timeline-content_header">
                                     <span class="timeline-content_title">
-                                        {{ entry.folder.name }}
+                                        {{ entry.folderName }}
                                     </span>
                                 </div>
                                 <!-- fil-kort renderas här -->     
