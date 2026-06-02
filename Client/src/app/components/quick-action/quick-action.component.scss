@@ -56,7 +56,6 @@
   border-radius: 9999px;
   color: var(--qa-on-primary);
   background: transparent;
-  font-size: 32px;
   cursor: pointer;
   transition: transform 0.15s ease, background-color 0.2s ease;
   display: flex;
@@ -69,6 +68,11 @@
 
   &:active {
     transform: scale(0.92);
+  }
+
+  svg {
+    width: 24px;
+    height: 24px;
   }
 }
 
