@@ -16,6 +16,7 @@ export interface ServerFile {
   name: string;
   createdAt: string;
   parentId: number | null;
+  parentName: string | null;
 }
 
 export interface UploadFileResponse {
@@ -133,28 +134,8 @@ export class ApiService {
     );
   }
 
-  async getFolderChainWithFiles(folderId: number): Promise<{ folder: Folder; files: ServerFile[] }[]> {
-    //Bygg stack från root till nuvarande mapp
-    const stack: Folder[] = [];
-    let currentId: number | null = folderId;
-    let safetyCounter = 0; // För att undvika oändliga loopar
-    while (currentId !== null && safetyCounter < 50) {
-      const folder = await this.getFolderById(currentId);
-      stack.push(folder);
-      currentId = folder.parentId;
-      safetyCounter++;
-    }
-    stack.reverse(); // Nu har vi stacken från root till nuvarande mapp
-
-    const chain = await Promise.all(
-
-      stack.map(async (folder) => ({
-        folder,
-        files: await this.getFilesByFolder(folder.id),
-        subFolders: await this.getFolderChildren(folder.id)
-      }))
-    );
-    return chain;
+  async getRelevantFilesForFolder(folderId: number): Promise<ServerFile[]> {
+    return firstValueFrom(this.http.get<ServerFile[]>(`/api/folders/${folderId}/view`));
   }
 
 }
