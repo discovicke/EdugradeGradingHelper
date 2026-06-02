@@ -1,5 +1,5 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { Subject, defer, from, retry, catchError, EMPTY } from 'rxjs';
+import { Injectable, inject, signal } from '@angular/core';
+import { Subject, defer, retry, catchError, EMPTY } from 'rxjs';
 import { mergeMap } from 'rxjs/operators';
 import { ApiService, UploadFileResponse } from './api.service';
 
@@ -45,13 +45,13 @@ export class UploadQueueService {
           // Försöker ladda upp 3 gånger automatiskt innan den ger upp
           retry({
             count: 3,
-            delay: (error, retryCount) => {
+            delay: (_error, retryCount) => {
               this.updateItemState(item.id, { state: 'retrying', errorMessage: `Försöker igen (Försök ${retryCount} av 3)...` });
               return new Promise(resolve => setTimeout(resolve, 2000)); // Väntar 2 sek mellan försöken
             }
           }),
           // Om den kraschar 3 gånger i rad fångas felet här och sätter filen som failed.
-          catchError((error) => {
+          catchError((_error) => {
             this.updateItemState(item.id, { state: 'failed', errorMessage: 'Misslyckades efter flera försök.' });
             return EMPTY; // Stoppa just denna fil, men låt kön fortsätta arbeta med nästa 
           })
