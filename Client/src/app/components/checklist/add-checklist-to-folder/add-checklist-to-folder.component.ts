@@ -1,11 +1,10 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, effect, inject, input, OnInit, output, signal, HostListener } from '@angular/core';
 import {ChecklistService} from '../../../services/checklist.service';
 import {PreviewStateService} from '../../../services/preview-state.service';
 import {Checklist} from '../../../models/checklist.models';
 import {CreateChecklistInstanceRequest} from '../../../dtos/checklist-instance.dtos';
 import {ChecklistInstanceService} from '../../../services/checklist-instance.service';
 import { AddCardComponent } from '../../add-card/add-card.component';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-add-checklist-to-folder',
@@ -17,17 +16,82 @@ export class AddChecklistToFolderComponent implements OnInit {
   checklistService = inject(ChecklistService);
   previewState = inject(PreviewStateService);
   checklistInstanceService = inject(ChecklistInstanceService);
-  router = inject(Router);
 
   showChecklists = signal(false);
+
+  constructor() {
+    effect(() => {
+      if (this.autoOpenRequest() > 0) {
+        this.errorMessage.set('');
+        this.showChecklists.set(true);
+      }
+    });
+  }
   checklists = this.checklistService.checklists;
   triggerVariant = input<'button' | 'card'>('button');
   triggerLabel = input('Lägg till checklista');
+  createTemplate = output<void>();
+  editTemplate = output<void>();
+  autoOpenRequest = input<number>(0);
   errorMessage = signal('');
   isSubmitting = signal(false);
 
+  openMenuId = signal<number | null>(null);
+  templateToDelete = signal<Checklist | null>(null);
+
   async ngOnInit() {
     await this.checklistService.getChecklists();
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    if (this.openMenuId() === null) return;
+    const target = event.target as HTMLElement;
+    if (!target.closest('.template-menu-container')) {
+      this.openMenuId.set(null);
+    }
+  }
+
+  toggleMenu(checklist: Checklist, event: Event) {
+    event.stopPropagation();
+    if (this.openMenuId() === checklist.id) {
+      this.openMenuId.set(null);
+    } else {
+      this.openMenuId.set(checklist.id);
+    }
+  }
+
+  openDeleteConfirmation(checklist: Checklist, event: Event) {
+    event.stopPropagation();
+    this.templateToDelete.set(checklist);
+  }
+
+  async confirmDelete() {
+    const template = this.templateToDelete();
+    if (!template) return;
+
+    this.isSubmitting.set(true);
+    try {
+      await this.checklistService.deleteChecklist(template.id);
+      this.closeDeleteConfirmation();
+    } catch (error) {
+      console.error('Kunde inte radera checklistan', error);
+      this.errorMessage.set('Kunde inte radera checklistan. Försök igen.');
+    } finally {
+      this.isSubmitting.set(false);
+    }
+  }
+
+  closeDeleteConfirmation() {
+    this.templateToDelete.set(null);
+    this.openMenuId.set(null);
+  }
+
+  editChecklist(checklist: Checklist, event: Event) {
+    event.stopPropagation();
+    this.checklistService.currentChecklist.set(checklist);
+    this.closeModal();
+    this.editTemplate.emit();
   }
 
   async addChecklistToFolder(checklist: Checklist) {
@@ -61,13 +125,14 @@ export class AddChecklistToFolderComponent implements OnInit {
     }
   }
 
-  async openCreateTemplate() {
+  openCreateTemplate() {
     this.closeModal();
-    await this.router.navigate(['/modify-checklist']);
+    this.createTemplate.emit();
   }
 
   closeModal() {
     this.showChecklists.set(false);
     this.errorMessage.set('');
+    this.openMenuId.set(null);
   }
 }

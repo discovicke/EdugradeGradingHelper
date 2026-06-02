@@ -8,7 +8,9 @@ import { SearchbarComponent } from '../searchbar/searchbar.component';
 import { ApiService, Folder, ServerFile } from '../../services/api.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AddChecklistToFolderComponent } from '../checklist/add-checklist-to-folder/add-checklist-to-folder.component';
+import { ModifyChecklistComponent } from '../checklist/modify-checklist/modify-checklist.component';
 import { ChecklistInstanceService } from '../../services/checklist-instance.service';
+import { ChecklistService } from '../../services/checklist.service';
 import { ChecklistInstance } from '../../models/checklist-instance-models';
 import { FolderStateService } from '../../services/folder-state.service';
 import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-header.component';
@@ -28,7 +30,8 @@ import heic2any from 'heic2any';
     MainHeaderComponent,
     PreviewWindowComponent,
     AddChecklistToFolderComponent,
-    AddCardComponent
+    AddCardComponent,
+    ModifyChecklistComponent
   ],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
@@ -58,6 +61,7 @@ export class MainViewComponent {
   route = inject(ActivatedRoute);
   router = inject(Router);
   checklistInstanceService = inject(ChecklistInstanceService);
+  checklistService = inject(ChecklistService);
   folderState = inject(FolderStateService);
 
   private searchScopeLoaded = false;
@@ -366,6 +370,23 @@ export class MainViewComponent {
 
     await this.router.navigate(['/checklist-view', id]);
   }
+  isCreateTemplateOpen = signal(false);
+  addChecklistModalOpenRequest = signal(0);
+
+  openCreateTemplateModal() {
+    this.isCreateTemplateOpen.set(true);
+  }
+
+  closeCreateTemplateModal() {
+    this.isCreateTemplateOpen.set(false);
+  }
+
+  async handleTemplateSaved() {
+    await this.checklistService.getChecklists();
+    this.addChecklistModalOpenRequest.update(n => n + 1);
+    this.isCreateTemplateOpen.set(false);
+  }
+
   isCreateFolderDialogOpen = signal(false);
   newFolderName = signal('');
   createFolderErrorMessage = signal('');
