@@ -70,7 +70,10 @@
     }
   </div>
   @if (previewState.isSummaryVisible()) {
-    <app-summary [folderId]="previewState.selectedFolderId()"></app-summary>
+    <app-summary 
+    [folderId]="previewState.selectedFolderId()"
+    [folderStack]="folderStack()"
+    ></app-summary>
   }
   <app-quickaction
     [isOpen]="quickActionVisible()"
