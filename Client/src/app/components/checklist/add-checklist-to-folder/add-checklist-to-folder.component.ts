@@ -5,10 +5,11 @@ import {Checklist} from '../../../models/checklist.models';
 import {CreateChecklistInstanceRequest} from '../../../dtos/checklist-instance.dtos';
 import {ChecklistInstanceService} from '../../../services/checklist-instance.service';
 import { AddCardComponent } from '../../add-card/add-card.component';
+import { LucideEllipsis, LucidePlus, LucideX } from '@lucide/angular';
 
 @Component({
   selector: 'app-add-checklist-to-folder',
-  imports: [AddCardComponent],
+  imports: [AddCardComponent, LucideEllipsis, LucidePlus, LucideX],
   templateUrl: './add-checklist-to-folder.component.html',
   styleUrl: './add-checklist-to-folder.component.scss',
 })
