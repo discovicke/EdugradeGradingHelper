@@ -10,8 +10,11 @@ namespace Server.Services;
 /// <summary>
 /// Service för CRUD-operationer på checklist-instanser.
 /// </summary>
-public class ChecklistInstanceService(AppDbContext dbContext, CancellationManager cancellationManager)
-    : IChecklistInstanceService
+public class ChecklistInstanceService(
+    AppDbContext dbContext,
+    CancellationManager cancellationManager,
+    IFolderService folderService
+) : IChecklistInstanceService
 {
     /// <summary>
     /// Skapar en ny checklist-instans från en checklist-mall.
@@ -59,6 +62,8 @@ public class ChecklistInstanceService(AppDbContext dbContext, CancellationManage
                 dbContext.ChecklistInstances.Add(newInstance);
                 await dbContext.SaveChangesAsync(token);
 
+                await folderService.RecalculateCompletionAsync(request.FolderId);
+
                 return MapToResponse(newInstance);
             }
         );
@@ -84,8 +89,13 @@ public class ChecklistInstanceService(AppDbContext dbContext, CancellationManage
                 if (instance is null)
                     return false;
 
+                var folderId = instance.FolderId;
+
                 dbContext.ChecklistInstances.Remove(instance);
                 await dbContext.SaveChangesAsync(token);
+
+                await folderService.RecalculateCompletionAsync(folderId);
+
                 return true;
             }
         );
@@ -160,13 +170,14 @@ public class ChecklistInstanceService(AppDbContext dbContext, CancellationManage
                     return null;
 
                 instance.Name = request.Name;
-                instance.IsCompleted = request.IsCompleted;
                 instance.Comments = request.Comments ?? [];
                 instance.EditedAt = DateTime.UtcNow;
 
                 var incomingIds = request.ExistingItems?.Select(i => i.Id).ToHashSet() ?? [];
 
-                var toRemove = instance.ItemInstances.Where(i => !incomingIds.Contains(i.Id)).ToList();
+                var toRemove = instance
+                    .ItemInstances.Where(i => !incomingIds.Contains(i.Id))
+                    .ToList();
                 foreach (var remove in toRemove)
                 {
                     instance.ItemInstances.Remove(remove);
@@ -176,7 +187,9 @@ public class ChecklistInstanceService(AppDbContext dbContext, CancellationManage
                 {
                     foreach (var updatedItem in request.ExistingItems)
                     {
-                        var existing = instance.ItemInstances.FirstOrDefault(i => i.Id == updatedItem.Id);
+                        var existing = instance.ItemInstances.FirstOrDefault(i =>
+                            i.Id == updatedItem.Id
+                        );
                         if (existing is not null)
                         {
                             existing.Name = updatedItem.Name;
@@ -202,7 +215,13 @@ public class ChecklistInstanceService(AppDbContext dbContext, CancellationManage
                     }
                 }
 
+                instance.IsCompleted =
+                    instance.ItemInstances.Count > 0
+                    && instance.ItemInstances.All(i => i.IsCompleted);
+
                 await dbContext.SaveChangesAsync(token);
+
+                await folderService.RecalculateCompletionAsync(instance.FolderId);
 
                 return MapToResponse(instance);
             }

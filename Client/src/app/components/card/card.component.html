@@ -13,8 +13,11 @@
     <div class="content">
       <h3>{{ title() }}</h3>
       <p>{{ description() }}</p>
+      <app-status-marker [isFolderView]="true" [checklistOrFolder]="item()" />
     </div>
   </div>
+  
+
 }
 
 @if (isFile()) {
@@ -66,6 +69,7 @@
     <div class="content">
       <h3>{{ title() }}</h3>
       <p>{{ description() }}</p>
+      <app-status-marker [isChecklistView]="true" [checklistOrFolder]="checklistInstance()" />
     </div>
     <div class="arrow">
       >
