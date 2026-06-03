@@ -11,6 +11,7 @@ export class PreviewStateService {
   folderView = signal(<CardItem[]>([]));
 
   fileView = signal<CardItem[]>([]);
+  checklistView = signal<CardItem[]>([]);
   selectedFolderId = signal<number | null>(null);
   isSummaryVisible = signal(false);
 
@@ -46,14 +47,19 @@ export class PreviewStateService {
     this.folderView.update((folders) => folders.filter((f) => f.id !== id));
   }
 
-  updateFileName(id: number, newName: string) {
+  removeChecklistCard(id: number) {
+    this.checklistView.update((checklists) => checklists.filter((c) => c.id !== id));
+  }
+
+
+  updateFileName(id: number, newName: string){
     this.fileView.update(files =>
-      files.map(f => f.id === id ? { ...f, title: newName } : f)
+      files.map(f => f.id === id ? { ...f, title: newName} : f)
     );
   }
-  updateFolderName(id: number, newName: string) {
+  updateFolderName(id: number, newName: string){
     this.folderView.update(folder =>
-      folder.map(f => f.id === id ? { ...f, title: newName } : f)
+      folder.map(f => f.id === id ? { ...f, title: newName} : f)
     );
   }
 

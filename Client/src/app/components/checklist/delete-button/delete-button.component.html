@@ -1,0 +1,20 @@
+<button type="button" class="delete-trigger" (click)="openDeleteModal($event)" aria-label="Radera">
+  <span class="icon-trash"></span>
+</button>
+
+@if (isDeleteModalOpen()) {
+  <div class="modal-backdrop" (click)="closeDeleteModal($event)"></div>
+  <section class="edit-modal" role="dialog" aria-modal="true" aria-label="Radera" (click)="$event.stopPropagation()">
+    <header class="modal-header">
+      <h3>Radera checklista</h3>
+      <button type="button" class="modal-close" aria-label="Stäng" (click)="closeDeleteModal($event)">×</button>
+    </header>
+    <p>Detta kan inte ångras. Vill du radera checklistan?</p>
+    @if (modalError()) {
+      <p class="modal-error">{{ modalError() }}</p>
+    }
+    <div class="modal-actions">
+      <button type="button" class="danger" [disabled]="isSubmitting()" (click)="confirmDelete($event)">Radera</button>
+    </div>
+  </section>
+}

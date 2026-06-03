@@ -130,10 +130,6 @@
   gap: 6px;
 }
 
-app-add-card.grid-card {
-  width: 100%;
-}
-
 .hidden-file-input {
   display: none;
 }
@@ -165,6 +161,18 @@ app-add-card.grid-card {
   &:focus-visible {
     outline: 2px solid rgba(0, 74, 198, 0.35);
     outline-offset: 1px;
+  }
+}
+
+.checklist-card-wrapper {
+  position: relative;
+  width: 100%;
+
+  app-delete-button {
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    z-index: 10;
   }
 }
 
@@ -413,9 +421,15 @@ app-add-card.grid-card {
     }
   }
 
-  .folder-item, .file-item, .checklist-item {
+  .folder-item, .file-item {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+
+  .checklist-item {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 12px;
   }
 }

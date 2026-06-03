@@ -18,12 +18,13 @@ import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-he
 import { SummaryComponent } from '../summary/summary.component';
 import { AddCardComponent } from '../add-card/add-card.component';
 import { PreviewWindowComponent } from '../preview-window/preview-window.component';
-import { FileConflictModalComponent } from './file-conflict-modal/file-conflict-modal.component';
-import { ConflictEnum } from '../../models/conflict-enum.models';
-import { ConflictRequest } from '../../dtos/conflict.dtos';
+import { DeleteButtonComponent } from '../checklist/delete-button/delete-button.component';
 import fuzzysort from 'fuzzysort';
 import heic2any from 'heic2any';
 import { LucideX } from '@lucide/angular';
+import { ConflictEnum } from '../../models/conflict-enum.models';
+import { ConflictRequest } from '../../dtos/conflict.dtos';
+import { FileConflictModalComponent } from './file-conflict-modal/file-conflict-modal.component';
 
 @Component({
   selector: 'app-main-view.component',
@@ -38,6 +39,7 @@ import { LucideX } from '@lucide/angular';
     AddChecklistToFolderComponent,
     AddCardComponent,
     ModifyChecklistComponent,
+    DeleteButtonComponent,
     SummaryComponent,
     ModifyChecklistComponent,
     FileConflictModalComponent,
