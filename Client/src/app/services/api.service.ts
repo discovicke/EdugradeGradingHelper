@@ -23,6 +23,7 @@ export interface ServerFile {
   name: string;
   createdAt: string;
   parentId: number | null;
+  parentName: string | null;
 }
 
 export interface UploadFileResponse {
@@ -242,5 +243,9 @@ async updateFolderName(id: number, newName: string):Promise<any>{
     })
   );
 }
+
+  async getRelevantFilesForFolder(folderId: number): Promise<ServerFile[]> {
+    return firstValueFrom(this.http.get<ServerFile[]>(`/api/folders/${folderId}/view`));
+  }
 
 }

@@ -12,6 +12,7 @@ export class PreviewStateService {
 
   fileView = signal<CardItem[]>([]);
   selectedFolderId = signal<number | null>(null);
+  isSummaryVisible = signal(false);
 
   addFolderCard(folder: CardItem) {
     this.folderView.update((folders) => [...folders, folder]);
@@ -45,14 +46,27 @@ export class PreviewStateService {
     this.folderView.update((folders) => folders.filter((f) => f.id !== id));
   }
 
-  updateFileName(id: number, newName: string){
-    this.fileView.update(files => 
-      files.map(f => f.id === id ? { ...f, title: newName} : f)
+  updateFileName(id: number, newName: string) {
+    this.fileView.update(files =>
+      files.map(f => f.id === id ? { ...f, title: newName } : f)
     );
   }
-  updateFolderName(id: number, newName: string){
-    this.folderView.update(folder => 
-      folder.map(f => f.id === id ? { ...f, title: newName} : f)
+  updateFolderName(id: number, newName: string) {
+    this.folderView.update(folder =>
+      folder.map(f => f.id === id ? { ...f, title: newName } : f)
     );
   }
+
+  toggleSummary(isOpen: boolean) {
+    this.isSummaryVisible.set(isOpen);
+  }
+
+  // För att hålla koll på den aktuella sökvägen i sammanställningen, hämtar den i summary.ts
+  private parentPathLabelSignal = signal<string>('');
+
+  setParentPathLabel(label: string) {
+    this.parentPathLabelSignal.set(label);
+  }
+  readonly parentPathLabel = this.parentPathLabelSignal.asReadonly();
+
 }

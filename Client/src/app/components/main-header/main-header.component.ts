@@ -1,5 +1,7 @@
-import { Component, input, output, signal } from '@angular/core';
 import { LucideArrowLeft, LucideChevronDown, LucideDownload, LucideFolder, LucideMenu } from '@lucide/angular';
+import { Component, inject, input, output, signal } from '@angular/core';
+import { PreviewStateService } from '../../services/preview-state.service';
+
 
 export interface HeaderSiblingFolder {
   id: number;
@@ -18,6 +20,7 @@ export class MainHeaderComponent {
   showCollapsedPathMarker = input(false);
   currentPathLabel = input('Start');
   siblings = input<HeaderSiblingFolder[]>([]);
+  previewState = inject(PreviewStateService);
   canDownloadArchive = input(false);
   isArchiveDownloading = input(false);
   archiveDownloadProgress = input<number | null>(null);
@@ -42,5 +45,8 @@ export class MainHeaderComponent {
     this.siblingSelected.emit(folderId);
     this.closeSiblingMenu();
   }
+  showSummaryEvent = output<void>();
+  onShowSummary(): void {
+    this.showSummaryEvent.emit();
+  }
 }
-

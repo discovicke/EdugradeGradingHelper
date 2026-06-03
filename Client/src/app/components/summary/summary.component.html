@@ -1,0 +1,72 @@
+
+<div class="drawer">
+
+    <!-- Drawer Header -->
+    <div class="drawer-header-holder">
+        <!-- Titel för personen + stäng knapp -->
+        <div class="drawer-header">
+            <div class="drawer-header_title">
+                <button class="hide-summary-btn" (click)="closeSummary()">
+                <svg width="25px" height="25px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16.9995 15.9995L20.9995 11.9995M20.9995 11.9995L16.9995 7.99951M20.9995 11.9995H8.99951M12.9995 20.9995H6.20029C5.08019 20.9995 4.52014 20.9995 4.09231 20.7815C3.71599 20.5898 3.41003 20.2838 3.21828 19.9075C3.00029 19.4797 3.00029 18.9196 3.00029 17.7995V6.19951C3.00029 5.07941 3.00029 4.51935 3.21828 4.09153C3.41003 3.71521 3.71599 3.40925 4.09231 3.2175C4.52014 2.99951 5.08019 2.99951 6.20029 2.99951L12.9995 2.99951" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                </button>
+                <p>Sammanställning för {{ parentPathLabel() }}</p>
+            </div>
+        </div>
+    </div>
+    <!-- Drawer Body: två kolumner börjar -->
+    <div class="drawer-body">
+
+        <!-- Vänster column: Aktiviteter & Filer -->
+        <div class="drawer-col drawer-col--main">
+            <h3 class="section-label">Händelser per Mapp & Filer</h3>
+
+            <div class="timeline">
+                @if (isLoading()){
+                    <p>Laddar...</p>
+                } @else {
+                    @for (entry of folderChain(); track entry.folderId) {
+                        <div class="timeline-item">
+                            <div class="timeline-dot">
+                                <svg width="20px" height="20px" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M3 17V7C3 5.89543 3.89543 5 5 5H9.58579C9.851 5 10.1054 5.10536 10.2929 5.29289L12 7H19C20.1046 7 21 7.89543 21 9V17C21 18.1046 20.1046 19 19 19H5C3.89543 19 3 18.1046 3 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-content_header">
+                                    <span class="timeline-content_title">
+                                        {{ entry.folderName }}
+                                    </span>
+                                </div>
+                                <!-- fil-kort renderas här -->     
+                                @for(file of entry.files; track file.id) {
+                                    <button class="file-summary-btn" 
+                                    type="button" 
+                                    (click)="onFileClicked(file)"
+                                    [disabled]="file.extension === 'log'"
+                                    style="background: none; border: none; padding: 0; cursor: pointer;" width="100%"
+                                    >
+                                    <app-card [item]="file" />
+                                    </button>
+                                }
+                                @empty {
+                                    <p class="no-files">Inga filer i denna mapp</p>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+        <!-- Höger column: Checklistor -->
+         <div class="drawer-col drawer-col--aside">
+            <h3 class="section-label">Checklistor</h3>
+
+            <div class="checklist-container">
+                 <!-- Checklist-kort renderas här -->
+             </div>
+         </div>
+
+    </div>
+</div>

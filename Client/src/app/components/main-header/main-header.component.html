@@ -14,6 +14,9 @@
         Start
       </button>
 
+      @if (previewState.isSummaryVisible()) {
+      }
+
       @if (currentPathLabel() !== 'Start') {
         <span class="trail separator">&gt;</span>
 
@@ -29,7 +32,11 @@
 
         <span class="current-group">
           @if (siblings().length > 0) {
-            <button class="current-folder-btn" type="button" (click)="$event.stopPropagation(); toggleSiblingMenu()">
+            <button
+              class="current-folder-btn"
+              type="button"
+              (click)="$event.stopPropagation(); toggleSiblingMenu()"
+            >
               <span class="current-folder-text">{{ currentPathLabel() }}</span>
               <svg class="expand-btn" lucideChevronDown [size]="14" [strokeWidth]="2.5"></svg>
             </button>
@@ -57,12 +64,12 @@
   </div>
 
   <button
-    class="icon-btn archive-btn"
-    type="button"
-    [disabled]="!canDownloadArchive() || isArchiveDownloading()"
-    [attr.aria-label]="isArchiveDownloading() ? 'Laddar ner zip' : 'Ladda ner mapp som zip'"
-    [attr.title]="isArchiveDownloading() ? 'Laddar ner zip' : 'Ladda ner mapp som zip'"
-    (click)="archiveClicked.emit()"
+  class="icon-btn archive-btn"
+  type="button"
+  [disabled]="!canDownloadArchive() || isArchiveDownloading()"
+  [attr.aria-label]="isArchiveDownloading() ? 'Laddar ner zip' : 'Ladda ner mapp som zip'"
+  [attr.title]="isArchiveDownloading() ? 'Laddar ner zip' : 'Ladda ner mapp som zip'"
+  (click)="archiveClicked.emit()"
   >
     @if (isArchiveDownloading()) {
       @if (archiveDownloadProgress() !== null) {
@@ -76,8 +83,7 @@
     }
   </button>
 
-  <button class="icon-btn quickaction-btn" type="button" (click)="quickActionsClicked.emit()">
+  <button class="icon-btn quickaction-btn" type="button" (click)="previewState.toggleSummary(true)">
     <svg lucideMenu [size]="22" [strokeWidth]="2.2"></svg>
   </button>
 </header>
-

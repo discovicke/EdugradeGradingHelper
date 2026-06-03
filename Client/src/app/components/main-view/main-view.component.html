@@ -15,7 +15,6 @@
     (siblingSelected)="navigateToSiblingFolder($event)"
   >
   </app-main-header>
-
   <div class="scroll-panel">
     @if (!previewState.selectedFolderId()) {
       <div class="dashboard-container">
@@ -62,7 +61,6 @@
               <app-card [item]="item"></app-card>
             </button>
           }
-        
         </div>
       </section>
 
@@ -100,6 +98,13 @@
       <app-text-note-component></app-text-note-component>
     }
   </div>
+  @if (previewState.isSummaryVisible()) {
+    <app-summary
+    [folderId]="previewState.selectedFolderId()"
+    [folderStack]="folderStack()"
+    (fileClicked)="openFile($event)"
+    ></app-summary>
+  }
   <app-quickaction
     [isOpen]="quickActionVisible()"
     [forceOverview]="isDesktopLayout()"
@@ -148,6 +153,17 @@
     </section>
   }
 
+  <app-preview-window
+    [isOpen]="isPreviewOpen()"
+    [fileName]="previewItem()?.title ?? ''"
+    [fileExtension]="previewItem()?.extension ?? ''"
+    [isLoading]="isLoadingPreview()"
+    [previewUrl]="previewUrl()"
+    [previewText]="previewText()"
+    [canPreview]="canPreviewCurrentFile()"
+    (close)="closePreview()"
+    (download)="downloadPreviewFile()"
+  ></app-preview-window>
   @if (isConflictModalOpen()) {
     <app-file-conflict-modal
       [fileName]="conflictFileName()"

@@ -15,6 +15,7 @@ import { ChecklistInstance } from '../../models/checklist-instance-models';
 import { FolderStateService } from '../../services/folder-state.service';
 import { ToastService } from '../../services/toast.service';
 import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-header.component';
+import { SummaryComponent } from '../summary/summary.component';
 import { AddCardComponent } from '../add-card/add-card.component';
 import { PreviewWindowComponent } from '../preview-window/preview-window.component';
 import { FileConflictModalComponent } from './file-conflict-modal/file-conflict-modal.component';
@@ -36,6 +37,8 @@ import { LucideX } from '@lucide/angular';
     PreviewWindowComponent,
     AddChecklistToFolderComponent,
     AddCardComponent,
+    ModifyChecklistComponent,
+    SummaryComponent,
     ModifyChecklistComponent,
     FileConflictModalComponent,
     LucideX
@@ -88,6 +91,8 @@ export class MainViewComponent {
   isDownloadingFolderArchive = signal(false);
   folderArchiveProgress = signal<number | null>(null);
 
+  isContentVisible = signal(false); // Ny signal för att styra synligheten av innehållet
+
   foldersShown = this.previewState.showFolder;
   folderView = this.previewState.folderView;
   fileView = this.previewState.fileView;
@@ -95,7 +100,6 @@ export class MainViewComponent {
   checklistView = computed(() =>
     this.checklists().map((checklist) => this.mapChecklistInstanceToCard(checklist)),
   );
-
 
   currentPathLabel = computed(() => {
     const stack = this.folderStack();
@@ -359,11 +363,11 @@ export class MainViewComponent {
       const response =
         folderId === null
           ? await this.apiService.downloadRootArchive((progress) => {
-              this.folderArchiveProgress.set(progress);
-            })
+            this.folderArchiveProgress.set(progress);
+          })
           : await this.apiService.downloadFolderArchive(folderId, (progress) => {
-              this.folderArchiveProgress.set(progress);
-            });
+            this.folderArchiveProgress.set(progress);
+          });
 
       const archiveBlob = response.body;
       if (!archiveBlob) {
@@ -614,32 +618,32 @@ export class MainViewComponent {
 
 
   async onSearch(query: string) {
-  const currentFolderId = this.previewState.selectedFolderId();
+    const currentFolderId = this.previewState.selectedFolderId();
 
-  // Om sökfältet töms, ladda normala vyn
-  if (!query) {
-    await this.loadFolderContext(currentFolderId);
-    return;
-  }
+    // Om sökfältet töms, ladda normala vyn
+    if (!query) {
+      await this.loadFolderContext(currentFolderId);
+      return;
+    }
 
-  // Ladda sök-scopet (alla undermappar och filer) EN gång per mapp
-  if (!this.searchScopeLoaded) {
-    const [folders, files] = await Promise.all([
-      this.apiService.getSearchScopeFolders(currentFolderId),
-      this.apiService.getSearchScopeFiles(currentFolderId)
-    ]);
-    this.searchScopeFolders = folders;
-    this.searchScopeFiles = files;
-    this.searchScopeLoaded = true;
-  }
+    // Ladda sök-scopet (alla undermappar och filer) EN gång per mapp
+    if (!this.searchScopeLoaded) {
+      const [folders, files] = await Promise.all([
+        this.apiService.getSearchScopeFolders(currentFolderId),
+        this.apiService.getSearchScopeFiles(currentFolderId)
+      ]);
+      this.searchScopeFolders = folders;
+      this.searchScopeFiles = files;
+      this.searchScopeLoaded = true;
+    }
 
-  // Använd Fuzzysort för att hitta mappar
-  const folderResults = fuzzysort.go(query, this.searchScopeFolders, { key: 'name' });
-  const matchedFolders = folderResults.map(result => result.obj);
+    // Använd Fuzzysort för att hitta mappar
+    const folderResults = fuzzysort.go(query, this.searchScopeFolders, { key: 'name' });
+    const matchedFolders = folderResults.map(result => result.obj);
 
-  // Använd Fuzzysort för att hitta filer
-  const fileResults = fuzzysort.go(query, this.searchScopeFiles, { key: 'name' });
-  const matchedFiles = fileResults.map(result => result.obj);
+    // Använd Fuzzysort för att hitta filer
+    const fileResults = fuzzysort.go(query, this.searchScopeFiles, { key: 'name' });
+    const matchedFiles = fileResults.map(result => result.obj);
 
   // Skriv över vy-statet så att GUI uppdateras direkt
   this.previewState.folderView.set(matchedFolders.map(f => this.mapFolderToCard(f)));
@@ -652,13 +656,13 @@ previewItem = signal<CardItem | null>(null);
 previewUrl = signal<string | null>(null);
 previewText = signal<string | null>(null);
 
-canPreviewCurrentFile = computed(() => {
-  const item = this.previewItem();
-  return !!item && item.type === 'file' && item.extension !== 'log';
-});
+  canPreviewCurrentFile = computed(() => {
+    const item = this.previewItem();
+    return !!item && item.type === 'file' && item.extension !== 'log';
+  });
 
   async openFile(file: CardItem) {
-  if (!file.id || file.extension === 'log') return;
+    if (!file.id || file.extension === 'log') return;
 
   this.previewItem.set(file);
   this.previewText.set(null);
@@ -666,18 +670,18 @@ canPreviewCurrentFile = computed(() => {
   this.isPreviewOpen.set(true);
   this.isLoadingPreview.set(true);
 
-  try {
-    let blob = await this.apiService.getFileContent(file.id);
-    const ext = (file.extension ?? '').toLowerCase();
+    try {
+      let blob = await this.apiService.getFileContent(file.id);
+      const ext = (file.extension ?? '').toLowerCase();
 
-    // HEIC-Konvertering
-    if (ext === 'heic') {
-      try {
-        const convertedBlob = await heic2any({
-          blob,
-          toType: 'image/jpeg',
-          quality: 0.8 // 80% kvalitet för snabbare laddning
-        });
+      // HEIC-Konvertering
+      if (ext === 'heic') {
+        try {
+          const convertedBlob = await heic2any({
+            blob,
+            toType: 'image/jpeg',
+            quality: 0.8 // 80% kvalitet för snabbare laddning
+          });
 
         // heic2any kan returnera en array av blobs
         blob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
@@ -688,10 +692,10 @@ canPreviewCurrentFile = computed(() => {
       }
     }
 
-    const blobUrl = URL.createObjectURL(blob);
+      const blobUrl = URL.createObjectURL(blob);
 
-    // Spara URL:en så att preview-window kan visa den och ladda ner den.
-    this.previewUrl.set(blobUrl);
+      // Spara URL:en så att preview-window kan visa den och ladda ner den.
+      this.previewUrl.set(blobUrl);
 
     if (this.isTextLikeFile(ext, blob.type)) {
       this.previewText.set(await blob.text());
@@ -719,12 +723,12 @@ canPreviewCurrentFile = computed(() => {
 
 
   private isTextLikeFile(extension: string, mimeType: string) {
-  return this.textExtensions.has(extension) || mimeType.startsWith('text/');
-}
+    return this.textExtensions.has(extension) || mimeType.startsWith('text/');
+  }
 
-closePreview() {
-  const url = this.previewUrl();
-  if (url) URL.revokeObjectURL(url);
+  closePreview() {
+    const url = this.previewUrl();
+    if (url) URL.revokeObjectURL(url);
 
   this.isPreviewOpen.set(false);
   this.previewItem.set(null);
@@ -732,14 +736,14 @@ closePreview() {
   this.previewText.set(null);
 }
 
-downloadPreviewFile() {
-  const item = this.previewItem();
-  const url = this.previewUrl();
-  if (!item || !url) return;
+  downloadPreviewFile() {
+    const item = this.previewItem();
+    const url = this.previewUrl();
+    if (!item || !url) return;
 
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = item.title;
-  a.click();
-}
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = item.title;
+    a.click();
+  }
 }

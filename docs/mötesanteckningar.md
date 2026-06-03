@@ -339,27 +339,27 @@ En "tom" mapp med ett plusknapp.
 
 #### Tisdag (2026-06-02)
 
-| Person            | Gjorde igår | Gör idag | Blockers |
-|-------------------|-------------|----------|----------|
-| André Pontén      |             |          |          |
-| Astrid Skoglund   |             |          |          |
-| Christian Gennari |             |          |          |
-| Linus Lönn        |             |          |          |
-| Marcus Löf        |             |          |          |
-| Mathilda Elfström |             |          |          |
-| Viktor Johansson  |             |          |          |
+| Person            | Gjorde igår                                                                                            | Gör idag                      | Blockers |
+|-------------------|--------------------------------------------------------------------------------------------------------|----------------------------------| NEJ |
+| André Pontén      | Fuzzysort för searchbar, preview heic för iphone                                                       | [Bugg] Uppladdade filer          | NEJ |
+| Astrid Skoglund   | Checklistor, codereview, löste att man kan ta bort allt innehåll i en mapp                             | Checklistor                      | NEJ |
+| Christian Gennari | Checklistor & UX design                                                                                | Checklistor hela dagen.          | NEJ |
+| Linus Lönn        | Sammanställningvyn                                                                                     | Sammanställningsvyn &Checklistor | NEJ |
+| Marcus Löf        | Sammanställningsvyn                                                                                    | Sammanställningsvyn &Checklistor | NEJ |
+| Mathilda Elfström | Fuzzysort för searchbar & heic för iphone stöd                                                         | Samla variabelnamn               | NEJ |
+| Viktor Johansson  | Layout startsida, Fixade edit knappen , Får ej server error när db är tom, fixade zippning, bugglappar | Trådsäkring                      | NEJ |
 
 #### Onsdag (2026-06-03)
 
-| Person            | Gjorde igår | Gör idag | Blockers |
-|-------------------|-------------|----------|----------|
-| André Pontén      |             |          |          |
-| Astrid Skoglund   |             |          |          |
-| Christian Gennari |             |          |          |
-| Linus Lönn        |             |          |          |
-| Marcus Löf        |             |          |          |
-| Mathilda Elfström |             |          |          |
-| Viktor Johansson  |             |          |          |
+| Person            | Gjorde igår                                                                      | Gör idag                                   | Blockers          |
+|-------------------|----------------------------------------------------------------------------------|--------------------------------------------|-------------------|
+| André Pontén      | Kan inte klicka på nyligen uppladdade filer, ladda upp filer vid dåligt internet | Ladda upp filer vid dåligt internet        | NEJ               |
+| Astrid Skoglund   | Checklistor                                                                | Radera checklista, checklista sammanställningsvy | lucid biblioteket |
+| Christian Gennari | Checklistor, kan ladda upp samma fil om och om igen                              | kan ladda upp samma fil om och om igen     | NEJ               |
+| Linus Lönn        | Sammanställningsvyn, Codereviews, Påbörjarde pr                                  |              Checklistorsammanställningsvyn| NEJ               |
+| Marcus Löf        | Sammanställningsvyn, Lägga till checklist om och om igen                         | Hoppar på något roligt så småningom        | NEJ               |
+| Mathilda Elfström | Samla variabelnamn, Designen för darkmode                                 | Ladda upp filer om och om igen, Långsamt internet | NEJ               |
+| Viktor Johansson  | Trådsäkring, Importera svg, fixade modaler                                       | Går att ladda upp samma fil om igen        | NEJ               |
 
 #### Torsdag (2026-06-04)
 

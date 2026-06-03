@@ -43,5 +43,6 @@ public record FileResponse(
     string? Name,
     DateTime CreatedAt,
     long? ParentId,
-    string? ContentPath
+    string? ContentPath,
+    string? ParentName = null
     );
