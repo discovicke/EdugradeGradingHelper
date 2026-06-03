@@ -10,14 +10,16 @@
     }
 
     <header class="qa-top-bar" [class.qa-top-bar-hidden]="forceOverview()">
-      <button class="icon-button" type="button" aria-label="Stäng" (click)="closeMenu()">×</button>
+      <button class="icon-button" type="button" aria-label="Stäng" (click)="closeMenu()">
+        <svg lucideX [size]="22" [strokeWidth]="2.5"></svg>
+      </button>
     </header>
 
     <main class="qa-content">
       @if (currentState === 'quickActionOverview' || forceOverview()) {
         <nav class="qa-options" aria-label="Menyval">
           <button class="qa-option" [class.active]="currentState === 'noteView'" type="button" (click)="setState('showNoteView')">
-            <svg class="qa-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <svg class="qa-icon" lucideSquarePen [size]="24" [strokeWidth]="2"></svg>
             <span>Skriv anteckning</span>
           </button>
         </nav>
@@ -25,7 +27,9 @@
 
 
       @if (currentState === 'noteView') {
-        <button class="icon-button qa-back-button" (click)="setState('showOverview')"> <- </button>
+        <button class="icon-button qa-back-button" (click)="setState('showOverview')" aria-label="Tillbaka">
+          <svg lucideArrowLeft [size]="22" [strokeWidth]="2.5"></svg>
+        </button>
         <section class="qa-panel" aria-label="Skriv anteckning">
           <h2 id="white-h2">Skriv anteckning</h2>
           <p>Skriv en kommentar eller logg för den aktuella mappen.</p>

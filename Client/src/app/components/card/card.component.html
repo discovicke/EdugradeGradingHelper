@@ -4,11 +4,9 @@
       <app-edit-button [item]="item()"></app-edit-button>
     </div>
     <div class="left">
-    <span
-      class="icon"
-      [class.icon-folder]="isFolder()"
-      [style.--icon-url]="'url(' + icon() + ')'">
-</span>
+      <span class="icon" [class.icon-folder]="isFolder()">
+        <svg lucideFolder [size]="30" [strokeWidth]="2" color="#004AC6"></svg>
+      </span>
     </div>
     <div class="content">
       <h3>{{ title() }}</h3>
@@ -21,23 +19,32 @@
 }
 
 @if (isFile()) {
-  <div class="card file">
+  <div class="card file" [class.log-card]="extension() === 'log'">
     <div class="actions">
       <app-edit-button [item]="item()"></app-edit-button>
     </div>
     <div class="left">
-<span
-  class="icon"
-  [class.icon-folder]="isFolder()"
-  [class.icon-log]="isFile() && extension() === 'log'"
-  [class.icon-pdf]="isFile() && isTextDocument()"
-  [class.icon-jpg]="isFile() && isImage()"
-  [style.--icon-url]="'url(' + icon() + ')'">
-</span>
+      <span
+        class="icon"
+        [class.icon-folder]="isFolder()"
+        [class.icon-log]="isFile() && extension() === 'log'"
+        [class.icon-pdf]="isFile() && isTextDocument()"
+        [class.icon-jpg]="isFile() && isImage()"
+      >
+        @if (extension() === 'log') {
+          <svg lucideMessageSquare [size]="30" [strokeWidth]="2" color="#b4491a"></svg>
+        } @else if (isTextDocument()) {
+          <svg lucideFileText [size]="30" [strokeWidth]="2" color="#016B61"></svg>
+        } @else if (isImage()) {
+          <svg lucideFileImage [size]="30" [strokeWidth]="2" color="#004AC6"></svg>
+        } @else {
+          <svg lucideFile [size]="30" [strokeWidth]="2" color="#4b5563"></svg>
+        }
+      </span>
     </div>
     <div class="content">
       @if (extension() === 'log') {
-        <h3>{{ title() }}</h3>
+        <h3>{{ logDisplayTitle() }}</h3>
         <i>{{ description() }}</i>
         <p> {{ createdAt() | previewDate }}</p>
       } @else {
@@ -60,19 +67,14 @@
 @if (isChecklist()) {
   <div class="card file">
     <div class="left">
-<span
-  class="icon"
-  [class.icon-folder]="isChecklist()"
-  [style.--icon-url]="'url(' + icon() + ')'">
-</span>
+      <span class="icon" [class.icon-folder]="isChecklist()">
+        <svg lucideListChecks [size]="30" [strokeWidth]="2" color="#004AC6"></svg>
+      </span>
     </div>
     <div class="content">
       <h3>{{ title() }}</h3>
       <p>{{ description() }}</p>
       <app-status-marker [isChecklistView]="true" [checklistOrFolder]="checklistInstance()" />
-    </div>
-    <div class="arrow">
-      >
     </div>
   </div>
 }

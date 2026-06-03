@@ -2,7 +2,9 @@
   <div class="modify-checklist-header">
     <h2>Skapa/redigera checklista</h2>
     @if (embedded()) {
-      <button class="modal-close-btn" (click)="closeModal()">×</button>
+      <button class="modal-close-btn" (click)="closeModal()" aria-label="Stäng">
+        <svg lucideX [size]="18" [strokeWidth]="2.5"></svg>
+      </button>
     }
   </div>
   <div class="modal-body">
@@ -14,7 +16,7 @@
       (ngModelChange)="updateChecklistName($event)"
       placeholder="Checklistans namn"
     />
-    
+
     <h3>Punkter på min checklista</h3>
     <div class="items-list">
       @for (item of checklist.items; track item.id) {
@@ -27,10 +29,12 @@
             (ngModelChange)="updateItemName(item.id, $event)"
             placeholder="Skriv namn på punkten..."
           />
-          <button class="delete-item-btn" type="button" (click)="deleteItem(item, checklist)" title="Ta bort">×</button>
-        </div>  
+          <button class="delete-item-btn" type="button" (click)="deleteItem(item, checklist)" title="Ta bort" aria-label="Ta bort punkt">
+            <svg lucideX [size]="16" [strokeWidth]="2.5"></svg>
+          </button>
+        </div>
       }
-      
+
       @for (item of newChecklistItems(); track $index) {
         <div class="checkbox-holder">
           <span class="bullet-circle"></span>
@@ -41,13 +45,15 @@
             (ngModelChange)="updateNewItemName($index, $event)"
             placeholder="Skriv namn på punkten..."
           />
-          <button class="delete-item-btn" type="button" (click)="removeNewItem($index)" title="Ta bort">×</button>
+          <button class="delete-item-btn" type="button" (click)="removeNewItem($index)" title="Ta bort" aria-label="Ta bort punkt">
+            <svg lucideX [size]="16" [strokeWidth]="2.5"></svg>
+          </button>
         </div>
       }
     </div>
 
     <div class="add-item-group">
-      <span class="plus-symbol">+</span>
+      <span class="plus-symbol" aria-hidden="true"><svg lucidePlus [size]="18" [strokeWidth]="2.5"></svg></span>
       <input
         class="add-checklist-item-input"
         type="text"
@@ -55,15 +61,18 @@
         [(ngModel)]="newItemName"
         (keyup.enter)="addItem()"
       />
-      <button 
-        type="button" 
-        class="add-item-submit-btn" 
-        [disabled]="!newItemName.trim()" 
+      <button
+        type="button"
+        class="add-item-submit-btn"
+        [disabled]="!newItemName.trim()"
         (click)="addItem()"
       >
         Lägg till
       </button>
     </div>
+    @if (errorMessage()) {
+      <p class="error-feedback">{{ errorMessage() }}</p>
+    }
 
     <button
       class="submit-edited-checklist"
@@ -80,7 +89,7 @@
         placeholder="Skriv namn på din checklista här..."
         [(ngModel)]="newChecklistName"
       />
-      
+
       <h3>Punkter på min checklista</h3>
       <div class="items-list">
         @for (item of newChecklistItems(); track $index) {
@@ -93,15 +102,17 @@
               (ngModelChange)="updateNewItemName($index, $event)"
               placeholder="Skriv namn på punkten..."
             />
-            <button class="delete-item-btn" type="button" (click)="removeNewItem($index)" title="Ta bort">×</button>
+            <button class="delete-item-btn" type="button" (click)="removeNewItem($index)" title="Ta bort" aria-label="Ta bort punkt">
+              <svg lucideX [size]="16" [strokeWidth]="2.5"></svg>
+            </button>
           </div>
         } @empty {
           <p class="empty-items-text">Inga punkter tillagda än. Skriv i fältet nedan för att lägga till punkter.</p>
         }
       </div>
-      
+
       <div class="add-item-group">
-        <span class="plus-symbol">+</span>
+        <span class="plus-symbol" aria-hidden="true"><svg lucidePlus [size]="18" [strokeWidth]="2.5"></svg></span>
         <input
           class="add-checklist-item-input"
           type="text"
@@ -109,18 +120,21 @@
           [(ngModel)]="newItemName"
           (keyup.enter)="addItem()"
         />
-        <button 
-          type="button" 
-          class="add-item-submit-btn" 
-          [disabled]="!newItemName.trim()" 
+        <button
+          type="button"
+          class="add-item-submit-btn"
+          [disabled]="!newItemName.trim()"
           (click)="addItem()"
         >
           Lägg till
         </button>
       </div>
     </div>
-    
+
     <br>
+      @if (errorMessage()) {
+        <p class="error-feedback">{{ errorMessage() }}</p>
+      }
     <button
       class="submit-new-checklist"
       (click)="onCreateChecklist()"

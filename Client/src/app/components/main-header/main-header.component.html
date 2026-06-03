@@ -1,8 +1,6 @@
 <header class="main-header" (click)="closeSiblingMenu()">
   <button class="icon-btn" type="button" [disabled]="!canGoBack()" (click)="$event.stopPropagation(); backClicked.emit()">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M6 12H18M6 12L11 7M6 12L11 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
+    <svg lucideArrowLeft [size]="22" [strokeWidth]="2"></svg>
   </button>
 
   <div class="breadcrumb-row" (click)="$event.stopPropagation()">
@@ -33,7 +31,7 @@
           @if (siblings().length > 0) {
             <button class="current-folder-btn" type="button" (click)="$event.stopPropagation(); toggleSiblingMenu()">
               <span class="current-folder-text">{{ currentPathLabel() }}</span>
-              <span class="expand-btn">▼</span>
+              <svg class="expand-btn" lucideChevronDown [size]="14" [strokeWidth]="2.5"></svg>
             </button>
           } @else {
             <span class="current-folder">{{ currentPathLabel() }}</span>
@@ -48,7 +46,7 @@
           @for (folder of siblings(); track folder.id) {
             <li>
               <button type="button" (click)="onSelectSibling(folder.id)">
-                <img src="/assets/icons/folder.svg" alt="" aria-hidden="true" />
+                <svg lucideFolder [size]="16" [strokeWidth]="2"></svg>
                 <span>{{ folder.name }}</span>
               </button>
             </li>
@@ -73,14 +71,13 @@
         <span class="archive-progress">...</span>
       }
     } @else {
-      <svg class="archive-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M12 3V15M12 15L7 10M12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      </svg>
+      <svg class="archive-icon" lucideDownload [size]="18" [strokeWidth]="2"></svg>
       <span class="archive-label">Ladda ner zip</span>
     }
   </button>
 
-  <button class="icon-btn quickaction-btn" type="button" (click)="quickActionsClicked.emit()">☰</button>
+  <button class="icon-btn quickaction-btn" type="button" (click)="quickActionsClicked.emit()">
+    <svg lucideMenu [size]="22" [strokeWidth]="2.2"></svg>
+  </button>
 </header>
 

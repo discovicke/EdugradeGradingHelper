@@ -18,6 +18,7 @@ import { AddCardComponent } from '../add-card/add-card.component';
 import { PreviewWindowComponent } from '../preview-window/preview-window.component';
 import fuzzysort from 'fuzzysort';
 import heic2any from 'heic2any';
+import { LucideX } from '@lucide/angular';
 
 @Component({
   selector: 'app-main-view.component',
@@ -32,6 +33,7 @@ import heic2any from 'heic2any';
     AddChecklistToFolderComponent,
     AddCardComponent,
     ModifyChecklistComponent,
+    LucideX
   ],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
@@ -278,7 +280,7 @@ export class MainViewComponent {
       id: folder.id,
       parentId: folder.parentId,
       title: folder.name,
-      description: childFolderNames.join(', '),
+      description: childFolderNames.join(' • '),
       type: 'folder',
       isCompleted: folder.isCompleted,
       completedChecklistCount: folder.completedChecklistCount,

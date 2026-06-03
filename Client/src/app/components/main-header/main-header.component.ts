@@ -1,4 +1,5 @@
 import { Component, input, output, signal } from '@angular/core';
+import { LucideArrowLeft, LucideChevronDown, LucideDownload, LucideFolder, LucideMenu } from '@lucide/angular';
 
 export interface HeaderSiblingFolder {
   id: number;
@@ -7,7 +8,7 @@ export interface HeaderSiblingFolder {
 
 @Component({
   selector: 'app-main-header',
-  imports: [],
+  imports: [LucideArrowLeft, LucideChevronDown, LucideDownload, LucideFolder, LucideMenu],
   templateUrl: './main-header.component.html',
   styleUrl: './main-header.component.scss',
 })

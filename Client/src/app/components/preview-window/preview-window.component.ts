@@ -1,9 +1,10 @@
 import {Component, computed, inject, input, output} from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
+import { LucideDownload, LucideX } from '@lucide/angular';
 
 @Component({
   selector: 'app-preview-window',
-  imports: [],
+  imports: [LucideDownload, LucideX],
   templateUrl: './preview-window.component.html',
   styleUrl: './preview-window.component.scss',
 })

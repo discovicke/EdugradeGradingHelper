@@ -1,7 +1,8 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, computed, inject, input, signal } from '@angular/core';
-import { getIcon, IMAGE_EXTENSIONS, TEXT_EXTENSIONS } from './icon.constants';
+import { IMAGE_EXTENSIONS, TEXT_EXTENSIONS } from './icon.constants';
 import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
 import { EditButtonComponent } from '../edit-button/edit-button.component';
+import { LucideFile, LucideFileImage, LucideFileText, LucideFolder, LucideListChecks, LucideMessageSquare } from '@lucide/angular';
 import { ChecklistInstance } from '../../models/checklist-instance-models';
 import { StatusMarkerComponent } from '../checklist/status-marker/status-marker.component';
 
@@ -25,7 +26,7 @@ export interface CardItem {
 
 @Component({
   selector: 'app-card',
-  imports: [PreviewDatePipe, EditButtonComponent, StatusMarkerComponent],
+  imports: [PreviewDatePipe, EditButtonComponent, StatusMarkerComponent, LucideFile, LucideFileImage, LucideFileText, LucideFolder, LucideListChecks, LucideMessageSquare],
   templateUrl: './card.component.html',
   styleUrl: './card.component.scss',
 })
@@ -35,9 +36,6 @@ export class Card implements AfterViewInit, OnDestroy {
   private resizeObserver?: ResizeObserver;
 
   item = input.required<CardItem>();
-  icon = computed(() =>
-    getIcon(this.item().type, this.item().extension)
-  );
 
   isFolder = computed(() => this.item().type === 'folder');
   isFile = computed(() => this.item().type === 'file');
@@ -54,6 +52,7 @@ export class Card implements AfterViewInit, OnDestroy {
    });
 
   title = computed(() => this.item().title);
+  logDisplayTitle = computed(() => this.getLogDisplayTitle(this.title(), this.extension()));
   description = computed(() => this.item().description);
   checklistInstance = computed(() => this.item().checklistInstance);
   isCompleted = computed(() => this.item().isCompleted);
@@ -117,6 +116,14 @@ export class Card implements AfterViewInit, OnDestroy {
       end: value.slice(-tailLength),
       isTruncated: true,
     };
+  }
+
+  private getLogDisplayTitle(value: string, extension: string) {
+    if (extension.toLowerCase() !== 'log') {
+      return value;
+    }
+
+    return value.replace(/\.log$/i, '');
   }
 }
 

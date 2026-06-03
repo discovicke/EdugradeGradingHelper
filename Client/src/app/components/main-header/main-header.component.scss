@@ -35,8 +35,6 @@
 .quickaction-btn {
   width: 42px;
   height: 42px;
-  font-size: 1.6rem;
-  line-height: 1;
 }
 
 .archive-btn {
@@ -234,8 +232,6 @@
 }
 
 .expand-btn {
-  color: #ffffff;
-  font-size: 0.85rem;
   flex: 0 0 auto;
 }
 
@@ -281,7 +277,7 @@
     overflow-wrap: anywhere;
     transition: background-color 0.15s ease;
 
-    img {
+    svg {
       width: 16px;
       height: 16px;
       flex: 0 0 auto;

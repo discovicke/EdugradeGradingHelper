@@ -2,10 +2,11 @@ import { Component, inject, signal } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { CardItem } from '../card/card.component';
+import { LucideCamera } from '@lucide/angular';
 
 @Component({
   selector: 'app-take-photo',
-  imports: [],
+  imports: [LucideCamera],
   templateUrl: './take-photo.component.html',
   styleUrl: './take-photo.component.scss',
 })

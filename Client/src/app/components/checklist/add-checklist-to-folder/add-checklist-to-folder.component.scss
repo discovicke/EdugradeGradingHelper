@@ -11,6 +11,12 @@
   width: 100%;
 }
 
+.show-checklist-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 /* Backdrop – mörk overlay bakom modalen */
 .modal-backdrop {
   position: fixed;
@@ -158,22 +164,15 @@
   }
 
   &:hover .icon-dots {
-    background-color: #004ac6;
+    color: #004ac6;
   }
 }
 
 .icon-dots {
-  display: inline-block;
+  display: inline-flex;
   width: 18px;
   height: 18px;
-  background-color: var(--cl-text-muted);
-
-  mask-image: url('/assets/icons/dots.svg');
-  -webkit-mask-image: url('/assets/icons/dots.svg');
-
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
+  color: #5f6475;
 }
 
 .dropdown-menu {
