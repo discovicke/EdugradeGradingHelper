@@ -1,10 +1,10 @@
 import {
   LucideArrowLeft,
   LucideChevronDown,
-  LucideDownload,
   LucideFolder,
   LucideHouse,
-  LucideNotebookText
+  LucideNotebookText,
+  LucideHardDriveDownload,
 } from '@lucide/angular';
 import { Component, inject, input, output, signal } from '@angular/core';
 import { PreviewStateService } from '../../services/preview-state.service';
@@ -17,7 +17,7 @@ export interface HeaderSiblingFolder {
 
 @Component({
   selector: 'app-main-header',
-  imports: [LucideArrowLeft, LucideNotebookText, LucideChevronDown, LucideDownload, LucideFolder, LucideHouse],
+  imports: [LucideArrowLeft, LucideNotebookText, LucideChevronDown, LucideFolder, LucideHouse, LucideHardDriveDownload],
   templateUrl: './main-header.component.html',
   styleUrl: './main-header.component.scss',
 })

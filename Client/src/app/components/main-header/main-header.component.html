@@ -10,17 +10,17 @@
         type="button"
         (click)="rootClicked.emit()"
       >
-        <svg lucideHouse [size]="16" [strokeWidth]="2"></svg>
-        Start
+        <svg lucideHouse [size]="18" [strokeWidth]="2"></svg>
+        <span class="start-label">Start</span>
       </button>
 
       @if (previewState.isSummaryVisible()) {
       }
 
       @if (currentPathLabel() !== 'Start') {
-        <span class="sep">/</span>
-
         <span class="breadcrumb-collapsible">
+          <span class="sep">/</span>
+
           @if (showCollapsedPathMarker()) {
             <span class="trail">…</span>
             <span class="sep">/</span>
@@ -86,7 +86,7 @@
         <span class="archive-progress">...</span>
       }
     } @else {
-      <svg class="archive-icon" lucideDownload [size]="18" [strokeWidth]="2"></svg>
+      <svg class="archive-icon" lucideHardDriveDownload [size]="18" [strokeWidth]="2"></svg>
       <span class="archive-label">Ladda ner zip</span>
     }
   </button>

@@ -17,14 +17,28 @@
   width: 36px;
   height: 36px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 6px;
   color: inherit;
   background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  border: 1px solid transparent;
+  transition: background-color 0.15s ease;
+
+  &:hover:enabled {
+    background: rgb(255 255 255 / 10%);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 35%);
+    background: rgb(255 255 255 / 10%);
+  }
+
+  &:active:enabled {
+    background: rgb(255 255 255 / 18%);
+  }
 
   &:disabled {
     opacity: 0.45;
@@ -160,21 +174,20 @@
   flex-wrap: nowrap;
   gap: 2px;
   white-space: nowrap;
-  overflow: hidden;
 }
 
 .breadcrumb-main {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   overflow: hidden;
 }
 
 .breadcrumb-collapsible {
   display: flex;
   align-items: center;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
   overflow: hidden;
   flex: 0 1 auto;
@@ -198,13 +211,13 @@
   flex: 0 0 auto;
   gap: 4px;
   min-width: 0;
-  height: 32px;
-  padding: 0 8px;
+  height: 36px;
+  padding: 0 10px;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: var(--qa-on-primary);
-  font-size: 0.82rem;
+  font-size: 0.92rem;
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
@@ -228,20 +241,29 @@
 
 .start-link {
   @extend .header-btn;
+
+  .start-label {
+    display: none;
+  }
+}
+
+@media (min-width: 1100px) {
+  .start-link .start-label {
+    display: inline;
+  }
 }
 
 .sep {
   flex: 0 0 auto;
   color: rgb(195 198 215 / 70%);
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 400;
   line-height: 1;
-  padding: 0 1px;
 }
 
 .trail {
   color: rgb(195 198 215 / 90%);
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 500;
   line-height: 1.2;
 }
@@ -252,7 +274,7 @@
   border: none;
   background: none;
   color: rgb(195 198 215 / 90%);
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
   padding: 0 2px;
@@ -305,7 +327,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-weight: 700;
-    font-size: 0.82rem;
+    font-size: 0.92rem;
     line-height: 1;
   }
 }
@@ -349,7 +371,7 @@
     text-align: left;
     padding: 10px 12px;
     background: transparent;
-    color: var(--qa-on-primary);
+    color: var(--qa-on-background);
     cursor: pointer;
     white-space: normal;
     word-break: break-word;
