@@ -58,7 +58,7 @@ export class SummaryComponent {
       this.folderChain.set(
         sorted.map(file => ({
           folderId: file.parentId ?? 0,
-          folderName: file.parentName ?? 'Mapp ${file.parentId}',
+          folderName: file.parentName ?? `Mapp ${file.parentName}`,
           files: [this.mapToCardItem(file)],
           latestFileDate: new Date(file.createdAt).getTime(),
         }))

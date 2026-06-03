@@ -195,7 +195,7 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                     )
                     .OrderBy(i => i.ParentId)
                     .ThenBy(i => i.Name)
-                    .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath))
+                    .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath, i.Parent != null ? i.Parent.Name : null))
                     .ToListAsync(token);
             }
         );
@@ -242,7 +242,6 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                     throw new KeyNotFoundException("Filen hittades inte.");
 
                 item.Name = request.Name;
-                item.ParentId = request.ParentId;
                 await dbContext.SaveChangesAsync(token);
 
                 return new FileResponse(
