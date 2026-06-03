@@ -1,10 +1,11 @@
 import { Component, inject, input, signal, effect } from '@angular/core';
-import { ApiService, ServerFile } from '../../services/api.service';
+import { ApiService, Folder, ServerFile } from '../../services/api.service';
 import { Card, CardItem } from '../card/card.component';
 import { CommonModule } from '@angular/common';
 import { output } from '@angular/core';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { ChecklistInstanceService } from '../../services/checklist-instance.service';
+import { ChecklistInstance } from '../../models/checklist-instance-models';
 
 export interface FolderWithFiles {
   folderName: string;
@@ -31,6 +32,8 @@ export class SummaryComponent {
   private checklistService = inject(ChecklistInstanceService);
 
   parentPathLabel = this.previewState.parentPathLabel;
+
+  folderChecklists = new Map<Folder, ChecklistInstance[]>();
 
   folderStack = input<Array<{ id: number; name: string }>>([]);
   folderId = input<number | null>(null);
@@ -100,7 +103,7 @@ export class SummaryComponent {
 
   //Hämtar checklistinstanser för aktuell mapp.
   async getChecklistInstancesForFolder(folderId: number) {
-    if(!folderId) return [];
+    if (!folderId) return [];
     const checklistInstances = await this.checklistService.getChecklistInstances();
     return checklistInstances.filter(instance => instance.folderId === folderId);
   }
