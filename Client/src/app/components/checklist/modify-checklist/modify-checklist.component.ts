@@ -14,7 +14,6 @@ import { ToastService } from '../../../services/toast.service';
   styleUrl: './modify-checklist.component.scss',
 })
 export class ModifyChecklistComponent {
-  errorMessage = signal<string | null>(null);
   service = inject(ChecklistService);
   router = inject(Router);
   toastService = inject(ToastService);
@@ -111,7 +110,6 @@ export class ModifyChecklistComponent {
 
     if (!name) return;
 
-    try {
     const request: CreateChecklistRequest = {
       name,
       items: this.newChecklistItems(),
@@ -122,23 +120,15 @@ export class ModifyChecklistComponent {
       this.toastService.success(`Mallen "${name}" har skapats.`);
       this.newChecklistItems.set([]);
       await this.continueAfterSave();
-    } catch (error) {
-      console.error('Kunde inte skapa checklistan', error);
-      this.toastService.error('Kunde inte skapa mallen.');
+    } catch (error: any) {
+      console.error('Kunde inte skapa checklist-mall:', error);
+
+      if (error.status === 409) {
+        this.toastService.error(`En checklista med namnet "${name}" finns redan.`);
+      } else {
+        this.toastService.error('Kunde inte skapa mallen.');
+      }
     }
-    await this.service.createChecklist(request);
-
-    this.newChecklistItems.set([]);
-    await this.continueAfterSave();
-  } catch (error:any) {
-    console.error('Kunde inte skapa checklist-mall:', error);
-
-     if (error.status === 409) {
-       this.errorMessage.set(`En checklista med namnet "${name}" finns redan.`);
-     } else {
-       this.errorMessage.set('Ett oväntat fel uppstod vid sparande.');
-     }
-   }
   }
 
   async continueAfterSave() {

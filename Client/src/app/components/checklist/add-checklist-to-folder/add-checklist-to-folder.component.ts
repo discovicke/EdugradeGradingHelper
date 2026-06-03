@@ -111,35 +111,27 @@ export class AddChecklistToFolderComponent implements OnInit {
     this.isSubmitting.set(true);
 
     try {
-    const instance: CreateChecklistInstanceRequest = {
-      checklistId: checklist.id,
-      folderId: currentFolderId,
-    };
+      const instance: CreateChecklistInstanceRequest = {
+        checklistId: checklist.id,
+        folderId: currentFolderId,
+      };
       await this.checklistInstanceService.createChecklistInstance(instance);
       this.toastService.success(`Checklistan "${checklist.name}" har lagts till i mappen.`);
       this.closeModal();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Kunde inte länka checklistan till mappen', error);
-      this.toastService.error('Kunde inte lägga till checklistan.');
+
+      if (error.status === 409) {
+        this.toastService.error('Denna checklista finns redan i mappen.');
+      } else if (error.status === 400) {
+        this.toastService.error('Ogiltig begäran. Kontrollera att allt är rätt ifyllt.');
+      } else {
+        this.toastService.error('Kunde inte lägga till checklistan.');
+      }
     } finally {
       this.isSubmitting.set(false);
     }
   }
-    } catch (error:any) {
-
-    console.error('Kunde inte länka checklistan till mappen', error);
-
-       if (error.status === 409) {
-         this.errorMessage.set('Denna checklista finns redan i mappen.');
-       } else if (error.status === 400) {
-         this.errorMessage.set('Ogiltig begäran. Kontrollera att allt är rätt ifyllt.');
-       } else {
-         this.errorMessage.set('Ett oväntat fel uppstod. Försök igen senare.');
-       }
-     } finally {
-       this.isSubmitting.set(false);
-     }
-   }
 
   openCreateTemplate() {
     this.closeModal();

@@ -113,7 +113,6 @@
     [isLoading]="isLoadingPreview()"
     [previewUrl]="previewUrl()"
     [previewText]="previewText()"
-    [errorMessage]="previewError()"
     [canPreview]="canPreviewCurrentFile()"
     (close)="closePreview()"
     (download)="downloadPreviewFile()"
@@ -136,9 +135,6 @@
         (input)="newFolderName.set(folderNameInput.value)"
         (keyup.enter)="submitCreateFolder()"
       />
-      @if (createFolderErrorMessage()) {
-        <p class="action-feedback action-feedback--error">{{ createFolderErrorMessage() }}</p>
-      }
       <div class="create-folder-dialog-actions">
         <button type="button" class="primary" (click)="submitCreateFolder()">Skapa</button>
       </div>
