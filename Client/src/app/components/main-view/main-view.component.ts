@@ -479,7 +479,6 @@ export class MainViewComponent {
     try {
       const createdFolder = await this.apiService.createFolder(trimmedName, this.previewState.selectedFolderId());
       this.previewState.addFolderCard(this.mapFolderToCard(createdFolder));
-      this.toastService.success(`Mappen "${trimmedName}" har skapats.`);
       this.closeCreateFolderDialog();
     } catch (error) {
       console.error('Kunde inte skapa mappen', error);
@@ -527,12 +526,12 @@ export class MainViewComponent {
 
       // Simulerad progress för att visa att komponenten fungerar
       this.toastService.updateUploadProgress(toastId, 30);
-      
+
       await this.apiService.uploadFile(fileToUpload, this.previewState.selectedFolderId());
-      
+
       this.toastService.updateUploadProgress(toastId, 100);
       await this.loadFolderContext(this.previewState.selectedFolderId());
-      
+
       this.toastService.finishUpload(toastId, true);
     } catch (error) {
       console.error('Kunde inte ladda upp filen', error);
