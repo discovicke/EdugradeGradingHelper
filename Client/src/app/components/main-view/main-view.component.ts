@@ -21,7 +21,6 @@ import { SummaryComponent } from '../summary/summary.component';
 import { AddCardComponent } from '../add-card/add-card.component';
 import { PreviewWindowComponent } from '../preview-window/preview-window.component';
 import { DeleteButtonComponent } from '../checklist/delete-button/delete-button.component';
-import { UploadQueueComponent } from '../upload-queue/upload-queue.component';
 import fuzzysort from 'fuzzysort';
 import heic2any from 'heic2any';
 import { LucideX } from '@lucide/angular';
@@ -41,8 +40,6 @@ import { UploadQueueService } from '../../services/upload-queue.service';
     PreviewWindowComponent,
     AddChecklistToFolderComponent,
     AddCardComponent,
-    ModifyChecklistComponent,
-    UploadQueueComponent,
     ModifyChecklistComponent,
     DeleteButtonComponent,
     SummaryComponent,
