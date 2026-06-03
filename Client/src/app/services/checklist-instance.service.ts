@@ -58,11 +58,10 @@ export class ChecklistInstanceService {
 
     await firstValueFrom(this.http.delete(`/api/checklist-instances/${id}`));
 
-    await this.getChecklistInstances();
+    await this.getChecklistInstances(folderId);
   }
 
-  async getChecklistInstances(): Promise<ChecklistInstance[]> {
-    const folderId = this.folderState.currentFolderId();
+  async getChecklistInstances(folderId: number): Promise<ChecklistInstance[]> {
     if (!folderId) return [];
     const response = await firstValueFrom(
       this.http.get<ChecklistInstanceResponse[]>(`/api/checklist-instances`, {

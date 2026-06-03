@@ -34,7 +34,7 @@ export class SummaryComponent {
   parentPathLabel = this.previewState.parentPathLabel;
 
   // folderChecklists = signal<Map<number, ChecklistInstance[]>>(new Map());
-  folderChecklists = new Map<Folder, CardItem[]>();
+  folderChecklistsArray = signal<Array<{folder: Folder, items: CardItem[]}>>([]);
 
   folderStack = input<Array<{ id: number; name: string }>>([]);
   folderId = input<number | null>(null);
@@ -49,8 +49,7 @@ export class SummaryComponent {
       const label = this.folderStack().at(-1)?.name ?? 'Root';
       this.previewState.setParentPathLabel(label);
 
-      void this.loadChain();
-      void this.buildFolderChecklistMap(id);
+      this.loadChainAndChecklistsAsync(id);
     })
   }
   // Bygger och sorterar mappkedjan baserat på senaste filen i varje mapp, och uppdaterar sedan state när man navigerar
@@ -68,8 +67,8 @@ export class SummaryComponent {
           latestFileDate: new Date(file.createdAt).getTime(),
         }))
       );
-    } finally {
-      this.isLoading.set(false);
+    } catch (error) {
+      console.error('Error loading folder chain:', error);
     }
   }
   private mapToCardItem(file: | ServerFile): CardItem {
@@ -80,19 +79,30 @@ export class SummaryComponent {
       type: 'file',
       extension: file.name.split('.').pop()?.toLowerCase() ?? 'file',
       createdAt: file.createdAt,
-
-
     }
   }
   closeSummary() {
     this.previewState.toggleSummary(false);
   }
 
+  private async loadChainAndChecklistsAsync(folderId: number): Promise<void> {
+    this.isLoading.set(true);
+    try {
+      await Promise.all([
+        this.loadChain(),
+        this.buildFolderChecklistMap(folderId)
+      ]);
+    } finally {
+      this.isLoading.set(false);
+    }
+  } 
+
   //Skapa en tom dictionary för mappning av mapp-id till checklisteinstanser.
-  async buildFolderChecklistMap(folderId: number) {
+  /* async buildFolderChecklistMap(folderId: number) {
 
     const children = await this.getFolderChildrenForCurrentFolder(folderId);
     const currentFolder = await this.apiService.getFolderById(folderId);
+    const newMap = new Map<Folder, CardItem[]>();
 
     const folders: Folder[] = [
       currentFolder, ...children,
@@ -111,13 +121,26 @@ export class SummaryComponent {
       });
       this.folderChecklists.set(folder, cardItems);
     }
+  } */
+
+  async buildFolderChecklistMap(folderId: number) {
+    const allFolders = await this.getAllFoldersRecursively(folderId);
+
+    const result: Array<{ folder: Folder; items: CardItem[] }> = [];
+
+    for (const folder of allFolders) {
+      const checklistInstances = await this.getChecklistInstancesForFolder(folder.id);
+      
+      const cardItems = checklistInstances?.length 
+        ? checklistInstances.map(instance => this.mapChecklistInstanceToCard(instance))
+        : [];
+      result.push({ folder, items: cardItems });
+    }
+
+    this.folderChecklistsArray.set(result);
   }
-  //TODO: Metod som lägger ihop aktuell mapp-id + alla barnmappars-id och mappar dessa mot alla checkliste-
-  //instanser som varje mapp har. Ska returnera en dictionary där varje mapp-id är en nyckel och värdet är en array av checklisteinstanser som tillhör den mappen. 
-  //uppdatera den tomma dictionaryn med denna data.
 
   //Hämtar barnmappar för aktuell mapp.
-
   async getFolderChildrenForCurrentFolder(folderId: number) {
     if (folderId === null) return [];
 
@@ -128,9 +151,23 @@ export class SummaryComponent {
   //Hämtar checklistinstanser för aktuell mapp.
   async getChecklistInstancesForFolder(folderId: number) {
     if (!folderId) return [];
-    const checklistInstances = await this.checklistService.getChecklistInstances();
+    const checklistInstances = await this.checklistService.getChecklistInstances(folderId);
     return checklistInstances.filter(instance => instance.folderId === folderId);
   }
+
+  private async getAllFoldersRecursively(folderId: number): Promise<Folder[]> {
+  const currentFolder = await this.apiService.getFolderById(folderId);
+  const directChildren = await this.apiService.getFolderChildren(folderId);
+  
+  let allFolders: Folder[] = [currentFolder];
+
+  for (const child of directChildren) {
+    const descendantFolders = await this.getAllFoldersRecursively(child.id);
+    allFolders = allFolders.concat(descendantFolders);
+  }
+
+  return allFolders;
+}
 
   private mapChecklistInstanceToCard(checklistInstance: ChecklistInstance): CardItem {
     return {
