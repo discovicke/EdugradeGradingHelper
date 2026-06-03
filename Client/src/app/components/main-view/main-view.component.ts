@@ -16,6 +16,7 @@ import { FolderStateService } from '../../services/folder-state.service';
 import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-header.component';
 import { AddCardComponent } from '../add-card/add-card.component';
 import { PreviewWindowComponent } from '../preview-window/preview-window.component';
+import { UploadQueueComponent } from '../upload-queue/upload-queue.component';
 import fuzzysort from 'fuzzysort';
 import heic2any from 'heic2any';
 
@@ -31,7 +32,8 @@ import heic2any from 'heic2any';
     PreviewWindowComponent,
     AddChecklistToFolderComponent,
     AddCardComponent,
-    ModifyChecklistComponent
+    ModifyChecklistComponent,
+    UploadQueueComponent,
   ],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
