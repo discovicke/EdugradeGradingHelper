@@ -11,14 +11,14 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
     : IFileService
 {
     /// <summary>
-    /// Skapar en ny fil. Om <c>ConflictResolution</c> är angivet och en fil med samma namn
-    /// redan finns i målmappen, hanteras konflikten enligt vald strategi:
+    /// Skapar en ny fil. Om en fil med samma namn redan finns i målmappen måste
+    /// <c>ConflictResolution</c> anges för att hantera konflikten:
     /// <list type="bullet">
     ///   <item><description><b>Overwrite</b> – Ersätter befintlig fils innehåll på disk och uppdaterar DB-posten.</description></item>
     ///   <item><description><b>AutoRename</b> – Ger den nya filen ett unikt namn (t.ex. "fil (1).pdf") och skapar en ny post.</description></item>
     ///   <item><description><b>ManualRename</b> – Kastar <see cref="InvalidOperationException"/> eftersom namnet måste vara unikt.</description></item>
     /// </list>
-    /// Om ingen konflikt finns, eller om <c>ConflictResolution</c> är null, sparas filen normalt.
+    /// Om <c>ConflictResolution</c> är null och en namnkonflikt finns, kastas <see cref="InvalidOperationException"/>.
     /// </summary>
     public Task<FileResponse> CreateFileAsync(CreateFileRequest request, IFormFile fileData)
     {
@@ -29,26 +29,30 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                 if (fileData is null)
                     throw new ArgumentException("Fildata saknas.");
 
-                if (request.ConflictResolution is not null)
-                {
-                    var existingFile = await dbContext.Items.FirstOrDefaultAsync(
-                        i => i.ParentId == request.ParentId
-                            && i.Name.ToLower() == request.Name.ToLower()
-                            && i.IsFile,
-                        token
-                    );
+                var existingFile = await dbContext.Items.FirstOrDefaultAsync(
+                    i => i.ParentId == request.ParentId
+                        && i.Name.ToLower() == request.Name.ToLower()
+                        && i.IsFile,
+                    token
+                );
 
-                    if (existingFile is not null)
+                if (existingFile is not null)
+                {
+                    if (request.ConflictResolution is null)
                     {
-                        return request.ConflictResolution switch
-                        {
-                            ConflictEnum.Overwrite => await conflictResolver.OverwriteOnCreateAsync(existingFile, request, fileData, token),
-                            ConflictEnum.AutoRename => await conflictResolver.AutoRenameOnCreateAsync(request, fileData, token),
-                            ConflictEnum.ManualRename => throw new InvalidOperationException(
-                                $"En fil med namnet '{request.Name}' finns redan. ManualRename kräver ett unikt filnamn."),
-                            _ => throw new InvalidOperationException("Ogiltig konfliktlösning.")
-                        };
+                        throw new InvalidOperationException(
+                            $"En fil med namnet '{request.Name}' finns redan i denna mapp. " +
+                            $"Skicka med conflictResolution för att hantera konflikten.");
                     }
+
+                    return request.ConflictResolution switch
+                    {
+                        ConflictEnum.Overwrite => await conflictResolver.OverwriteOnCreateAsync(existingFile, request, fileData, token),
+                        ConflictEnum.AutoRename => await conflictResolver.AutoRenameOnCreateAsync(request, fileData, token),
+                        ConflictEnum.ManualRename => throw new InvalidOperationException(
+                            $"En fil med namnet '{request.Name}' finns redan. ManualRename kräver ett unikt filnamn."),
+                        _ => throw new InvalidOperationException("Ogiltig konfliktlösning.")
+                    };
                 }
 
                 return await conflictResolver.SaveNewFileAsync(request.Name, request.ParentId, fileData, token);
@@ -225,14 +229,14 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
     }
 
     /// <summary>
-    /// Uppdaterar en fil baserat på dess ID. Om <c>ConflictResolution</c> är angivet och det nya namnet
-    /// krockar med en befintlig fil i samma mapp, hanteras konflikten enligt vald strategi:
+    /// Uppdaterar en fil baserat på dess ID. Om det nya namnet krockar med en befintlig fil
+    /// i samma mapp måste <c>ConflictResolution</c> anges för att hantera konflikten:
     /// <list type="bullet">
     ///   <item><description><b>Overwrite</b> – Kopierar källfilens innehåll till den konflikterande filen, tar bort källfilen (DB + disk).</description></item>
     ///   <item><description><b>AutoRename</b> – Ger filen ett unikt namn automatiskt (t.ex. "fil (1).pdf").</description></item>
     ///   <item><description><b>ManualRename</b> – Kastar <see cref="InvalidOperationException"/> eftersom namnet måste vara unikt.</description></item>
     /// </list>
-    /// Om ingen konflikt finns, eller om <c>ConflictResolution</c> är null, uppdateras filen normalt.
+    /// Om <c>ConflictResolution</c> är null och en namnkonflikt finns, kastas <see cref="InvalidOperationException"/>.
     /// </summary>
     public Task<FileResponse?> UpdateFileAsync(UpdateFileRequest request)
     {
@@ -246,30 +250,34 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                 if (item is null)
                     throw new KeyNotFoundException("Filen hittades inte.");
 
-                if (request.ConflictResolution is not null)
+                var targetParentId = request.ParentId ?? item.ParentId;
+                var targetName = request.Name;
+
+                var conflictingFile = await dbContext.Items.FirstOrDefaultAsync(
+                    i => i.ParentId == targetParentId
+                        && i.Name.ToLower() == targetName.ToLower()
+                        && i.IsFile
+                        && i.Id != item.Id,
+                    token
+                );
+
+                if (conflictingFile is not null)
                 {
-                    var targetParentId = request.ParentId ?? item.ParentId;
-                    var targetName = request.Name;
-
-                    var conflictingFile = await dbContext.Items.FirstOrDefaultAsync(
-                        i => i.ParentId == targetParentId
-                            && i.Name.ToLower() == targetName.ToLower()
-                            && i.IsFile
-                            && i.Id != item.Id,
-                        token
-                    );
-
-                    if (conflictingFile is not null)
+                    if (request.ConflictResolution is null)
                     {
-                        return request.ConflictResolution switch
-                        {
-                            ConflictEnum.Overwrite => await conflictResolver.OverwriteOnUpdateAsync(item, conflictingFile, targetName, token),
-                            ConflictEnum.AutoRename => await conflictResolver.AutoRenameOnUpdateAsync(item, request, token),
-                            ConflictEnum.ManualRename => throw new InvalidOperationException(
-                                $"En fil med namnet '{targetName}' finns redan. ManualRename kräver ett unikt filnamn."),
-                            _ => throw new InvalidOperationException("Ogiltig konfliktlösning.")
-                        };
+                        throw new InvalidOperationException(
+                            $"En fil med namnet '{targetName}' finns redan. " +
+                            $"Skicka med conflictResolution för att hantera konflikten.");
                     }
+
+                    return request.ConflictResolution switch
+                    {
+                        ConflictEnum.Overwrite => await conflictResolver.OverwriteOnUpdateAsync(item, conflictingFile, targetName, token),
+                        ConflictEnum.AutoRename => await conflictResolver.AutoRenameOnUpdateAsync(item, request, token),
+                        ConflictEnum.ManualRename => throw new InvalidOperationException(
+                            $"En fil med namnet '{targetName}' finns redan. ManualRename kräver ett unikt filnamn."),
+                        _ => throw new InvalidOperationException("Ogiltig konfliktlösning.")
+                    };
                 }
 
                 item.Name = request.Name;
@@ -334,6 +342,26 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                     .FirstOrDefaultAsync(token);
                 if (item is null)
                     throw new KeyNotFoundException("Filen hittades inte.");
+
+                if (!string.Equals(item.Name, request.Name, StringComparison.OrdinalIgnoreCase)
+                    || item.ParentId != request.ParentId)
+                {
+                    var targetParentId = request.ParentId ?? item.ParentId;
+                    var conflictingFile = await dbContext.Items.FirstOrDefaultAsync(
+                        i => i.ParentId == targetParentId
+                            && i.Name.ToLower() == request.Name.ToLower()
+                            && i.IsFile
+                            && i.Id != item.Id,
+                        token
+                    );
+
+                    if (conflictingFile is not null)
+                    {
+                        throw new InvalidOperationException(
+                            $"En fil med namnet '{request.Name}' finns redan. " +
+                            $"Skicka med conflictResolution för att hantera konflikten.");
+                    }
+                }
 
                 return await conflictResolver.OverwriteFileByIdAsync(item, request.Name, request.ParentId, fileData, token);
             }
