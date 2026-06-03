@@ -10,6 +10,7 @@ public interface IFileService
     Task<List<FileResponse>> GetRelevantFilesForFolderAsync(long folderId);
     Task<List<FileResponse>> GetAllFilesAsync();
     Task<FileResponse?> UpdateFileAsync(UpdateFileRequest request);
+    Task<FileResponse?> UpdateFileWithContentAsync(UpdateFileRequest request, IFormFile? fileData);
     Task<bool> DeleteFileAsync(long id);
     Task<List<FileResponse>> GetSearchScopeFilesAsync(long? folderId);
 }
