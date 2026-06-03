@@ -24,7 +24,7 @@
   .dashboard-hero {
     margin-bottom: 0.75rem;
     padding: 1rem;
-    background: linear-gradient(135deg, var(--qa-primary) 0%, var(--cl-dashboard-hero-end) 100%);
+    background: linear-gradient(135deg, var(--qa-primary-dark, var(--qa-primary)) 0%, var(--cl-dashboard-hero-end) 100%);
     border-radius: 8px;
     color: white;
     box-shadow: 0 2px 8px rgba(0, 74, 198, 0.1);
