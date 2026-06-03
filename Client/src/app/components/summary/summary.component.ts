@@ -4,6 +4,7 @@ import { Card, CardItem } from '../card/card.component';
 import { CommonModule } from '@angular/common';
 import { output } from '@angular/core';
 import { PreviewStateService } from '../../services/preview-state.service';
+import { ChecklistInstanceService } from '../../services/checklist-instance.service';
 
 export interface FolderWithFiles {
   folderName: string;
@@ -11,8 +12,6 @@ export interface FolderWithFiles {
   files: CardItem[];
   latestFileDate: number;
 }
-
-
 
 @Component({
   selector: 'app-summary',
@@ -29,6 +28,7 @@ export class SummaryComponent {
   }
   private apiService = inject(ApiService);
   previewState = inject(PreviewStateService);
+  private checklistService = inject(ChecklistInstanceService);
 
   parentPathLabel = this.previewState.parentPathLabel;
 
@@ -82,5 +82,29 @@ export class SummaryComponent {
   closeSummary() {
     this.previewState.toggleSummary(false);
   }
+
+  //Skapa en tom dictionary för mappning av mapp-id till checklisteinstanser.
+
+  //TODO: Metod som lägger ihop aktuell mapp-id + alla barnmappars-id och mappar dessa mot alla checkliste-
+  //instanser som varje mapp har. Ska returnera en dictionary där varje mapp-id är en nyckel och värdet är en array av checklisteinstanser som tillhör den mappen. 
+  //uppdatera den tomma dictionaryn med denna data.
+
+  //Hämtar barnmappar för aktuell mapp.
+  async getFolderChildrenForCurrentFolder() {
+    const folderId = this.folderId();
+    if (folderId === null) return [];
+
+    const children = await this.apiService.getFolderChildren(folderId);
+    return children;
+  }
+
+  //Hämtar checklistinstanser för aktuell mapp.
+  async getChecklistInstancesForFolder(folderId: number) {
+    if(!folderId) return [];
+    const checklistInstances = await this.checklistService.getChecklistInstances();
+    return checklistInstances.filter(instance => instance.folderId === folderId);
+  }
+
+
 
 }
