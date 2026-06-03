@@ -26,6 +26,11 @@ public class AppDbContext : DbContext
                 .WithMany(e => e.Children)
                 .HasForeignKey(e => e.ParentId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            entity
+                .HasIndex(e => new { e.Name, e.ParentId, e.IsFile })
+                .IsUnique()
+                .HasFilter("[IsFile] = 1");
         });
 
         // Instance → Folder (Item)

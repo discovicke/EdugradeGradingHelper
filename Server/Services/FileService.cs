@@ -29,9 +29,10 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                 if (fileData is null)
                     throw new ArgumentException("Fildata saknas.");
 
+                string normalizedName = request.Name.ToUpper();
                 var existingFile = await dbContext.Items.FirstOrDefaultAsync(
                     i => i.ParentId == request.ParentId
-                        && i.Name.ToLower() == request.Name.ToLower()
+                        && i.Name.ToUpper() == normalizedName
                         && i.IsFile,
                     token
                 );
@@ -252,10 +253,11 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
 
                 var targetParentId = request.ParentId ?? item.ParentId;
                 var targetName = request.Name;
+                string targetNormalized = targetName.ToUpper();
 
                 var conflictingFile = await dbContext.Items.FirstOrDefaultAsync(
                     i => i.ParentId == targetParentId
-                        && i.Name.ToLower() == targetName.ToLower()
+                        && i.Name.ToUpper() == targetNormalized
                         && i.IsFile
                         && i.Id != item.Id,
                     token
@@ -349,7 +351,7 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                     var targetParentId = request.ParentId ?? item.ParentId;
                     var conflictingFile = await dbContext.Items.FirstOrDefaultAsync(
                         i => i.ParentId == targetParentId
-                            && i.Name.ToLower() == request.Name.ToLower()
+                            && i.Name.ToUpper() == request.Name.ToUpper()
                             && i.IsFile
                             && i.Id != item.Id,
                         token

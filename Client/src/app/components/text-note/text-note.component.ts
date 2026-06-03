@@ -3,6 +3,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { ApiService } from '../../services/api.service';
+import { ConflictEnum } from '../../models/conflict-enum.models';
 
 
 export interface FolderNote {
@@ -52,7 +53,11 @@ export class TextNoteComponent {
     const blob = new Blob([name], { type: 'text/plain' });
     const file = new File([blob], `${name}.log`, { type: 'text/plain' });
 
-    await this.apiService.uploadFile(file, parentId);
+    try {
+      await this.apiService.uploadFile(file, parentId, ConflictEnum.Overwrite);
+    } catch {
+      await this.apiService.uploadFile(file, parentId);
+    }
 
     this.previewState.addQuickLogFile(this.currentNote.trim());
     this.currentNote = '';
