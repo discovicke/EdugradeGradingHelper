@@ -68,17 +68,18 @@
                   @if(isLoading()){
                     <p>Laddar...</p>
                   } @else {
+                    <div class="checklist-container">
                     @for (entry of folderChecklistsArray(); track entry.folder.id) {
                         <h4>{{ entry.folder.name }}</h4>
                         @for (item of entry.items; track item.id) {
                             <app-card [item]="item"></app-card>
                         } @empty {
-                            
+
                         }
                     } @empty {
                         <p class="no-files">Inga checklistor i dessa mappar</p>
                     }
-                   
+                   </div>
                   }
              </div>
          </div>
