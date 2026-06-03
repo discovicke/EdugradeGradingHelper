@@ -19,10 +19,12 @@ export class FileConflictModalComponent {
   ConflictEnum = ConflictEnum;
   manualName = signal('');
   showManualInput = signal(false);
+  manualNameError = signal('');
 
   constructor() {
     effect(() => {
       this.manualName.set(this.fileName());
+      this.manualNameError.set('');
     }, { allowSignalWrites: true });
   }
 
@@ -36,10 +38,16 @@ export class FileConflictModalComponent {
 
   onManualRename() {
     this.showManualInput.set(true);
+    this.manualNameError.set('');
   }
 
   confirmManualRename() {
     const newName = this.manualName().trim();
+    if (newName === this.fileName()) {
+      this.manualNameError.set('Du måste välja ett annat namn än det ursprungliga.');
+      return;
+    }
+    this.manualNameError.set('');
     if (newName) {
       this.resolve.emit({ action: ConflictEnum.ManualRename, newName });
     }

@@ -509,21 +509,19 @@ export class MainViewComponent {
     input.value = '';
   }
 
-  async uploadFile(file: File, newName?: string) {
+  async uploadFile(file: File, newName?: string, conflictResolution?: ConflictEnum) {
     this.isUploading.set(true);
     const toastId = this.toastService.startUpload(newName || file.name);
 
     try {
       let fileToUpload = file;
       if (newName) {
-        // Skapa ett nytt File-objekt med det nya namnet
         fileToUpload = new File([file], newName, { type: file.type });
       }
 
-      // Simulerad progress för att visa att komponenten fungerar
       this.toastService.updateUploadProgress(toastId, 30);
 
-      await this.apiService.uploadFile(fileToUpload, this.previewState.selectedFolderId());
+      await this.apiService.uploadFile(fileToUpload, this.previewState.selectedFolderId(), conflictResolution);
 
       this.toastService.updateUploadProgress(toastId, 100);
       await this.loadFolderContext(this.previewState.selectedFolderId());
@@ -571,6 +569,10 @@ export class MainViewComponent {
         this.pendingFile.set(null);
         this.existingFileId.set(null);
       }
+    } else if (resolution.action === ConflictEnum.ManualRename) {
+      await this.uploadFile(file, finalName, ConflictEnum.ManualRename);
+      this.pendingFile.set(null);
+      this.existingFileId.set(null);
     } else {
       await this.uploadFile(file, finalName);
       this.pendingFile.set(null);
