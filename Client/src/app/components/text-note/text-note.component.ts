@@ -53,9 +53,10 @@ export class TextNoteComponent {
     const blob = new Blob([name], { type: 'text/plain' });
     const file = new File([blob], `${name}.log`, { type: 'text/plain' });
 
-    await this.apiService.uploadFile(file, parentId, ConflictEnum.AutoRename);
+    const response = await this.apiService.uploadFile(file, parentId, ConflictEnum.AutoRename);
 
-    this.previewState.addQuickLogFile(this.currentNote.trim());
+    const displayName = (response.name ?? this.currentNote.trim()).replace('.log', '');
+    this.previewState.addQuickLogFile(displayName);
     this.currentNote = '';
   }
 }

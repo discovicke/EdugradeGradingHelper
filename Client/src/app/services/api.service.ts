@@ -27,6 +27,7 @@ export interface ServerFile {
 
 export interface UploadFileResponse {
   id: number;
+  name?: string;
   createdAt: string;
 }
 

@@ -42,7 +42,7 @@ public static class FileEndpoints
             {
                 var request = new CreateFileRequest(name, parentId, conflictResolution);
                 var file = await FileService.CreateFileAsync(request, fileData);
-                return Results.Created($"/api/files/{file.Id}", new { file.Id, file.CreatedAt });
+                return Results.Created($"/api/files/{file.Id}", new { file.Id, file.Name, file.CreatedAt });
             }
             catch (KeyNotFoundException ex)
             {
