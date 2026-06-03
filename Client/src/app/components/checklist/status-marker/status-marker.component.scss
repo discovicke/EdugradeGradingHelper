@@ -1,0 +1,35 @@
+:host {
+  display: block;
+  margin-top: 4px;
+}
+
+.is-completed {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #016b61;
+  background: #e6f7f5;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+}
+
+.is-not-completed {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #943700;
+  background: #fff1e6;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+}
+
+.info-text {
+  font-size: 0.72rem;
+  color: #737686;
+  margin-top: 2px;
+  font-weight: 500;
+}

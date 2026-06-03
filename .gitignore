@@ -68,3 +68,4 @@ wwwroot/*
 !wwwroot/.gitkeep
 /Server/Stored/
 dotnet-tools.json
+issue-drafts.md

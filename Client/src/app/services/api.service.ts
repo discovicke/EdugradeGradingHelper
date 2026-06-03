@@ -10,6 +10,9 @@ export interface Folder {
   createdAt: string;
   parentId: number | null;
   children: Folder[];
+  isCompleted: boolean | null;
+  completedChecklistCount: number;
+  totalChecklistCount: number;
   checklists?: ChecklistInstance[];
 }
 

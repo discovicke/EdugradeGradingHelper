@@ -31,7 +31,7 @@ import heic2any from 'heic2any';
     PreviewWindowComponent,
     AddChecklistToFolderComponent,
     AddCardComponent,
-    ModifyChecklistComponent
+    ModifyChecklistComponent,
   ],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
@@ -87,6 +87,7 @@ export class MainViewComponent {
   checklistView = computed(() =>
     this.checklists().map((checklist) => this.mapChecklistInstanceToCard(checklist)),
   );
+
 
   currentPathLabel = computed(() => {
     const stack = this.folderStack();
@@ -279,6 +280,9 @@ export class MainViewComponent {
       title: folder.name,
       description: childFolderNames.join(', '),
       type: 'folder',
+      isCompleted: folder.isCompleted,
+      completedChecklistCount: folder.completedChecklistCount,
+      totalChecklistCount: folder.totalChecklistCount,
     };
   }
 
@@ -399,9 +403,10 @@ export class MainViewComponent {
 
   private mapChecklistInstanceToCard(checklistInstance: ChecklistInstance): CardItem {
     return {
-      id: checklistInstance.id, //kan senare användas för att hitta kopplad ChecklistInstance
+      id: checklistInstance.id,
       title: checklistInstance.name,
       type: 'checklist',
+      checklistInstance,
     };
   }
 
