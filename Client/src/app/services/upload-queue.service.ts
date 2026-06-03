@@ -35,38 +35,51 @@ export class UploadQueueService {
     public uploadCompleted = new Subject<void>();
 
     constructor() {
+        console.log('UploadQueueService constructor');
         this.initQueueProcessor();
     }
 
     private initQueueProcessor() {
         this.uploadSubject.pipe(
             mergeMap((item) => {
-                this.updateItemState(item.id, { state: 'uploading', progress: 0 });
+                console.log('mergeMap processing:', item.file.name);
+                try {
+                    this.updateItemState(item.id, { state: 'uploading', progress: 0 });
+                    const toastId = this.toastService.startUpload(item.file.name);
+                    console.log('toast created:', toastId);
 
-                const toastId = this.toastService.startUpload(item.file.name);
+                    return defer(() => this.executeUpload(item, toastId)).pipe(
+                        retry({
+                            count: 3,
+                            delay: (_error, retryCount) => {
+                                this.updateItemState(item.id, { state: 'retrying', errorMessage: `Försöker igen (${retryCount}/3)...` });
+                                this.toastService.updateUploadProgress(toastId, -1);
+                                return new Promise(resolve => setTimeout(resolve, 2000));
+                            }
+                        }),
+                        catchError(() => {
+                            this.updateItemState(item.id, { state: 'failed', errorMessage: 'Misslyckades efter flera försök.' });
+                            this.toastService.finishUpload(toastId, false);
 
-                return defer(() => this.executeUpload(item, toastId)).pipe(
-                    retry({
-                        count: 3,
-                        delay: (_error, retryCount) => {
-                            this.updateItemState(item.id, { state: 'retrying', errorMessage: `Försöker igen (${retryCount}/3)...` });
-                            this.toastService.updateUploadProgress(toastId, -1);
-                            return new Promise(resolve => setTimeout(resolve, 2000));
-                        }
-                    }),
-                    catchError(() => {
-                        this.updateItemState(item.id, { state: 'failed', errorMessage: 'Misslyckades efter flera försök.' });
-                        this.toastService.finishUpload(toastId, false);
+                            setTimeout(() => {
+                                this._queue.update(items => items.filter(i => i.id !== item.id));
+                            }, 5000);
 
-                        setTimeout(() => {
-                            this._queue.update(items => items.filter(i => i.id !== item.id));
-                        }, 5000);
-
-                        return EMPTY;
-                    })
-                );
+                            return EMPTY;
+                        })
+                    );
+                } catch (e) {
+                    console.error('Kunde inte starta uppladdning för', item.file.name, e);
+                    this.updateItemState(item.id, { state: 'failed', errorMessage: 'Ett oväntat fel uppstod.' });
+                    return EMPTY;
+                }
             }, 3)
-        ).subscribe();
+        ).subscribe({
+            next: () => {},
+            error: (e) => console.error('Upload queue processor error', e),
+            complete: () => console.log('Upload queue processor completed (unexpected)')
+        });
+        console.log('UploadQueueService: processor subscribed');
     }
 
     private async executeUpload(item: UploadItem, toastId: string) {
@@ -117,8 +130,9 @@ export class UploadQueueService {
             return;
         }
 
+        const id = typeof crypto?.randomUUID === 'function' ? crypto.randomUUID() : Math.random().toString(36).substring(2, 9);
         const item: UploadItem = {
-            id: crypto.randomUUID(),
+            id,
             file,
             parentId,
             progress: 0,
@@ -128,7 +142,9 @@ export class UploadQueueService {
         };
 
         this._queue.update(current => [...current, item]);
+        console.log('enqueueFile: pushing to uploadSubject', item.file.name);
         this.uploadSubject.next(item);
+        console.log('enqueueFile: after next()');
     }
 
     private updateItemState(id: string, updates: Partial<UploadItem>) {

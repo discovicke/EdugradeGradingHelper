@@ -509,24 +509,33 @@ export class MainViewComponent {
   }
 
   async onFileSelected(event: Event) {
+    console.log('onFileSelected called', event);
     const input = event.target as HTMLInputElement;
-    const files = input.files;
+    const rawFiles = input.files;
+
+    if (!rawFiles || rawFiles.length === 0) return;
+
+    console.log('files selected:', rawFiles.length);
+
+    const fileArray = Array.from(rawFiles);
     input.value = '';
 
-    if (!files || files.length === 0) return;
-
-    const fileArray = Array.from(files);
     const folderId = this.previewState.selectedFolderId();
 
     const conflicts: { file: File; existingFileId: number }[] = [];
 
-    for (const file of fileArray) {
-      const existing = this.fileView().find(f => f.title === file.name);
-      if (existing && existing.id) {
-        conflicts.push({ file, existingFileId: existing.id });
-      } else {
-        this.uploadQueueService.enqueueFile(file, folderId);
+    try {
+      for (const file of fileArray) {
+        const existing = this.fileView().find(f => f.title === file.name);
+        if (existing && existing.id) {
+          conflicts.push({ file, existingFileId: existing.id });
+        } else {
+          this.uploadQueueService.enqueueFile(file, folderId);
+        }
       }
+    } catch (error) {
+      console.error('onFileSelected error', error);
+      this.toastService.error('Kunde inte bearbeta filen.');
     }
 
     if (conflicts.length > 0) {

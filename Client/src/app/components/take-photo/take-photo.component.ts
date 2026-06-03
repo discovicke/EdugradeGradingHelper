@@ -1,9 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
-import { ApiService } from '../../services/api.service';
+import { Component, inject } from '@angular/core';
 import { PreviewStateService } from '../../services/preview-state.service';
-import { CardItem } from '../card/card.component';
 import { LucideCamera } from '@lucide/angular';
-import { ToastService } from '../../services/toast.service';
+import { UploadQueueService } from '../../services/upload-queue.service';
 
 @Component({
   selector: 'app-take-photo',
@@ -12,65 +10,52 @@ import { ToastService } from '../../services/toast.service';
   styleUrl: './take-photo.component.scss',
 })
 export class TakePhotoComponent {
-  private readonly apiService = inject(ApiService);
   private readonly previewState = inject(PreviewStateService);
-  private readonly toastService = inject(ToastService);
-
-  readonly isUploading = signal(false);
+  private readonly uploadQueueService = inject(UploadQueueService);
 
   async onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
     const selectedFile = input.files?.[0];
+    input.value = '';
 
-    if (!selectedFile) {
+    if (!selectedFile) return;
+
+    const folderId = this.previewState.selectedFolderId();
+    const fileView = this.previewState.fileView();
+
+    const existing = fileView.find(f => f.title === selectedFile.name);
+    if (existing?.id) {
+      const autoName = this.generateAutoName(selectedFile.name, fileView);
+      const renamedFile = new File([selectedFile], autoName, { type: selectedFile.type });
+      this.uploadQueueService.enqueueFile(renamedFile, folderId);
       return;
     }
 
-    this.isUploading.set(true);
-    const toastId = this.toastService.startUpload(selectedFile.name);
-
-    try {
-      this.toastService.updateUploadProgress(toastId, 40);
-      const response = await this.apiService.uploadFile(selectedFile, this.previewState.selectedFolderId());
-      this.toastService.updateUploadProgress(toastId, 100);
-
-      const extension = this.getExtension(selectedFile.name);
-
-      const newFileCard: CardItem = {
-        title: selectedFile.name,
-        type: 'file',
-        extension,
-        createdAt: response.createdAt,
-        fileSize: this.formatFileSize(selectedFile.size),
-      };
-
-      this.previewState.prependFileCard(newFileCard);
-      this.toastService.finishUpload(toastId, true);
-    } catch (error) {
-      console.error('Uppladdning misslyckades', error);
-      this.toastService.finishUpload(toastId, false);
-    } finally {
-      this.isUploading.set(false);
-      input.value = '';
-    }
+    this.uploadQueueService.enqueueFile(selectedFile, folderId);
   }
 
-  private getExtension(fileName: string): string {
-    const extension = fileName.split('.').pop();
-    return extension?.toLowerCase() ?? 'file';
-  }
-
-  private formatFileSize(sizeInBytes: number): string {
-    if (sizeInBytes < 1024) {
-      return `${sizeInBytes} B`;
+  private generateAutoName(originalName: string, fileView: { title: string }[]): string {
+    const lastDotIndex = originalName.lastIndexOf('.');
+    if (lastDotIndex === -1) {
+      let counter = 1;
+      let newName = `${originalName} (${counter})`;
+      while (fileView.some(f => f.title === newName)) {
+        counter++;
+        newName = `${originalName} (${counter})`;
+      }
+      return newName;
     }
 
-    const sizeInKb = sizeInBytes / 1024;
-    if (sizeInKb < 1024) {
-      return `${sizeInKb.toFixed(1)} KB`;
+    const baseName = originalName.substring(0, lastDotIndex);
+    const ext = originalName.substring(lastDotIndex);
+    let counter = 1;
+    let newName = `${baseName} (${counter})${ext}`;
+
+    while (fileView.some(f => f.title === newName)) {
+      counter++;
+      newName = `${baseName} (${counter})${ext}`;
     }
 
-    const sizeInMb = sizeInKb / 1024;
-    return `${sizeInMb.toFixed(1)} MB`;
+    return newName;
   }
 }
