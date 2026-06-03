@@ -1,0 +1,127 @@
+.upload-queue-panel {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 300px;
+  max-height: 400px;
+  background-color: var(--background-color, #ffffff) !important;
+  border: 1px solid var(--muted-border-color, #e0e0e0);
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  z-index: 9999;
+  overflow: hidden;
+  animation: slideUp 0.3s ease-out forwards;
+}
+
+.queue-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: var(--background-color, #ffffff) !important;
+  border-bottom: 1px solid var(--muted-border-color, #e0e0e0);
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.queue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto; 
+  max-height: 350px;
+}
+
+.queue-item {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--muted-border-color, #f0f0f0);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  /* Tonar ut objekt som är färdiga */
+  &.completed {
+    opacity: 0.7;
+  }
+}
+
+.item-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+
+  .file-name {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+  }
+
+  .status-badge {
+    font-size: 0.8rem;
+    color: var(--muted-color, #666);
+  }
+}
+
+/* --- Progress Bar --- */
+.progress-bar-bg {
+  width: 100%;
+  height: 6px;
+  background-color: var(--muted-border-color, #e0e0e0);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background-color: var(--primary, #007bff);
+  width: 0%;
+  transition: width 0.3s ease-out;
+
+  &.completed {
+    background-color: var(--success, #28a745);
+  }
+
+  &.failed {
+    background-color: var(--danger, #dc3545);
+  }
+}
+
+.error-text {
+  margin: 6px 0 0 0;
+  font-size: 0.8rem;
+  color: var(--danger, #dc3545);
+}
+
+/* Mjuk animation när panelen dyker upp */
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Mobil-anpassning */
+@media (max-width: 768px) {
+  .upload-queue-panel {
+    width: calc(100% - 32px); /* Full bredd minus lite marginal */
+    bottom: 16px;
+    right: 16px;
+    left: 16px;
+  }
+}

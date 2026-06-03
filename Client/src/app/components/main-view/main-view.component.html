@@ -69,7 +69,7 @@
 
       <section class="view-section">
         <h2>Filer</h2>
-        <input #filePicker class="hidden-file-input" type="file" (change)="onFileSelected($event)" />
+        <input #filePicker class="hidden-file-input" type="file" multiple (change)="onFileSelected($event)" />
         <div class="file-item">
           <app-add-card class="grid-card" label="Ladda upp fil" (addClicked)="openFilePicker(filePicker)"></app-add-card>
           @for (file of fileView(); track file.id ?? (file.title + (file.createdAt ?? ''))) {
@@ -156,17 +156,6 @@
     </section>
   }
 
-  <app-preview-window
-    [isOpen]="isPreviewOpen()"
-    [fileName]="previewItem()?.title ?? ''"
-    [fileExtension]="previewItem()?.extension ?? ''"
-    [isLoading]="isLoadingPreview()"
-    [previewUrl]="previewUrl()"
-    [previewText]="previewText()"
-    [canPreview]="canPreviewCurrentFile()"
-    (close)="closePreview()"
-    (download)="downloadPreviewFile()"
-  ></app-preview-window>
   @if (isConflictModalOpen()) {
     <app-file-conflict-modal
       [fileName]="conflictFileName()"

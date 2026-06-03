@@ -9,14 +9,9 @@
 <button
   class="qa-option"
   type="button"
-  [disabled]="isUploading()"
-  [attr.aria-label]="isUploading() ? 'Laddar upp...' : 'Ta foto'"
-  [attr.title]="isUploading() ? 'Laddar upp...' : 'Ta foto'"
+  aria-label="Ta foto"
+  title="Ta foto"
   (click)="photoInput.click()"
 >
-  @if (isUploading()) {
-    <span class="uploading-label">Laddar upp...</span>
-  } @else {
-    <svg lucideCamera [size]="20" [strokeWidth]="2.2"></svg>
-  }
+  <svg lucideCamera [size]="20" [strokeWidth]="2.2"></svg>
 </button>
