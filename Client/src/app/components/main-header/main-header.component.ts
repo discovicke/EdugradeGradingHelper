@@ -1,4 +1,11 @@
-import { LucideArrowLeft, LucideChevronDown, LucideDownload, LucideFolder, LucideMenu } from '@lucide/angular';
+import {
+  LucideArrowLeft,
+  LucideChevronDown,
+  LucideDownload,
+  LucideFolder,
+  LucideHouse,
+  LucideNotebookText
+} from '@lucide/angular';
 import { Component, inject, input, output, signal } from '@angular/core';
 import { PreviewStateService } from '../../services/preview-state.service';
 
@@ -10,7 +17,7 @@ export interface HeaderSiblingFolder {
 
 @Component({
   selector: 'app-main-header',
-  imports: [LucideArrowLeft, LucideChevronDown, LucideDownload, LucideFolder, LucideMenu],
+  imports: [LucideArrowLeft, LucideNotebookText, LucideChevronDown, LucideDownload, LucideFolder, LucideHouse],
   templateUrl: './main-header.component.html',
   styleUrl: './main-header.component.scss',
 })
@@ -29,6 +36,7 @@ export class MainHeaderComponent {
 
   backClicked = output<void>();
   rootClicked = output<void>();
+  parentClicked = output<void>();
   quickActionsClicked = output<void>();
   archiveClicked = output<void>();
   siblingSelected = output<number>();

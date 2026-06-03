@@ -6,11 +6,11 @@
   <div class="breadcrumb-row" (click)="$event.stopPropagation()">
     <div class="breadcrumb-main">
       <button
-        class="start-link"
-        [class.active]="currentPathLabel() === 'Start'"
+        class="header-btn start-link"
         type="button"
         (click)="rootClicked.emit()"
       >
+        <svg lucideHouse [size]="16" [strokeWidth]="2"></svg>
         Start
       </button>
 
@@ -18,22 +18,30 @@
       }
 
       @if (currentPathLabel() !== 'Start') {
-        <span class="trail separator">&gt;</span>
+        <span class="sep">/</span>
 
-        @if (showCollapsedPathMarker()) {
-          <span class="trail">..</span>
-          <span class="trail separator">&gt;</span>
-        }
+        <span class="breadcrumb-collapsible">
+          @if (showCollapsedPathMarker()) {
+            <span class="trail">…</span>
+            <span class="sep">/</span>
+          }
 
-        @if (parentPathLabel()) {
-          <span class="trail parent-trail">{{ parentPathLabel() }}</span>
-          <span class="trail separator">&gt;</span>
-        }
+          @if (parentPathLabel()) {
+            <button
+              class="parent-link"
+              type="button"
+              (click)="parentClicked.emit()"
+            >
+              {{ parentPathLabel() }}
+            </button>
+            <span class="sep">/</span>
+          }
+        </span>
 
         <span class="current-group">
           @if (siblings().length > 0) {
             <button
-              class="current-folder-btn"
+              class="header-btn current-folder-btn"
               type="button"
               (click)="$event.stopPropagation(); toggleSiblingMenu()"
             >
@@ -41,7 +49,7 @@
               <svg class="expand-btn" lucideChevronDown [size]="14" [strokeWidth]="2.5"></svg>
             </button>
           } @else {
-            <span class="current-folder">{{ currentPathLabel() }}</span>
+            <span class="current-folder header-btn">{{ currentPathLabel() }}</span>
           }
         </span>
       }
@@ -83,7 +91,8 @@
     }
   </button>
 
-  <button class="icon-btn quickaction-btn" type="button" (click)="previewState.toggleSummary(true)">
-    <svg lucideMenu [size]="22" [strokeWidth]="2.2"></svg>
+  <button class="icon-btn summary-btn" type="button" (click)="previewState.toggleSummary(true)">
+    <svg lucideNotebookText [size]="18" [strokeWidth]="2"></svg>
+    <span class="summary-label">Visa sammanfattning</span>
   </button>
 </header>

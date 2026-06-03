@@ -10,6 +10,7 @@
     [archiveDownloadProgress]="folderArchiveProgress()"
     (backClicked)="goBackOneLevel()"
     (rootClicked)="navigateToRootFromHeader()"
+    (parentClicked)="goBackOneLevel()"
     (archiveClicked)="downloadCurrentFolderArchive()"
     (quickActionsClicked)="openQuickActions()"
     (siblingSelected)="navigateToSiblingFolder($event)"
