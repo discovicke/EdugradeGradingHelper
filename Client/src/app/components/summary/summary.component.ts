@@ -97,32 +97,6 @@ export class SummaryComponent {
     }
   } 
 
-  //Skapa en tom dictionary för mappning av mapp-id till checklisteinstanser.
-  /* async buildFolderChecklistMap(folderId: number) {
-
-    const children = await this.getFolderChildrenForCurrentFolder(folderId);
-    const currentFolder = await this.apiService.getFolderById(folderId);
-    const newMap = new Map<Folder, CardItem[]>();
-
-    const folders: Folder[] = [
-      currentFolder, ...children,
-    ];
-
-    for (const folder of folders) {
-      const checklistInstances = await this.getChecklistInstancesForFolder(folder.id);
-
-      if (!checklistInstances || checklistInstances.length === 0) {
-        this.folderChecklists.set(folder, []);
-        continue;
-      }
-
-      const cardItems = checklistInstances.map(instance => {
-        return this.mapChecklistInstanceToCard(instance);
-      });
-      this.folderChecklists.set(folder, cardItems);
-    }
-  } */
-
   async buildFolderChecklistMap(folderId: number) {
     const allFolders = await this.getAllFoldersRecursively(folderId);
 
@@ -151,7 +125,7 @@ export class SummaryComponent {
   //Hämtar checklistinstanser för aktuell mapp.
   async getChecklistInstancesForFolder(folderId: number) {
     if (!folderId) return [];
-    const checklistInstances = await this.checklistService.getChecklistInstances(folderId);
+    const checklistInstances = await this.checklistService.getChecklistInstances(folderId, true);
     return checklistInstances.filter(instance => instance.folderId === folderId);
   }
 

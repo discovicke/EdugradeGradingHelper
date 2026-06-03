@@ -61,7 +61,7 @@ export class ChecklistInstanceService {
     await this.getChecklistInstances(folderId);
   }
 
-  async getChecklistInstances(folderId: number): Promise<ChecklistInstance[]> {
+  async getChecklistInstances(folderId: number, noSignal?: boolean): Promise<ChecklistInstance[]> {
     if (!folderId) return [];
     const response = await firstValueFrom(
       this.http.get<ChecklistInstanceResponse[]>(`/api/checklist-instances`, {
@@ -74,7 +74,11 @@ export class ChecklistInstanceService {
     }
 
     const checklistInstances = response.map((dto) => this.toChecklistInstance(dto));
-    this.checklistInstances.set(checklistInstances);
+
+    if (!noSignal) {
+      this.checklistInstances.set(checklistInstances);
+    }
+    
     return checklistInstances;
   }
 
