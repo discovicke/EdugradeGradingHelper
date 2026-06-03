@@ -22,6 +22,7 @@ import { ConflictEnum } from '../../models/conflict-enum.models';
 import { ConflictRequest } from '../../dtos/conflict.dtos';
 import fuzzysort from 'fuzzysort';
 import heic2any from 'heic2any';
+import { LucideX } from '@lucide/angular';
 
 @Component({
   selector: 'app-main-view.component',
@@ -37,6 +38,7 @@ import heic2any from 'heic2any';
     AddCardComponent,
     ModifyChecklistComponent,
     FileConflictModalComponent,
+    LucideX
   ],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
@@ -284,7 +286,7 @@ export class MainViewComponent {
       id: folder.id,
       parentId: folder.parentId,
       title: folder.name,
-      description: childFolderNames.join(', '),
+      description: childFolderNames.join(' • '),
       type: 'folder',
       isCompleted: folder.isCompleted,
       completedChecklistCount: folder.completedChecklistCount,
@@ -446,7 +448,6 @@ export class MainViewComponent {
 
   isCreateFolderDialogOpen = signal(false);
   newFolderName = signal('');
-  createFolderErrorMessage = signal('');
   isUploading = signal(false);
 
   // Konflikthantering
@@ -457,24 +458,20 @@ export class MainViewComponent {
 
   openCreateFolderDialog() {
     this.newFolderName.set('');
-    this.createFolderErrorMessage.set('');
     this.isCreateFolderDialogOpen.set(true);
   }
 
   closeCreateFolderDialog() {
     this.isCreateFolderDialogOpen.set(false);
     this.newFolderName.set('');
-    this.createFolderErrorMessage.set('');
   }
 
   async submitCreateFolder() {
     const trimmedName = this.newFolderName().trim();
     if (!trimmedName) {
-      this.createFolderErrorMessage.set('Du behöver ange ett mappnamn.');
+      this.toastService.error('Du behöver ange ett mappnamn.');
       return;
     }
-
-    this.createFolderErrorMessage.set('');
 
     try {
       const createdFolder = await this.apiService.createFolder(trimmedName, this.previewState.selectedFolderId());
@@ -482,7 +479,6 @@ export class MainViewComponent {
       this.closeCreateFolderDialog();
     } catch (error) {
       console.error('Kunde inte skapa mappen', error);
-      this.createFolderErrorMessage.set('Kunde inte skapa mappen. Försök igen.');
       this.toastService.error('Kunde inte skapa mappen.');
     }
   }
@@ -652,7 +648,6 @@ export class MainViewComponent {
 // Preview-state
 isPreviewOpen = signal(false);
 isLoadingPreview = signal(false);
-previewError = signal<string | null>(null);
 previewItem = signal<CardItem | null>(null);
 previewUrl = signal<string | null>(null);
 previewText = signal<string | null>(null);
@@ -666,7 +661,6 @@ canPreviewCurrentFile = computed(() => {
   if (!file.id || file.extension === 'log') return;
 
   this.previewItem.set(file);
-  this.previewError.set(null);
   this.previewText.set(null);
   this.previewUrl.set(null);
   this.isPreviewOpen.set(true);
@@ -689,7 +683,7 @@ canPreviewCurrentFile = computed(() => {
         blob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
       } catch (conversionError) {
         console.error('Kunde inte konvertera HEIC:', conversionError);
-        this.previewError.set('Ett fel uppstod vid inläsning av bilden.');
+        this.toastService.error('Ett fel uppstod vid inläsning av bilden.');
         return;
       }
     }
@@ -703,7 +697,7 @@ canPreviewCurrentFile = computed(() => {
       this.previewText.set(await blob.text());
     }
   } catch (e) {
-    this.previewError.set('Kunde inte läsa filen för förhandsvisning.');
+    this.toastService.error('Kunde inte läsa filen för förhandsvisning.');
   } finally {
     this.isLoadingPreview.set(false);
   }
@@ -736,7 +730,6 @@ closePreview() {
   this.previewItem.set(null);
   this.previewUrl.set(null);
   this.previewText.set(null);
-  this.previewError.set(null);
 }
 
 downloadPreviewFile() {

@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { ApiService } from '../../services/api.service';
 import { ConflictEnum } from '../../models/conflict-enum.models';
+import { LucideSendHorizontal } from '@lucide/angular';
 
 
 export interface FolderNote {
@@ -22,6 +23,7 @@ export interface FolderNote {
     ReactiveFormsModule,
     FormsModule,
     CommonModule,
+    LucideSendHorizontal,
   ],
   templateUrl: './text-note.component.html',
   styleUrl: './text-note.component.scss',

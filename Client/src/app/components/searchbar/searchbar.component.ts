@@ -1,12 +1,13 @@
 import { Component, OnDestroy, output } from '@angular/core';
+import { LucideSearch } from '@lucide/angular';
 
 import { Subject, Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
- 
+
 @Component({
 
   selector: 'app-searchbar',
 
-  imports: [],
+  imports: [LucideSearch],
 
   templateUrl: './searchbar.component.html',
 
@@ -17,11 +18,11 @@ import { Subject, Subscription, debounceTime, distinctUntilChanged } from 'rxjs'
 export class SearchbarComponent implements OnDestroy {
 
   readonly searchChange = output<string>();
- 
+
   private searchSubject = new Subject<string>();
 
   private sub: Subscription;
- 
+
   constructor() {
 
     this.sub = this.searchSubject.pipe(
@@ -37,7 +38,7 @@ export class SearchbarComponent implements OnDestroy {
     });
 
   }
- 
+
   onInput(event: Event) {
 
     const value = (event.target as HTMLInputElement).value;
@@ -45,7 +46,7 @@ export class SearchbarComponent implements OnDestroy {
     this.searchSubject.next(value);
 
   }
- 
+
   ngOnDestroy() {
 
     this.sub.unsubscribe();
@@ -53,4 +54,3 @@ export class SearchbarComponent implements OnDestroy {
   }
 
 }
- 

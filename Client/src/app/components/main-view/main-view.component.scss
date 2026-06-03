@@ -1,16 +1,5 @@
 :host {
-  --qa-primary: #004ac6;
-  --qa-on-primary: #ffffff;
-  --qa-on-background: #0b1c30;
-  --qa-surface: #f8f9ff;
-  --qa-surface-container: #e5eeff;
-  --qa-surface-container-high: #dce9ff;
-  --qa-outline: #737686;
-  --qa-outline-variant: #c3c6d7;
-  --qa-margin-mobile: 12px;
-  --qa-margin-desktop: 24px;
-  --qa-radius-xl: 10px;
-  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-family: var(--qa-font-family);
 }
 
 .main-view {
@@ -35,7 +24,7 @@
   .dashboard-hero {
     margin-bottom: 0.75rem;
     padding: 1rem;
-    background: linear-gradient(135deg, var(--qa-primary) 0%, #003082 100%);
+    background: linear-gradient(135deg, var(--qa-primary) 0%, var(--cl-dashboard-hero-end) 100%);
     border-radius: 8px;
     color: white;
     box-shadow: 0 2px 8px rgba(0, 74, 198, 0.1);
@@ -101,7 +90,7 @@
       }
 
       &.active {
-        background: var(--qa-on-primary);
+        background: var(--qa-surface-raised);
         color: var(--qa-primary);
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
       }
@@ -155,11 +144,11 @@ app-add-card.grid-card {
 }
 
 .action-feedback--success {
-  color: #016b61;
+  color: var(--qa-success);
 }
 
 .action-feedback--error {
-  color: #c62828;
+  color: var(--cl-text-error);
 }
 
 .folder-card-button, .file-card-button, .checklist-card-button {
@@ -214,11 +203,11 @@ app-add-card.grid-card {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: min(92vw, 430px);
-  border-radius: 16px;
-  border: 1px solid #d8e1f2;
-  background: var(--qa-on-primary);
-  padding: 20px;
+  width: min(92vw, 420px);
+  border-radius: 12px;
+  border: 1px solid var(--qa-outline-variant);
+  background: var(--qa-surface-raised);
+  padding: 16px;
   z-index: 71;
   box-shadow: 0 20px 60px rgb(11 28 48 / 24%);
   animation: modal-enter 0.2s ease-out;
@@ -247,18 +236,23 @@ app-add-card.grid-card {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #888;
+    color: var(--cl-text-muted);
     line-height: 1;
     padding: 0;
 
     &:hover {
-      background: #f0f0f0;
-      color: #c60000;
+      background: var(--cl-close-hover-bg);
+      color: var(--cl-close-color);
     }
 
     &:active {
-      background: #e0e0e0;
-      color: #c60000;
+      background: var(--cl-close-active-bg);
+      color: var(--cl-close-color);
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
     }
   }
 
@@ -274,8 +268,8 @@ app-add-card.grid-card {
     margin-top: 14px;
     padding: 12px 14px;
     border-radius: 10px;
-    border: 1px solid #d8e1f2;
-    background: #f8faff;
+    border: 1px solid var(--cl-input-border);
+    background: var(--cl-input-bg);
     font-size: 0.95rem;
     box-sizing: border-box;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -296,16 +290,16 @@ app-add-card.grid-card {
 
   button {
     border-radius: 10px;
-    border: 1px solid #c3cde2;
+    border: 1px solid var(--cl-btn-secondary-border);
     padding: 9px 14px;
     font-weight: 700;
     font-size: 0.9rem;
     cursor: pointer;
-    background: #f1f4fa;
+    background: var(--cl-btn-secondary-bg);
     transition: background-color 0.15s ease, transform 0.1s ease;
 
     &:hover {
-      background: #e6ebf6;
+      background: var(--cl-btn-secondary-hover-bg);
     }
 
     &:active {
@@ -319,21 +313,21 @@ app-add-card.grid-card {
     color: var(--qa-on-primary);
 
     &:hover {
-      background: #003da4;
+      background: var(--qa-primary-hover);
     }
   }
 
   .secondary {
-    border-color: #c3cde2;
-    background: #f1f4fa;
-    color: #334155;
+    border-color: var(--cl-btn-secondary-border);
+    background: var(--cl-btn-secondary-bg);
+    color: var(--cl-btn-secondary-color);
   }
 }
 
 .template-dialog-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--cl-backdrop);
   z-index: 999;
 }
 
@@ -346,10 +340,10 @@ app-add-card.grid-card {
   max-height: 80vh;
   border-radius: 12px;
   border: 1px solid var(--qa-outline-variant);
-  background: var(--qa-on-primary);
+  background: var(--qa-surface-raised);
   padding: 0;
   z-index: 1000;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--cl-shadow);
   overflow-y: auto;
   display: flex;
   flex-direction: column;

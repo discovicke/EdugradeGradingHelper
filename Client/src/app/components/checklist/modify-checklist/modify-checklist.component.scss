@@ -1,22 +1,11 @@
 :host {
-    --qa-primary: #004ac6;
-    --qa-on-primary: #ffffff;
-    --qa-on-background: #0b1c30;
-    --qa-radius-xl: 12px;
-    --cl-backdrop: rgba(0, 0, 0, 0.5);
-    --cl-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-    --cl-border-light: #e0e0e0;
-    --cl-border-lighter: #f0f0f0;
-    --cl-text-muted: #888;
-    --cl-modal-close-hover: #f0f0f0;
-    --cl-option-border: #d8e1f2;
-    --cl-option-bg: #f8faff;
-    font-family: Inter, system-ui,
-        -apple-system,
-        Segoe UI,
-        Roboto,
-        sans-serif;
+  font-family: var(--qa-font-family);
+}
 
+.error-feedback {
+  margin: 10px 2px 0;
+  font-size: 0.84rem;
+  color: var(--cl-text-error);
 }
 
 h2 {
@@ -81,13 +70,13 @@ h3 {
     box-sizing: border-box;
 
     &:hover {
-        border-color: #9fb7e6;
-        background: #eff4ff;
+        border-color: var(--cl-option-hover-border);
+        background: var(--cl-option-hover-bg);
     }
 
     &.pending {
         border-style: dashed;
-        background: #fafcff;
+        background: var(--cl-option-bg);
     }
 }
 
@@ -95,7 +84,7 @@ h3 {
     display: inline-block;
     width: 18px;
     height: 18px;
-    border: 2px solid #cbd5e1;
+    border: 2px solid var(--qa-primary);
     border-radius: 50%;
     background: transparent;
     flex-shrink: 0;
@@ -142,7 +131,7 @@ input.name-input {
     &:focus {
         outline: none;
         border-color: var(--qa-primary);
-        box-shadow: 0 0 0 3px rgba(0, 74, 198, 0.15);
+        box-shadow: 0 0 0 3px var(--cl-focus-ring);
     }
 
     &::placeholder {
@@ -163,9 +152,9 @@ button {
     display: flex;
     align-items: center;
     gap: 10px;
-    border: 1px dashed #cbd5e1;
+    border: 1px dashed var(--qa-primary);
     border-radius: 10px;
-    background: #f8fafc;
+    background: var(--cl-option-bg);
     padding: 6px 6px 6px 14px;
     transition: all 0.2s ease;
     box-sizing: border-box;
@@ -174,14 +163,15 @@ button {
     &:focus-within {
         border-color: var(--qa-primary);
         border-style: solid;
-        background: #ffffff;
-        box-shadow: 0 0 0 3px rgba(0, 74, 198, 0.15);
+        background: var(--qa-surface-raised);
+        box-shadow: 0 0 0 3px var(--cl-focus-ring);
     }
 
     .plus-symbol {
-        font-size: 1.25rem;
-        font-weight: 500;
-        color: #94a3b8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--cl-plus-symbol);
         line-height: 1;
         user-select: none;
     }
@@ -198,7 +188,7 @@ button {
     box-shadow: none !important;
 
     &::placeholder {
-        color: #94a3b8;
+        color: var(--cl-text-muted);
     }
 }
 
@@ -215,13 +205,13 @@ button {
     white-space: nowrap;
 
     &:disabled {
-        background: #e2e8f0;
-        color: #94a3b8;
+        background: var(--cl-disabled-btn-bg);
+        color: var(--cl-text-muted);
         cursor: not-allowed;
     }
 
     &:not(:disabled):hover {
-        background: #003da4;
+        background: var(--qa-primary-hover);
         transform: scale(1.02);
     }
 
@@ -238,7 +228,7 @@ button {
     background: transparent;
     color: var(--cl-text-muted);
     border: none;
-    font-size: 1.35rem;
+    font-size: 1rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -250,13 +240,18 @@ button {
     opacity: 1;
 
     &:hover {
-        background: #f0f0f0;
-        color: #c60000;
+        background: var(--cl-close-hover-bg);
+        color: var(--cl-close-color);
     }
 
     &:active {
-        background: #e0e0e0;
-        color: #c60000;
+        background: var(--cl-close-active-bg);
+        color: var(--cl-close-color);
+    }
+
+    svg {
+        width: 16px;
+        height: 16px;
     }
 }
 
@@ -323,12 +318,17 @@ button {
     padding: 0;
 
     &:hover {
-        background: #f0f0f0;
-        color: #c60000;
+        background: var(--cl-close-hover-bg);
+        color: var(--cl-close-color);
     }
 
     &:active {
-        background: #e0e0e0;
-        color: #c60000;
+        background: var(--cl-close-active-bg);
+        color: var(--cl-close-color);
+    }
+
+    svg {
+        width: 18px;
+        height: 18px;
     }
 }

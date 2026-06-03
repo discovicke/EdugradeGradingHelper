@@ -7,8 +7,8 @@
   display: inline-block;
   font-size: 0.72rem;
   font-weight: 700;
-  color: #016b61;
-  background: #e6f7f5;
+  color: var(--qa-success);
+  background: var(--cl-success-bg);
   padding: 2px 8px;
   border-radius: 4px;
   letter-spacing: 0.03em;
@@ -19,8 +19,8 @@
   display: inline-block;
   font-size: 0.72rem;
   font-weight: 700;
-  color: #943700;
-  background: #fff1e6;
+  color: var(--qa-warning);
+  background: var(--cl-warning-bg);
   padding: 2px 8px;
   border-radius: 4px;
   letter-spacing: 0.03em;
@@ -29,7 +29,7 @@
 
 .info-text {
   font-size: 0.72rem;
-  color: #737686;
+  color: var(--qa-outline);
   margin-top: 2px;
   font-weight: 500;
 }

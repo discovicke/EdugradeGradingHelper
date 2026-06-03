@@ -1,8 +1,4 @@
 :host {
-  --qa-primary: #004ac6;
-  --qa-outline-variant: #c3c6d7;
-  --qa-surface: #f8f9ff;
-  --qa-on-primary: #ffffff;
   display: block;
   min-width: 0;
   width: 100%;
@@ -10,7 +6,7 @@
 
 .add-card {
   width: 100%;
-  min-height: 96px;
+  min-height: 82px;
   border: 2px dashed var(--qa-outline-variant);
   border-radius: 12px;
   background: var(--qa-surface);
@@ -21,20 +17,20 @@
   justify-content: center;
   gap: 6px;
   cursor: pointer;
-  padding: 12px;
+  padding: 10px;
   transition: border-color 0.18s ease, background-color 0.18s ease;
 
   &:hover {
     border-color: var(--qa-primary);
-    background: #eef4ff;
+    background: var(--qa-surface-container);
   }
 
   &:active {
-    background: #e4eeff;
+    background: var(--qa-surface-container);
   }
 
   &:focus-visible {
-    outline: 2px solid rgb(0 74 198 / 35%);
+    outline: 2px solid var(--cl-focus-ring);
     outline-offset: 2px;
   }
 }
@@ -51,8 +47,12 @@
 }
 
 @media (min-width: 1100px) {
+  :host(.grid-card) {
+    max-width: 176px;
+  }
+
   .add-card {
-    min-height: 170px;
+    min-height: 144px;
   }
 }
 
