@@ -1,8 +1,3 @@
-:host {
-  --qa-primary: #004ac6;
-  --qa-on-primary: #ffffff;
-  --qa-outline-variant: #c3c6d7;
-}
 
 .main-header {
   position: sticky;
@@ -13,7 +8,7 @@
   gap: 8px;
   min-height: 48px;
   padding: 6px 10px;
-  background: var(--qa-primary);
+  background: var(--qa-primary-dark, var(--qa-primary));
   color: var(--qa-on-primary);
   border-bottom: 1px solid rgb(255 255 255 / 16%);
 }
@@ -40,8 +35,6 @@
 .quickaction-btn {
   width: 42px;
   height: 42px;
-  font-size: 1.6rem;
-  line-height: 1;
 }
 
 .archive-btn {
@@ -137,7 +130,7 @@
   border: 1px solid rgb(255 255 255 / 35%);
   border-radius: 999px;
   background: rgb(255 255 255 / 10%);
-  color: #c3c6d7;
+  color: var(--qa-on-primary);
   padding: 2px 8px;
   font-size: 1rem;
   font-weight: 600;
@@ -235,8 +228,6 @@
 }
 
 .expand-btn {
-  color: #ffffff;
-  font-size: 0.85rem;
   flex: 0 0 auto;
 }
 
@@ -250,7 +241,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--qa-surface-raised);
   border: 1px solid var(--qa-outline-variant);
   box-shadow: 0 8px 20px rgb(0 0 0 / 16%);
 
@@ -275,18 +266,18 @@
     text-align: left;
     padding: 10px 12px;
     background: transparent;
-    color: #0b1c30;
+    color: var(--qa-on-primary);
     cursor: pointer;
     white-space: normal;
     word-break: break-word;
     overflow-wrap: anywhere;
     transition: background-color 0.15s ease;
 
-    img {
+    svg {
       width: 16px;
       height: 16px;
       flex: 0 0 auto;
-      color: #004ac6;
+      color: var(--cl-icon-folder);
     }
 
     span {
@@ -294,17 +285,17 @@
     }
 
     &:hover {
-      background: #eef4ff;
+      background: var(--qa-surface-container);
     }
 
     &:focus-visible {
-      outline: 2px solid #004ac6;
+      outline: 2px solid var(--qa-primary);
       outline-offset: -2px;
-      background: #eef4ff;
+      background: var(--qa-surface-container);
     }
 
     &:active {
-      background: #dce9ff;
+      background: var(--qa-surface-container-high);
     }
   }
 }

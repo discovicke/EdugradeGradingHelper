@@ -2,19 +2,21 @@ import { Component, inject, signal } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { CardItem } from '../card/card.component';
+import { LucideCamera } from '@lucide/angular';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-take-photo',
-  imports: [],
+  imports: [LucideCamera],
   templateUrl: './take-photo.component.html',
   styleUrl: './take-photo.component.scss',
 })
 export class TakePhotoComponent {
   private readonly apiService = inject(ApiService);
   private readonly previewState = inject(PreviewStateService);
+  private readonly toastService = inject(ToastService);
 
   readonly isUploading = signal(false);
-  readonly uploadStatusMessage = signal('');
 
   async onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
@@ -25,10 +27,13 @@ export class TakePhotoComponent {
     }
 
     this.isUploading.set(true);
-    this.uploadStatusMessage.set('Laddar upp fil...');
+    const toastId = this.toastService.startUpload(selectedFile.name);
 
     try {
+      this.toastService.updateUploadProgress(toastId, 40);
       const response = await this.apiService.uploadFile(selectedFile, this.previewState.selectedFolderId());
+      this.toastService.updateUploadProgress(toastId, 100);
+
       const extension = this.getExtension(selectedFile.name);
 
       const newFileCard: CardItem = {
@@ -40,10 +45,10 @@ export class TakePhotoComponent {
       };
 
       this.previewState.prependFileCard(newFileCard);
-      this.uploadStatusMessage.set('Uppladdning klar.');
+      this.toastService.finishUpload(toastId, true);
     } catch (error) {
       console.error('Uppladdning misslyckades', error);
-      this.uploadStatusMessage.set('Kunde inte ladda upp filen. Försök igen.');
+      this.toastService.finishUpload(toastId, false);
     } finally {
       this.isUploading.set(false);
       input.value = '';

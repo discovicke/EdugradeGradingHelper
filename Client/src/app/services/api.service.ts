@@ -2,6 +2,8 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpEvent, HttpEventType, HttpResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import {ChecklistInstance} from '../models/checklist-instance-models';
+import { ConflictEnum } from '../models/conflict-enum.models';
+import { ConflictRequest } from '../dtos/conflict.dtos';
 
 
 export interface Folder {
@@ -10,6 +12,9 @@ export interface Folder {
   createdAt: string;
   parentId: number | null;
   children: Folder[];
+  isCompleted: boolean | null;
+  completedChecklistCount: number;
+  totalChecklistCount: number;
   checklists?: ChecklistInstance[];
 }
 
@@ -23,6 +28,7 @@ export interface ServerFile {
 
 export interface UploadFileResponse {
   id: number;
+  name?: string;
   createdAt: string;
 }
 
@@ -179,7 +185,7 @@ async getSearchScopeFiles(folderId: number | null): Promise<ServerFile[]> {
     });
   }
 
-  async uploadFile(file: File, parentId: number | null = null): Promise<UploadFileResponse> {
+  async uploadFile(file: File, parentId: number | null = null, conflictResolution?: ConflictEnum): Promise<UploadFileResponse> {
     if (!file) {
       throw new Error('File is required');
     }
@@ -189,36 +195,54 @@ async getSearchScopeFiles(folderId: number | null): Promise<ServerFile[]> {
     if (parentId !== null) {
       formData.append('parentId', String(parentId));
     }
+    if (conflictResolution !== undefined) {
+      formData.append('conflictResolution', String(conflictResolution));
+    }
     formData.append('fileData', file, file.name);
 
     return firstValueFrom(this.http.post<UploadFileResponse>('/api/files', formData));
   }
 
-  async deleteFile(id: number): Promise<void> {
-    await firstValueFrom(
-      this.http.delete(`/api/files/${id}`)
-    );
+  async overwriteFile(file: File, conflictRequest: ConflictRequest): Promise<UploadFileResponse> {
+    if (!file) {
+      throw new Error('File is required');
+    }
+
+    const formData = new FormData();
+    formData.append('id', String(conflictRequest.id));
+    formData.append('name', conflictRequest.name);
+    formData.append('parentId', String(conflictRequest.parentId));
+    formData.append('conflictEnum', String(conflictRequest.conflictEnum));
+    formData.append('fileData', file, file.name);
+
+    return firstValueFrom(this.http.put<UploadFileResponse>(`/api/files/${conflictRequest.id}`, formData));
   }
-  async deleteFolder(id: number): Promise<void> {
-    await firstValueFrom(
-      this.http.delete(`/api/folders/${id}`)
-    );
-  }
-  async updateFileName(id: number, newName: string): Promise<any> {
-    return await firstValueFrom(
-      this.http.put(`/api/files/${id}`, {
-        id: id,
-        name: newName
-      })
-    );
-  }
-  async updateFolderName(id: number, newName: string): Promise<any> {
-    return await firstValueFrom(
-      this.http.put(`/api/folders/${id}`, {
-        name: newName
-      })
-    );
-  }
+
+ async deleteFile(id: number): Promise<void>{
+  await firstValueFrom(
+    this.http.delete(`/api/files/${id}`)
+  );
+ }
+ async deleteFolder(id:number): Promise<void>{
+  await firstValueFrom(
+    this.http.delete(`/api/folders/${id}`)
+  );
+ }
+async updateFileName(id: number, newName:string):Promise<any>{
+  return await firstValueFrom(
+    this.http.put(`/api/files/${id}`,{
+      id: id,
+      name: newName
+    })
+  );
+}
+async updateFolderName(id: number, newName: string):Promise<any>{
+  return await firstValueFrom(
+    this.http.put(`/api/folders/${id}`, {
+      name: newName
+    })
+  );
+}
 
   async getRelevantFilesForFolder(folderId: number): Promise<ServerFile[]> {
     return firstValueFrom(this.http.get<ServerFile[]>(`/api/folders/${folderId}/view`));

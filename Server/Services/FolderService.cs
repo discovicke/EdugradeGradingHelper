@@ -1,11 +1,11 @@
 using System.Data;
+using System.Text.Json;
 using Backend.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
 using Server.Helpers;
 using Server.Interfaces;
 using Server.Models;
-using System.Text.Json;
 using ArchiveNode = Server.Helpers.FolderArchiveBuilderHelper.ArchiveNode;
 
 namespace Server.Services;
@@ -24,10 +24,11 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
             {
                 try
                 {
-                    var folderExists = await dbContext.Items.AnyAsync(i =>
-                        i.ParentId == request.ParentId
-                        && i.Name.ToLower() == request.Name.ToLower()
-                        && !i.IsFile,
+                    var folderExists = await dbContext.Items.AnyAsync(
+                        i =>
+                            i.ParentId == request.ParentId
+                            && i.Name.ToUpper() == request.Name.ToUpper()
+                            && !i.IsFile,
                         token
                     );
 
@@ -71,7 +72,10 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
 
     public Task<FolderResponse?> GetFolderAsync(long id)
     {
-        return WithCancellationScopeAsync($"get-folder:{id}", token => GetFolderCoreAsync(id, token));
+        return WithCancellationScopeAsync(
+            $"get-folder:{id}",
+            token => GetFolderCoreAsync(id, token)
+        );
     }
 
     public Task<List<FolderResponse>> GetFolderChildrenAsync(long parentId)
@@ -115,7 +119,13 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
                     .Items.AsNoTracking()
                     .Where(i => i.ParentId == null && !i.IsFile)
                     .OrderBy(i => i.Name)
-                    .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
+                    .Select(i => new FolderProjection(
+                        i.Id,
+                        i.Name,
+                        i.CreatedAt,
+                        i.ParentId,
+                        i.IsCompleted
+                    ))
                     .ToListAsync(token);
 
                 var result = new List<FolderResponse>(roots.Count);
@@ -189,7 +199,13 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
                     .Items.AsNoTracking()
                     .Where(i => !i.IsFile && i.ParentId == currentFolder.ParentId && i.Id != id)
                     .OrderBy(i => i.Name)
-                    .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
+                    .Select(i => new FolderProjection(
+                        i.Id,
+                        i.Name,
+                        i.CreatedAt,
+                        i.ParentId,
+                        i.IsCompleted
+                    ))
                     .ToListAsync(token);
 
                 return siblingRows
@@ -198,7 +214,8 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
                         sibling.Name,
                         sibling.CreatedAt,
                         sibling.ParentId,
-                        []
+                        [],
+                        sibling.IsCompleted
                     ))
                     .ToList();
             }
@@ -233,10 +250,17 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
             {
                 try
                 {
+                    var parentId = await dbContext
+                        .Items.Where(i => i.Id == id && !i.IsFile)
+                        .Select(i => i.ParentId)
+                        .FirstOrDefaultAsync(token);
+
                     var deleted = await dbContext
-                        .Items
-                        .Where(i => i.Id == id && !i.IsFile)
+                        .Items.Where(i => i.Id == id && !i.IsFile)
                         .ExecuteDeleteAsync(token);
+
+                    if (deleted > 0 && parentId.HasValue)
+                        await RecalculateCompletionAsync(parentId.Value);
 
                     return deleted > 0;
                 }
@@ -268,7 +292,8 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
                             i.Name,
                             i.CreatedAt,
                             i.ParentId,
-                            new List<FolderResponse>()
+                            new List<FolderResponse>(),
+                            i.IsCompleted
                         ))
                         .ToListAsync(token);
                 }
@@ -297,20 +322,96 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
                         i.Name,
                         i.CreatedAt,
                         i.ParentId,
-                        new List<FolderResponse>()
+                        new List<FolderResponse>(),
+                        i.IsCompleted
                     ))
                     .ToListAsync(token);
             }
         );
     }
 
-    private async Task<FolderResponse?> GetFolderCoreAsync(long id, CancellationToken cancellationToken)
+    private async Task<FolderResponse?> GetFolderCoreAsync(
+        long id,
+        CancellationToken cancellationToken
+    )
     {
         var root = await GetFolderProjectionByIdAsync(id, cancellationToken);
         if (root is null)
             return null;
 
         return await BuildFolderResponseAsync(root, FolderTreeDepth, cancellationToken);
+    }
+
+    /// <summary>
+    /// Räknar om IsCompleted för en mapp och propagerar uppåt till alla förfäder.
+    /// Går bara uppåt – undermappars status påverkas inte.
+    /// <list type="bullet">
+    ///   <item><c>true</c> = allt som kan verifieras är verifierat</item>
+    ///   <item><c>false</c> = något är ofullständigt</item>
+    ///   <item><c>null</c> = inget att verifiera (tomma mappar hela vägen ner)</item>
+    /// </list>
+    /// </summary>
+    public async Task RecalculateCompletionAsync(long folderId)
+    {
+        var currentId = (long?)folderId;
+
+        while (currentId.HasValue)
+        {
+            var isComplete = await CalculateSingleFolderCompletionAsync(currentId.Value);
+
+            var folder = await dbContext.Items.FindAsync(currentId.Value);
+            if (folder is null)
+                break;
+
+            if (folder.IsCompleted == isComplete)
+                break; // Inget ändrades – förfädern påverkas inte heller
+
+            folder.IsCompleted = isComplete;
+            currentId = folder.ParentId;
+
+            // Spara direkt så nästa iteration läser uppdaterat värde från DB
+            await dbContext.SaveChangesAsync();
+        }
+    }
+
+    /// <summary>
+    /// Beräknar IsCompleted för en enskild mapp baserat på dess direkta checklists och undermappar.
+    /// </summary>
+    private async Task<bool?> CalculateSingleFolderCompletionAsync(long folderId)
+    {
+        // Kolla direkta checklist-instanser
+        var hasIncompleteChecklist = await dbContext
+            .ChecklistInstances.AsNoTracking()
+            .AnyAsync(ci => ci.FolderId == folderId && !ci.IsCompleted);
+
+        if (hasIncompleteChecklist)
+            return false;
+
+        var hasAnyChecklist = await dbContext
+            .ChecklistInstances.AsNoTracking()
+            .AnyAsync(ci => ci.FolderId == folderId);
+
+        // Kolla direkta undermappar
+        var childStatuses = await dbContext
+            .Items.AsNoTracking()
+            .Where(i => i.ParentId == folderId && !i.IsFile)
+            .Select(i => i.IsCompleted)
+            .ToListAsync();
+
+        // Om någon undermapp är false → false
+        if (childStatuses.Any(s => s == false))
+            return false;
+
+        // Om alla checklists klara (och inget barn är false) → true
+        if (hasAnyChecklist)
+            return true;
+
+        // Om någon undermapp är true (och ingen är false) → true
+        if (childStatuses.Any(s => s == true))
+            return true;
+
+        // Varken checklists eller undermappar med status → null
+        return null;
     }
 
     private async Task<FolderResponse> BuildFolderResponseAsync(
@@ -323,7 +424,10 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
 
         if (remainingDepth > 0)
         {
-            var childProjections = await GetChildFolderProjectionsAsync(folder.Id, cancellationToken);
+            var childProjections = await GetChildFolderProjectionsAsync(
+                folder.Id,
+                cancellationToken
+            );
             children = new List<FolderResponse>(childProjections.Count);
 
             foreach (var child in childProjections)
@@ -342,7 +446,8 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
             folder.Name,
             folder.CreatedAt,
             folder.ParentId,
-            children
+            children,
+            folder.IsCompleted
         );
     }
 
@@ -354,7 +459,13 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
         var rootFolder = await dbContext
             .Items.AsNoTracking()
             .Where(i => i.Id == rootFolderId && !i.IsFile)
-            .Select(i => new ArchiveItemProjection(i.Id, i.Name, i.IsFile, i.ContentPath, i.CreatedAt))
+            .Select(i => new ArchiveItemProjection(
+                i.Id,
+                i.Name,
+                i.IsFile,
+                i.ContentPath,
+                i.CreatedAt
+            ))
             .FirstOrDefaultAsync(cancellationToken);
 
         if (rootFolder is null)
@@ -374,7 +485,13 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
             .Where(i => i.ParentId == parentId)
             .OrderBy(i => i.IsFile)
             .ThenBy(i => i.Name)
-            .Select(i => new ArchiveItemProjection(i.Id, i.Name, i.IsFile, i.ContentPath, i.CreatedAt))
+            .Select(i => new ArchiveItemProjection(
+                i.Id,
+                i.Name,
+                i.IsFile,
+                i.ContentPath,
+                i.CreatedAt
+            ))
             .ToListAsync(cancellationToken);
 
         var mappedChildren = new List<ArchiveNode>(rootChildren.Count);
@@ -420,7 +537,13 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
             .Where(i => i.ParentId == node.Id)
             .OrderBy(i => i.IsFile)
             .ThenBy(i => i.Name)
-            .Select(i => new ArchiveItemProjection(i.Id, i.Name, i.IsFile, i.ContentPath, i.CreatedAt))
+            .Select(i => new ArchiveItemProjection(
+                i.Id,
+                i.Name,
+                i.IsFile,
+                i.ContentPath,
+                i.CreatedAt
+            ))
             .ToListAsync(cancellationToken);
 
         var mappedChildren = new List<ArchiveNode>(children.Count);
@@ -434,11 +557,16 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
             node.Id,
             cancellationToken
         );
-        var mappedChecklists = checklistInstances
-            .Select(MapChecklistProjectionToPrint)
-            .ToList();
+        var mappedChecklists = checklistInstances.Select(MapChecklistProjectionToPrint).ToList();
 
-        return new ArchiveNode(node.Name, false, null, node.CreatedAt, mappedChildren, mappedChecklists);
+        return new ArchiveNode(
+            node.Name,
+            false,
+            null,
+            node.CreatedAt,
+            mappedChildren,
+            mappedChecklists
+        );
     }
 
     private static FolderTreeNodeResponse MapTreeNode(ArchiveNode node)
@@ -451,7 +579,6 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
             children.Count > 0 ? children : null
         );
     }
-
 
     private Task<Item?> GetFolderEntityAsync(long id, CancellationToken cancellationToken)
     {
@@ -481,7 +608,7 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
         return dbContext
             .Items.AsNoTracking()
             .Where(i => i.Id == id && !i.IsFile)
-            .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
+            .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId, i.IsCompleted))
             .FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -494,11 +621,13 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
             .Items.AsNoTracking()
             .Where(i => i.ParentId == parentId && !i.IsFile)
             .OrderBy(i => i.Name)
-            .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId))
+            .Select(i => new FolderProjection(i.Id, i.Name, i.CreatedAt, i.ParentId, i.IsCompleted))
             .ToListAsync(cancellationToken);
     }
 
-    private async Task<List<ChecklistArchiveProjection>> GetChecklistArchiveProjectionsForFolderAsync(
+    private async Task<
+        List<ChecklistArchiveProjection>
+    > GetChecklistArchiveProjectionsForFolderAsync(
         long folderId,
         CancellationToken cancellationToken
     )
@@ -516,8 +645,7 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
                 ci.Name,
                 ci.IsCompleted,
                 ci.Comments,
-                ci.ItemInstances
-                    .OrderBy(item => item.CreatedAt)
+                ci.ItemInstances.OrderBy(item => item.CreatedAt)
                     .Select(item => new ChecklistItemArchiveProjection(
                         item.Name,
                         item.IsCompleted,
@@ -534,8 +662,8 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
     {
         var checklistComments = NormalizeComments(checklist.Comments);
 
-        var itemPrints = checklist.Items
-            .Select(item => new ArchiveChecklistPrinterHelper.ChecklistItemPrint(
+        var itemPrints = checklist
+            .Items.Select(item => new ArchiveChecklistPrinterHelper.ChecklistItemPrint(
                 item.Name,
                 item.IsCompleted,
                 NormalizeComments(item.Comments)
@@ -571,7 +699,9 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
                     var parsed = JsonSerializer.Deserialize<string[]>(trimmed);
                     if (parsed is { Length: > 0 })
                     {
-                        result.AddRange(parsed.Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c.Trim()));
+                        result.AddRange(
+                            parsed.Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c.Trim())
+                        );
                         continue;
                     }
                 }
@@ -605,7 +735,14 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
         }
     }
 
-    private sealed record FolderProjection(long Id, string Name, DateTime CreatedAt, long? ParentId);
+    private sealed record FolderProjection(
+        long Id,
+        string Name,
+        DateTime CreatedAt,
+        long? ParentId,
+        bool? IsCompleted
+    );
+
     private sealed record ArchiveItemProjection(
         long Id,
         string Name,
@@ -626,5 +763,4 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
         bool IsCompleted,
         string[] Comments
     );
-
 }

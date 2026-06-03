@@ -1,0 +1,27 @@
+<div class="toast-item" [ngClass]="toast().type" role="alert">
+  <div class="toast-icon">
+    @switch (toast().type) {
+      @case ('success') { <svg lucideCheckCircle size="20"></svg> }
+      @case ('error') { <svg lucideAlertCircle size="20"></svg> }
+      @case ('upload') { <svg lucideUpload size="20" class="upload-spin"></svg> }
+      @default { <svg lucideInfo size="20"></svg> }
+    }
+  </div>
+
+  <div class="toast-content">
+    <div class="toast-message">{{ toast().message }}</div>
+    @if (toast().fileName) {
+      <div class="toast-filename">{{ toast().fileName }}</div>
+    }
+    
+    @if (toast().type === 'upload' && toast().progress !== undefined) {
+      <div class="progress-container">
+        <div class="progress-bar" [style.width.%]="toast().progress"></div>
+      </div>
+    }
+  </div>
+
+  <button class="toast-close" (click)="onClose()">
+    <svg lucideX size="18"></svg>
+  </button>
+</div>

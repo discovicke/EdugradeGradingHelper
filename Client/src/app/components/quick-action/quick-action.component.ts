@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { TextNoteComponent } from '../text-note/text-note.component';
+import { LucideArrowLeft, LucideSquarePen, LucideX } from '@lucide/angular';
 
 export type activeMenuView =
   | 'quickActionOverview'
@@ -17,7 +18,7 @@ const actionToState: Record<activeMenuAction, activeMenuView> = {
 
 @Component({
   selector: 'app-quickaction',
-  imports: [TextNoteComponent],
+  imports: [TextNoteComponent, LucideArrowLeft, LucideSquarePen, LucideX],
   templateUrl: './quick-action.component.html',
   styleUrl: './quick-action.component.scss',
 })

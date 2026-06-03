@@ -3,7 +3,8 @@
     <app-add-card class="checklist-add-card" [label]="triggerLabel()" (addClicked)="showChecklists.set(true)"></app-add-card>
   } @else {
     <button class="show-checklist-button" (click)="showChecklists.set(true)">
-      + Checklistor
+      <svg lucidePlus [size]="16" [strokeWidth]="2.5"></svg>
+      <span>Checklistor</span>
     </button>
   }
 
@@ -13,7 +14,9 @@
     <div class="checklist-modal">
       <header class="modal-header">
         <h3>Lägg till checklista</h3>
-        <button class="modal-close" (click)="closeModal()">×</button>
+        <button class="modal-close" (click)="closeModal()" aria-label="Stäng">
+          <svg lucideX [size]="18" [strokeWidth]="2.5"></svg>
+        </button>
       </header>
 
       <div class="modal-body">
@@ -31,10 +34,10 @@
                 <span class="template-title">{{ checklist.name }}</span>
                 <span class="template-subtitle">Lägg till i aktuell mapp</span>
               </div>
-              
+
               <div class="template-menu-container" (click)="$event.stopPropagation()">
                 <button type="button" class="menu-trigger" (click)="toggleMenu(checklist, $event)">
-                  <span class="icon-dots"></span>
+                  <svg class="icon-dots" lucideEllipsis [size]="18" [strokeWidth]="2.4"></svg>
                 </button>
                 @if (openMenuId() === checklist.id) {
                   <article class="dropdown-menu">
@@ -49,9 +52,6 @@
           }
         </div>
 
-        @if (errorMessage()) {
-          <p class="error-message">{{ errorMessage() }}</p>
-        }
       </div>
     </div>
   }

@@ -3,6 +3,8 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { ApiService } from '../../services/api.service';
+import { ConflictEnum } from '../../models/conflict-enum.models';
+import { LucideSendHorizontal } from '@lucide/angular';
 
 
 export interface FolderNote {
@@ -21,6 +23,7 @@ export interface FolderNote {
     ReactiveFormsModule,
     FormsModule,
     CommonModule,
+    LucideSendHorizontal,
   ],
   templateUrl: './text-note.component.html',
   styleUrl: './text-note.component.scss',
@@ -52,9 +55,10 @@ export class TextNoteComponent {
     const blob = new Blob([name], { type: 'text/plain' });
     const file = new File([blob], `${name}.log`, { type: 'text/plain' });
 
-    await this.apiService.uploadFile(file, parentId);
+    const response = await this.apiService.uploadFile(file, parentId, ConflictEnum.AutoRename);
 
-    this.previewState.addQuickLogFile(this.currentNote.trim());
+    const displayName = (response.name ?? this.currentNote.trim()).replace('.log', '');
+    this.previewState.addQuickLogFile(displayName);
     this.currentNote = '';
   }
 }

@@ -1,19 +1,6 @@
 <header class="main-header" (click)="closeSiblingMenu()">
-  <button
-    class="icon-btn"
-    type="button"
-    [disabled]="!canGoBack()"
-    (click)="$event.stopPropagation(); backClicked.emit()"
-  >
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path
-        d="M6 12H18M6 12L11 7M6 12L11 17"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
+  <button class="icon-btn" type="button" [disabled]="!canGoBack()" (click)="$event.stopPropagation(); backClicked.emit()">
+    <svg lucideArrowLeft [size]="22" [strokeWidth]="2"></svg>
   </button>
 
   <div class="breadcrumb-row" (click)="$event.stopPropagation()">
@@ -26,7 +13,7 @@
       >
         Start
       </button>
-      
+
       @if (previewState.isSummaryVisible()) {
       }
 
@@ -51,7 +38,7 @@
               (click)="$event.stopPropagation(); toggleSiblingMenu()"
             >
               <span class="current-folder-text">{{ currentPathLabel() }}</span>
-              <span class="expand-btn">▼</span>
+              <svg class="expand-btn" lucideChevronDown [size]="14" [strokeWidth]="2.5"></svg>
             </button>
           } @else {
             <span class="current-folder">{{ currentPathLabel() }}</span>
@@ -66,7 +53,7 @@
           @for (folder of siblings(); track folder.id) {
             <li>
               <button type="button" (click)="onSelectSibling(folder.id)">
-                <img src="/assets/icons/folder.svg" alt="" aria-hidden="true" />
+                <svg lucideFolder [size]="16" [strokeWidth]="2"></svg>
                 <span>{{ folder.name }}</span>
               </button>
             </li>
@@ -84,22 +71,19 @@
   [attr.title]="isArchiveDownloading() ? 'Laddar ner zip' : 'Ladda ner mapp som zip'"
   (click)="archiveClicked.emit()"
   >
-  @if (isArchiveDownloading()) {
-    @if (archiveDownloadProgress() !== null) {
-      <span class="archive-progress">{{ archiveDownloadProgress() }}%</span>
+    @if (isArchiveDownloading()) {
+      @if (archiveDownloadProgress() !== null) {
+        <span class="archive-progress">{{ archiveDownloadProgress() }}%</span>
+      } @else {
+        <span class="archive-progress">...</span>
+      }
     } @else {
-      <span class="archive-progress">...</span>
+      <svg class="archive-icon" lucideDownload [size]="18" [strokeWidth]="2"></svg>
+      <span class="archive-label">Ladda ner zip</span>
     }
-  } @else {
-    <svg class="archive-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M12 3V15M12 15L7 10M12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-    </svg>
-    <span class="archive-label">Ladda ner zip</span>
-  }
-</button>
-<button class="icon-btn quickaction-btn" type="button" (click)="previewState.toggleSummary(true)">
-  ☰
-</button>
+  </button>
 
+  <button class="icon-btn quickaction-btn" type="button" (click)="previewState.toggleSummary(true)">
+    <svg lucideMenu [size]="22" [strokeWidth]="2.2"></svg>
+  </button>
 </header>

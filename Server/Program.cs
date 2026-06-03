@@ -14,10 +14,11 @@ builder.Services.AddScoped<IFolderService, FolderService>();
 builder.Services.AddScoped<IFileService, FileService>();
 builder.Services.AddScoped<IChecklistService, ChecklistService>();
 builder.Services.AddScoped<IChecklistInstanceService, ChecklistInstanceService>();
+builder.Services.AddScoped<IConflictResolverService, ConflictResolverService>();
 builder.Services.AddAntiforgery();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite("Data Source=Infrastructure/app.db")
+    options.UseSqlite("Data Source=Infrastructure/app.db;Foreign Keys=True")
 );
 
 var app = builder.Build();

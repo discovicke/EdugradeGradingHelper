@@ -7,11 +7,18 @@ using Server.Models;
 
 namespace Server.Services;
 
-public class FileService(AppDbContext dbContext, CancellationManager cancellationManager) : IFileService
+public class FileService(AppDbContext dbContext, CancellationManager cancellationManager, IConflictResolverService conflictResolver)
+    : IFileService
 {
     /// <summary>
-    /// Skapar en ny fil. Den tar emot en CreateFileRequest som innehåller namnet på filen och dess parentId, samt själva filströmmen som en IFormFile.
-    /// Filen sparas på disk i en mapp som heter Uploads, dess metadata sparas i databasen, returnerar filen id och createdAt.
+    /// Skapar en ny fil. Om en fil med samma namn redan finns i målmappen måste
+    /// <c>ConflictResolution</c> anges för att hantera konflikten:
+    /// <list type="bullet">
+    ///   <item><description><b>Overwrite</b> – Ersätter befintlig fils innehåll på disk och uppdaterar DB-posten.</description></item>
+    ///   <item><description><b>AutoRename</b> – Ger den nya filen ett unikt namn (t.ex. "fil (1).pdf") och skapar en ny post.</description></item>
+    ///   <item><description><b>ManualRename</b> – Kastar <see cref="InvalidOperationException"/> eftersom namnet måste vara unikt.</description></item>
+    /// </list>
+    /// Om <c>ConflictResolution</c> är null och en namnkonflikt finns, kastas <see cref="InvalidOperationException"/>.
     /// </summary>
     public Task<FileResponse> CreateFileAsync(CreateFileRequest request, IFormFile fileData)
     {
@@ -22,45 +29,34 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                 if (fileData is null)
                     throw new ArgumentException("Fildata saknas.");
 
-                var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
-                Directory.CreateDirectory(uploadPath);
-
-                var ext = Path.GetExtension(request.Name);
-                var tempName = $"{Guid.NewGuid()}{ext}";
-                var relativeContentPath = Path.Combine("Uploads", tempName);
-                var tempPath = Path.Combine(uploadPath, tempName);
-
-                await using (var stream = new FileStream(tempPath, FileMode.CreateNew))
-                {
-                    await fileData.CopyToAsync(stream, token);
-                }
-
-                var item = new Item
-                {
-                    Name = request.Name,
-                    ContentPath = relativeContentPath,
-                    IsFile = true,
-                    ParentId = request.ParentId,
-                };
-
-                try
-                {
-                    dbContext.Add(item);
-                    await dbContext.SaveChangesAsync(token);
-                }
-                catch
-                {
-                    File.Delete(tempPath);
-                    throw;
-                }
-
-                return new FileResponse(
-                    item.Id,
-                    item.Name,
-                    item.CreatedAt,
-                    item.ParentId,
-                    item.ContentPath
+                string normalizedName = request.Name.ToUpper();
+                var existingFile = await dbContext.Items.FirstOrDefaultAsync(
+                    i => i.ParentId == request.ParentId
+                        && i.Name.ToUpper() == normalizedName
+                        && i.IsFile,
+                    token
                 );
+
+                if (existingFile is not null)
+                {
+                    if (request.ConflictResolution is null)
+                    {
+                        throw new InvalidOperationException(
+                            $"En fil med namnet '{request.Name}' finns redan i denna mapp. " +
+                            $"Skicka med conflictResolution för att hantera konflikten.");
+                    }
+
+                    return request.ConflictResolution switch
+                    {
+                        ConflictEnum.Overwrite => await conflictResolver.OverwriteOnCreateAsync(existingFile, request, fileData, token),
+                        ConflictEnum.AutoRename => await conflictResolver.AutoRenameOnCreateAsync(request, fileData, token),
+                        ConflictEnum.ManualRename => throw new InvalidOperationException(
+                            $"En fil med namnet '{request.Name}' finns redan. ManualRename kräver ett unikt filnamn."),
+                        _ => throw new InvalidOperationException("Ogiltig konfliktlösning.")
+                    };
+                }
+
+                return await conflictResolver.SaveNewFileAsync(request.Name, request.ParentId, fileData, token);
             }
         );
     }
@@ -86,7 +82,7 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                 if (string.IsNullOrWhiteSpace(files.ContentPath))
                     throw new KeyNotFoundException("Filens contentPath saknas.");
 
-                var fullPath = ResolveContentPath(files.ContentPath);
+                var fullPath = ContentPathHelper.ResolveContentPath(files.ContentPath);
 
                 if (!File.Exists(fullPath))
                     throw new KeyNotFoundException("Filen hittades inte.");
@@ -191,11 +187,19 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                 return await dbContext
                     .Items.AsNoTracking()
                     .Where(i =>
-                        i.IsFile && i.ParentId.HasValue && relevantFolderIds.Contains(i.ParentId.Value)
+                        i.IsFile
+                        && i.ParentId.HasValue
+                        && relevantFolderIds.Contains(i.ParentId.Value)
                     )
                     .OrderBy(i => i.ParentId)
                     .ThenBy(i => i.Name)
-                    .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath, i.Parent != null ? i.Parent.Name : null))
+                    .Select(i => new FileResponse(
+                        i.Id, 
+                        i.Name, 
+                        i.CreatedAt, 
+                        i.ParentId, 
+                        i.ContentPath, 
+                        i.Parent != null ? i.Parent.Name : null))
                     .ToListAsync(token);
             }
         );
@@ -226,8 +230,14 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
     }
 
     /// <summary>
-    /// Uppdaterar en fil baserat på dess ID. Och returnerar namnet och parentId.
-    /// Returnerar null om filen inte finns eller om den inte är en fil.
+    /// Uppdaterar en fil baserat på dess ID. Om det nya namnet krockar med en befintlig fil
+    /// i samma mapp måste <c>ConflictResolution</c> anges för att hantera konflikten:
+    /// <list type="bullet">
+    ///   <item><description><b>Overwrite</b> – Kopierar källfilens innehåll till den konflikterande filen, tar bort källfilen (DB + disk).</description></item>
+    ///   <item><description><b>AutoRename</b> – Ger filen ett unikt namn automatiskt (t.ex. "fil (1).pdf").</description></item>
+    ///   <item><description><b>ManualRename</b> – Kastar <see cref="InvalidOperationException"/> eftersom namnet måste vara unikt.</description></item>
+    /// </list>
+    /// Om <c>ConflictResolution</c> är null och en namnkonflikt finns, kastas <see cref="InvalidOperationException"/>.
     /// </summary>
     public Task<FileResponse?> UpdateFileAsync(UpdateFileRequest request)
     {
@@ -240,6 +250,37 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                     .FirstOrDefaultAsync(token);
                 if (item is null)
                     throw new KeyNotFoundException("Filen hittades inte.");
+
+                var targetParentId = request.ParentId ?? item.ParentId;
+                var targetName = request.Name;
+                string targetNormalized = targetName.ToUpper();
+
+                var conflictingFile = await dbContext.Items.FirstOrDefaultAsync(
+                    i => i.ParentId == targetParentId
+                        && i.Name.ToUpper() == targetNormalized
+                        && i.IsFile
+                        && i.Id != item.Id,
+                    token
+                );
+
+                if (conflictingFile is not null)
+                {
+                    if (request.ConflictResolution is null)
+                    {
+                        throw new InvalidOperationException(
+                            $"En fil med namnet '{targetName}' finns redan. " +
+                            $"Skicka med conflictResolution för att hantera konflikten.");
+                    }
+
+                    return request.ConflictResolution switch
+                    {
+                        ConflictEnum.Overwrite => await conflictResolver.OverwriteOnUpdateAsync(item, conflictingFile, targetName, token),
+                        ConflictEnum.AutoRename => await conflictResolver.AutoRenameOnUpdateAsync(item, request, token),
+                        ConflictEnum.ManualRename => throw new InvalidOperationException(
+                            $"En fil med namnet '{targetName}' finns redan. ManualRename kräver ett unikt filnamn."),
+                        _ => throw new InvalidOperationException("Ogiltig konfliktlösning.")
+                    };
+                }
 
                 item.Name = request.Name;
                 await dbContext.SaveChangesAsync(token);
@@ -274,7 +315,7 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
 
                 var fullPath = string.IsNullOrWhiteSpace(file.ContentPath)
                     ? null
-                    : ResolveContentPath(file.ContentPath);
+                    : ContentPathHelper.ResolveContentPath(file.ContentPath);
 
                 dbContext.Items.Remove(file);
                 await dbContext.SaveChangesAsync(token);
@@ -288,11 +329,44 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
         );
     }
 
-    private static string ResolveContentPath(string contentPath)
+    public Task<FileResponse?> UpdateFileWithContentAsync(UpdateFileRequest request, IFormFile? fileData)
     {
-        return Path.IsPathRooted(contentPath)
-            ? contentPath
-            : Path.Combine(Directory.GetCurrentDirectory(), contentPath);
+        return WithCancellationScopeAsync<FileResponse?>(
+            $"update-file-content:{request.Id}",
+            async token =>
+            {
+                if (fileData is null)
+                    throw new ArgumentException("Fildata saknas.");
+
+                var item = await dbContext
+                    .Items.Where(i => i.Id == request.Id && i.IsFile)
+                    .FirstOrDefaultAsync(token);
+                if (item is null)
+                    throw new KeyNotFoundException("Filen hittades inte.");
+
+                if (!string.Equals(item.Name, request.Name, StringComparison.OrdinalIgnoreCase)
+                    || item.ParentId != request.ParentId)
+                {
+                    var targetParentId = request.ParentId ?? item.ParentId;
+                    var conflictingFile = await dbContext.Items.FirstOrDefaultAsync(
+                        i => i.ParentId == targetParentId
+                            && i.Name.ToUpper() == request.Name.ToUpper()
+                            && i.IsFile
+                            && i.Id != item.Id,
+                        token
+                    );
+
+                    if (conflictingFile is not null)
+                    {
+                        throw new InvalidOperationException(
+                            $"En fil med namnet '{request.Name}' finns redan. " +
+                            $"Skicka med conflictResolution för att hantera konflikten.");
+                    }
+                }
+
+                return await conflictResolver.OverwriteFileByIdAsync(item, request.Name, request.ParentId, fileData, token);
+            }
+        );
     }
 
     public Task<List<FileResponse>> GetSearchScopeFilesAsync(long? folderId)
@@ -307,7 +381,13 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                         .Items.AsNoTracking()
                         .Where(i => i.IsFile)
                         .OrderBy(i => i.Name)
-                        .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath))
+                        .Select(i => new FileResponse(
+                            i.Id,
+                            i.Name,
+                            i.CreatedAt,
+                            i.ParentId,
+                            i.ContentPath
+                        ))
                         .ToListAsync(token);
                 }
 
@@ -334,7 +414,13 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                         && descendantFolderIds.Contains(i.ParentId.Value)
                     )
                     .OrderBy(i => i.Name)
-                    .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath))
+                    .Select(i => new FileResponse(
+                        i.Id,
+                        i.Name,
+                        i.CreatedAt,
+                        i.ParentId,
+                        i.ContentPath
+                    ))
                     .ToListAsync(token);
             }
         );

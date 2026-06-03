@@ -2,15 +2,22 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Server.Dtos;
 using Server.Interfaces;
+using Server.Models;
 
 namespace Server.Endpoints;
 
 public static class FileEndpoints
 {
+    /// <summary>
+    /// Konfigurerar alla fil-relaterade API-endpoints under /api/files.
+    /// </summary>
     public static void ConfigureFileEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/files");
 
+        /// <summary>
+        /// GET /api/files/search-scope?folderId= – Hämtar filer inom en sök-scopemapp (CTE-baserat).
+        /// </summary>
         group.MapGet("/search-scope", async (IFileService FileService, [FromQuery] long? folderId) =>
         {
             try
@@ -24,15 +31,18 @@ public static class FileEndpoints
             }
         });
 
-        // TODO - POST: acceptera multipart/form-data med IFormFile, streama till disk, returnera id + createdAt
-        // TODO - använd .DisableAntiforgery() om nödvändigt
-        group.MapPost("/", async (IFileService FileService, [FromForm] string name, [FromForm] long? parentId, IFormFile fileData) =>
+        /// <summary>
+        /// POST /api/files – Skapar en ny fil. Accepterar multipart/form-data med namn, parentId,
+        /// fildata och valfri conflictResolution (Overwrite, AutoRename, ManualRename).
+        /// Returnerar 201 Created vid lyckad skapelse, 409 Conflict vid konflikt.
+        /// </summary>
+        group.MapPost("/", async (IFileService FileService, [FromForm] string name, [FromForm] long? parentId, [FromForm] ConflictEnum? conflictResolution, IFormFile fileData) =>
         {
             try
             {
-                var request = new CreateFileRequest(name, parentId);
+                var request = new CreateFileRequest(name, parentId, conflictResolution);
                 var file = await FileService.CreateFileAsync(request, fileData);
-                return Results.Created($"/api/files/{file.Id}", new { file.Id, file.CreatedAt });
+                return Results.Created($"/api/files/{file.Id}", new { file.Id, file.Name, file.CreatedAt });
             }
             catch (KeyNotFoundException ex)
             {
@@ -42,9 +52,15 @@ public static class FileEndpoints
             {
                 return Results.Problem(detail: ex.Message, statusCode: 400);
             }
+            catch (InvalidOperationException ex)
+            {
+                return Results.Conflict(new { error = ex.Message });
+            }
         }).DisableAntiforgery();
 
-        // TODO - GET: hämta filmetadata → returnera 404 om inte fil eller folder finns
+        /// <summary>
+        /// GET /api/files/{id} – Hämtar filmetadata för en specifik fil.
+        /// </summary>
         group.MapGet("/{id:long}", async (IFileService FileService, long id) =>
         {
             if (id <= 0)
@@ -66,7 +82,9 @@ public static class FileEndpoints
             }
         });
 
-        // TODO - lägg till separat GET /{id}/content som streamar filen från disk (Results.Stream/File)
+        /// <summary>
+        /// GET /api/files/{id}/content – Streamar filens innehåll från disk.
+        /// </summary>
         group.MapGet("/{id:long}/content", async (IFileService FileService, long id) =>
         {
             try
@@ -102,7 +120,9 @@ public static class FileEndpoints
             }
         });
 
-        // TODO - GET: hämta alla filer i en folder (utan innehåll) → returnera lista med id, namn, createdAt, path, parentId
+        /// <summary>
+        /// GET /api/files/by-folder/{folderId} – Hämtar alla filer i en specifik mapp.
+        /// </summary>
         group.MapGet("/by-folder/{folderId:long}", async (IFileService FileService, long folderId) =>
         {
             if (folderId <= 0)
@@ -124,7 +144,9 @@ public static class FileEndpoints
             }
         });
 
-        // TODO - GET: hämta alla filer (utan innehåll) → returnera lista med id, namn, createdAt, path, parentId
+        /// <summary>
+        /// GET /api/files – Hämtar alla filer i systemet.
+        /// </summary>
         group.MapGet("/", async (IFileService FileService) =>
         {
             try
@@ -142,23 +164,54 @@ public static class FileEndpoints
             }
         });
 
-        // TODO - PUT: uppdatera fil (ENDAST NAMN på filen) → returnera 200 + uppdaterad fil eller 404
-        group.MapPut("/{id:long}", async (IFileService FileService, long id, UpdateFileRequest request) =>
+        /// <summary>
+        /// PUT /api/files/{id} – Uppdaterar en fil. Accepterar både JSON (metadata-ändring)
+        /// och multipart/form-data (ersätta innehåll med filuppladdning).
+        /// Kan inkludera ConflictResolution i JSON för att hantera namnkonflikter.
+        /// Returnerar 409 Conflict vid konflikt.
+        /// </summary>
+        group.MapPut("/{id:long}", async (IFileService FileService, long id, HttpContext httpContext) =>
         {
-            if (id <= 0) return Results.BadRequest("Ogiltig ID.");
-
-            if (request == null || string.IsNullOrWhiteSpace(request.Name))
-            {
-                return Results.BadRequest("Nytt filnamn måste anges.");
-            }
             try
             {
-                var file = await FileService.UpdateFileAsync(request);
-                return file is not null ? Results.Ok(file) : Results.NotFound();
+                if (httpContext.Request.HasFormContentType)
+                {
+                    var form = await httpContext.Request.ReadFormAsync();
+                    var name = form["name"].FirstOrDefault();
+                    var parentIdStr = form["parentId"].FirstOrDefault();
+                    var fileData = form.Files.GetFile("fileData");
+
+                    if (string.IsNullOrWhiteSpace(name))
+                        return Results.BadRequest("Nytt filnamn måste anges.");
+
+                    if (fileData is null)
+                        return Results.BadRequest("Fildata saknas.");
+
+                    long? parentId = long.TryParse(parentIdStr, out var pid) && pid > 0 ? pid : null;
+
+                    var request = new UpdateFileRequest(id, name, parentId);
+                    var file = await FileService.UpdateFileWithContentAsync(request, fileData);
+                    return file is not null ? Results.Ok(file) : Results.NotFound();
+                }
+
+                var updateRequest = await httpContext.Request.ReadFromJsonAsync<UpdateFileRequest>();
+                if (updateRequest == null || string.IsNullOrWhiteSpace(updateRequest.Name))
+                    return Results.BadRequest("Nytt filnamn måste anges.");
+
+                var result = await FileService.UpdateFileAsync(updateRequest);
+                return result is not null ? Results.Ok(result) : Results.NotFound();
             }
             catch (KeyNotFoundException ex)
             {
                 return Results.NotFound(new { error = ex.Message });
+            }
+            catch (ArgumentException ex)
+            {
+                return Results.Problem(detail: ex.Message, statusCode: 400);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Results.Conflict(new { error = ex.Message });
             }
             catch (NotImplementedException)
             {
@@ -166,7 +219,9 @@ public static class FileEndpoints
             }
         });
 
-        // TODO - DELETE: ta bort fil → returnera 204 eller 404
+        /// <summary>
+        /// DELETE /api/files/{id} – Raderar en fil (metadata + diskfil).
+        /// </summary>
         group.MapDelete("/{id:long}", async (IFileService FileService, long id) =>
         {
             if (id <= 0)

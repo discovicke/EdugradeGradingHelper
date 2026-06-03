@@ -13,13 +13,17 @@ import { ChecklistInstanceService } from '../../services/checklist-instance.serv
 import { ChecklistService } from '../../services/checklist.service';
 import { ChecklistInstance } from '../../models/checklist-instance-models';
 import { FolderStateService } from '../../services/folder-state.service';
+import { ToastService } from '../../services/toast.service';
 import { HeaderSiblingFolder, MainHeaderComponent } from '../main-header/main-header.component';
 import { SummaryComponent } from '../summary/summary.component';
 import { AddCardComponent } from '../add-card/add-card.component';
 import { PreviewWindowComponent } from '../preview-window/preview-window.component';
+import { FileConflictModalComponent } from './file-conflict-modal/file-conflict-modal.component';
+import { ConflictEnum } from '../../models/conflict-enum.models';
+import { ConflictRequest } from '../../dtos/conflict.dtos';
 import fuzzysort from 'fuzzysort';
 import heic2any from 'heic2any';
-
+import { LucideX } from '@lucide/angular';
 
 @Component({
   selector: 'app-main-view.component',
@@ -35,6 +39,9 @@ import heic2any from 'heic2any';
     AddCardComponent,
     ModifyChecklistComponent,
     SummaryComponent,
+    ModifyChecklistComponent,
+    FileConflictModalComponent,
+    LucideX
   ],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
@@ -66,6 +73,7 @@ export class MainViewComponent {
   checklistInstanceService = inject(ChecklistInstanceService);
   checklistService = inject(ChecklistService);
   folderState = inject(FolderStateService);
+  toastService = inject(ToastService);
 
   private searchScopeLoaded = false;
   private searchScopeFolders: Folder[] = [];
@@ -282,8 +290,11 @@ export class MainViewComponent {
       id: folder.id,
       parentId: folder.parentId,
       title: folder.name,
-      description: childFolderNames.join(', '),
+      description: childFolderNames.join(' • '),
       type: 'folder',
+      isCompleted: folder.isCompleted,
+      completedChecklistCount: folder.completedChecklistCount,
+      totalChecklistCount: folder.totalChecklistCount,
     };
   }
 
@@ -404,9 +415,10 @@ export class MainViewComponent {
 
   private mapChecklistInstanceToCard(checklistInstance: ChecklistInstance): CardItem {
     return {
-      id: checklistInstance.id, //kan senare användas för att hitta kopplad ChecklistInstance
+      id: checklistInstance.id,
       title: checklistInstance.name,
       type: 'checklist',
+      checklistInstance,
     };
   }
 
@@ -440,31 +452,30 @@ export class MainViewComponent {
 
   isCreateFolderDialogOpen = signal(false);
   newFolderName = signal('');
-  createFolderErrorMessage = signal('');
-  uploadErrorMessage = signal('');
-  uploadSuccessMessage = signal('');
   isUploading = signal(false);
+
+  // Konflikthantering
+  isConflictModalOpen = signal(false);
+  conflictFileName = signal('');
+  pendingFile = signal<File | null>(null);
+  existingFileId = signal<number | null>(null);
 
   openCreateFolderDialog() {
     this.newFolderName.set('');
-    this.createFolderErrorMessage.set('');
     this.isCreateFolderDialogOpen.set(true);
   }
 
   closeCreateFolderDialog() {
     this.isCreateFolderDialogOpen.set(false);
     this.newFolderName.set('');
-    this.createFolderErrorMessage.set('');
   }
 
   async submitCreateFolder() {
     const trimmedName = this.newFolderName().trim();
     if (!trimmedName) {
-      this.createFolderErrorMessage.set('Du behöver ange ett mappnamn.');
+      this.toastService.error('Du behöver ange ett mappnamn.');
       return;
     }
-
-    this.createFolderErrorMessage.set('');
 
     try {
       const createdFolder = await this.apiService.createFolder(trimmedName, this.previewState.selectedFolderId());
@@ -472,7 +483,7 @@ export class MainViewComponent {
       this.closeCreateFolderDialog();
     } catch (error) {
       console.error('Kunde inte skapa mappen', error);
-      this.createFolderErrorMessage.set('Kunde inte skapa mappen. Försök igen.');
+      this.toastService.error('Kunde inte skapa mappen.');
     }
   }
 
@@ -487,26 +498,122 @@ export class MainViewComponent {
       return;
     }
 
-    this.uploadErrorMessage.set('');
-    this.uploadSuccessMessage.set('');
+    // Kolla efter konflikt
+    const existingFile = this.fileView().find((f) => f.title === selectedFile.name);
+    if (existingFile) {
+      this.pendingFile.set(selectedFile);
+      this.conflictFileName.set(selectedFile.name);
+      this.existingFileId.set(existingFile.id ?? null);
+      this.isConflictModalOpen.set(true);
+      input.value = '';
+      return;
+    }
+
+    await this.uploadFile(selectedFile);
+    input.value = '';
+  }
+
+  async uploadFile(file: File, newName?: string, conflictResolution?: ConflictEnum) {
     this.isUploading.set(true);
+    const toastId = this.toastService.startUpload(newName || file.name);
 
     try {
-      // Invänta uppladdningen
-      await this.apiService.uploadFile(selectedFile, this.previewState.selectedFolderId());
+      let fileToUpload = file;
+      if (newName) {
+        fileToUpload = new File([file], newName, { type: file.type });
+      }
 
-      // Vid 201 Created / 200 OK från servern, ladda om hela mappen i bakgrunden.
+      this.toastService.updateUploadProgress(toastId, 30);
+
+      await this.apiService.uploadFile(fileToUpload, this.previewState.selectedFolderId(), conflictResolution);
+
+      this.toastService.updateUploadProgress(toastId, 100);
       await this.loadFolderContext(this.previewState.selectedFolderId());
 
-      this.uploadSuccessMessage.set('Filen är uppladdad.');
+      this.toastService.finishUpload(toastId, true);
     } catch (error) {
       console.error('Kunde inte ladda upp filen', error);
-      this.uploadErrorMessage.set('Kunde inte ladda upp filen. Försök igen.');
+      this.toastService.finishUpload(toastId, false);
     } finally {
       this.isUploading.set(false);
-      input.value = '';
-
     }
+  }
+
+  async handleConflictResolve(resolution: { action: ConflictEnum; newName?: string }) {
+    this.isConflictModalOpen.set(false);
+    const file = this.pendingFile();
+    if (!file) return;
+
+    const currentFolderId = this.previewState.selectedFolderId() ?? 0;
+    const existingId = this.existingFileId() ?? 0;
+    const finalName = resolution.newName || (resolution.action === ConflictEnum.AutoRename ? this.generateAutoName(file.name) : file.name);
+
+    if (resolution.action === ConflictEnum.Overwrite) {
+      const request: ConflictRequest = {
+        id: existingId,
+        name: finalName,
+        parentId: currentFolderId,
+        conflictEnum: resolution.action
+      };
+
+      this.isUploading.set(true);
+      const toastId = this.toastService.startUpload(finalName);
+
+      try {
+        this.toastService.updateUploadProgress(toastId, 40);
+        await this.apiService.overwriteFile(file, request);
+        this.toastService.updateUploadProgress(toastId, 100);
+        await this.loadFolderContext(this.previewState.selectedFolderId());
+        this.toastService.finishUpload(toastId, true);
+      } catch (error) {
+        console.error('Kunde inte skriva över filen', error);
+        this.toastService.finishUpload(toastId, false);
+      } finally {
+        this.isUploading.set(false);
+        this.pendingFile.set(null);
+        this.existingFileId.set(null);
+      }
+    } else if (resolution.action === ConflictEnum.ManualRename) {
+      await this.uploadFile(file, finalName, ConflictEnum.ManualRename);
+      this.pendingFile.set(null);
+      this.existingFileId.set(null);
+    } else {
+      await this.uploadFile(file, finalName);
+      this.pendingFile.set(null);
+      this.existingFileId.set(null);
+    }
+  }
+
+  handleConflictCancel() {
+    this.isConflictModalOpen.set(false);
+    this.pendingFile.set(null);
+    this.existingFileId.set(null);
+  }
+
+  generateAutoName(originalName: string): string {
+    const lastDotIndex = originalName.lastIndexOf('.');
+    if (lastDotIndex === -1) {
+      let counter = 1;
+      let newName = `${originalName} (${counter})`;
+      while (this.fileView().some((f) => f.title === newName)) {
+        counter++;
+        newName = `${originalName} (${counter})`;
+      }
+      return newName;
+    }
+
+    const baseName = originalName.substring(0, lastDotIndex);
+    const ext = originalName.substring(lastDotIndex); // Inkluderar punkten
+
+    let counter = 1;
+    let newName = `${baseName} (${counter})${ext}`;
+
+    while (this.fileView().some((f) => f.title === newName)) {
+      counter++;
+      newName = `${baseName} (${counter})${ext}`;
+    }
+
+    return newName;
   }
 
 
@@ -538,17 +645,16 @@ export class MainViewComponent {
     const fileResults = fuzzysort.go(query, this.searchScopeFiles, { key: 'name' });
     const matchedFiles = fileResults.map(result => result.obj);
 
-    // Skriv över vy-statet så att GUI uppdateras direkt
-    this.previewState.folderView.set(matchedFolders.map(f => this.mapFolderToCard(f)));
-    this.previewState.fileView.set(matchedFiles.map(f => this.mapFileToCard(f)));
-  }
-  // Preview-state
-  isPreviewOpen = signal(false);
-  isLoadingPreview = signal(false);
-  previewError = signal<string | null>(null);
-  previewItem = signal<CardItem | null>(null);
-  previewUrl = signal<string | null>(null);
-  previewText = signal<string | null>(null);
+  // Skriv över vy-statet så att GUI uppdateras direkt
+  this.previewState.folderView.set(matchedFolders.map(f => this.mapFolderToCard(f)));
+  this.previewState.fileView.set(matchedFiles.map(f => this.mapFileToCard(f)));
+}
+// Preview-state
+isPreviewOpen = signal(false);
+isLoadingPreview = signal(false);
+previewItem = signal<CardItem | null>(null);
+previewUrl = signal<string | null>(null);
+previewText = signal<string | null>(null);
 
   canPreviewCurrentFile = computed(() => {
     const item = this.previewItem();
@@ -558,12 +664,11 @@ export class MainViewComponent {
   async openFile(file: CardItem) {
     if (!file.id || file.extension === 'log') return;
 
-    this.previewItem.set(file);
-    this.previewError.set(null);
-    this.previewText.set(null);
-    this.previewUrl.set(null);
-    this.isPreviewOpen.set(true);
-    this.isLoadingPreview.set(true);
+  this.previewItem.set(file);
+  this.previewText.set(null);
+  this.previewUrl.set(null);
+  this.isPreviewOpen.set(true);
+  this.isLoadingPreview.set(true);
 
     try {
       let blob = await this.apiService.getFileContent(file.id);
@@ -578,29 +683,29 @@ export class MainViewComponent {
             quality: 0.8 // 80% kvalitet för snabbare laddning
           });
 
-          // heic2any kan returnera en array av blobs
-          blob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
-        } catch (conversionError) {
-          console.error('Kunde inte konvertera HEIC:', conversionError);
-          this.previewError.set('Ett fel uppstod vid inläsning av bilden.');
-          return;
-        }
+        // heic2any kan returnera en array av blobs
+        blob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+      } catch (conversionError) {
+        console.error('Kunde inte konvertera HEIC:', conversionError);
+        this.toastService.error('Ett fel uppstod vid inläsning av bilden.');
+        return;
       }
+    }
 
       const blobUrl = URL.createObjectURL(blob);
 
       // Spara URL:en så att preview-window kan visa den och ladda ner den.
       this.previewUrl.set(blobUrl);
 
-      if (this.isTextLikeFile(ext, blob.type)) {
-        this.previewText.set(await blob.text());
-      }
-    } catch (e) {
-      this.previewError.set('Kunde inte läsa filen för förhandsvisning.');
-    } finally {
-      this.isLoadingPreview.set(false);
+    if (this.isTextLikeFile(ext, blob.type)) {
+      this.previewText.set(await blob.text());
     }
+  } catch (e) {
+    this.toastService.error('Kunde inte läsa filen för förhandsvisning.');
+  } finally {
+    this.isLoadingPreview.set(false);
   }
+}
 
   private parseArchiveFileName(contentDispositionHeader: string | null) {
     if (!contentDispositionHeader) {
@@ -625,12 +730,11 @@ export class MainViewComponent {
     const url = this.previewUrl();
     if (url) URL.revokeObjectURL(url);
 
-    this.isPreviewOpen.set(false);
-    this.previewItem.set(null);
-    this.previewUrl.set(null);
-    this.previewText.set(null);
-    this.previewError.set(null);
-  }
+  this.isPreviewOpen.set(false);
+  this.previewItem.set(null);
+  this.previewUrl.set(null);
+  this.previewText.set(null);
+}
 
   downloadPreviewFile() {
     const item = this.previewItem();
