@@ -33,8 +33,8 @@ export class SummaryComponent {
 
   parentPathLabel = this.previewState.parentPathLabel;
 
-  folderChecklists = new Map<number, ChecklistInstance[]>();
-  // folderChecklists = new Map<Folder, CardItem[]>();
+  // folderChecklists = signal<Map<number, ChecklistInstance[]>>(new Map());
+  folderChecklists = new Map<Folder, CardItem[]>();
 
   folderStack = input<Array<{ id: number; name: string }>>([]);
   folderId = input<number | null>(null);
@@ -50,6 +50,7 @@ export class SummaryComponent {
       this.previewState.setParentPathLabel(label);
 
       void this.loadChain();
+      void this.buildFolderChecklistMap(id);
     })
   }
   // Bygger och sorterar mappkedjan baserat på senaste filen i varje mapp, och uppdaterar sedan state när man navigerar
@@ -90,19 +91,26 @@ export class SummaryComponent {
   //Skapa en tom dictionary för mappning av mapp-id till checklisteinstanser.
   async buildFolderChecklistMap(folderId: number) {
 
-    const children = await this.getFolderChildrenForCurrentFolder();
+    const children = await this.getFolderChildrenForCurrentFolder(folderId);
+    const currentFolder = await this.apiService.getFolderById(folderId);
 
-    const folderIds = [
-      folderId,
-      ...children.map(c => c.id),
+    const folders: Folder[] = [
+      currentFolder, ...children,
     ];
-    const checklistInstances = await this.checklistService.getChecklistInstances();
-    const map = new Map<number, ChecklistInstance[]>();
-    for (const id of folderIds) {
-      const instances = checklistInstances.filter(instance => instance.folderId === id);
-      map.set(id, instances);
+
+    for (const folder of folders) {
+      const checklistInstances = await this.getChecklistInstancesForFolder(folder.id);
+
+      if (!checklistInstances || checklistInstances.length === 0) {
+        this.folderChecklists.set(folder, []);
+        continue;
+      }
+
+      const cardItems = checklistInstances.map(instance => {
+        return this.mapChecklistInstanceToCard(instance);
+      });
+      this.folderChecklists.set(folder, cardItems);
     }
-    this.folderChecklists = map;
   }
   //TODO: Metod som lägger ihop aktuell mapp-id + alla barnmappars-id och mappar dessa mot alla checkliste-
   //instanser som varje mapp har. Ska returnera en dictionary där varje mapp-id är en nyckel och värdet är en array av checklisteinstanser som tillhör den mappen. 
@@ -110,8 +118,7 @@ export class SummaryComponent {
 
   //Hämtar barnmappar för aktuell mapp.
 
-  async getFolderChildrenForCurrentFolder() {
-    const folderId = this.folderId();
+  async getFolderChildrenForCurrentFolder(folderId: number) {
     if (folderId === null) return [];
 
     const children = await this.apiService.getFolderChildren(folderId);
