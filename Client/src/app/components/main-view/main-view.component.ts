@@ -1,4 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { debounceTime } from 'rxjs/operators';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { Card, CardItem } from '../card/card.component';
 import { TextNoteComponent } from '../text-note/text-note.component';
@@ -19,12 +21,13 @@ import { SummaryComponent } from '../summary/summary.component';
 import { AddCardComponent } from '../add-card/add-card.component';
 import { PreviewWindowComponent } from '../preview-window/preview-window.component';
 import { DeleteButtonComponent } from '../checklist/delete-button/delete-button.component';
+import { UploadQueueComponent } from '../upload-queue/upload-queue.component';
 import fuzzysort from 'fuzzysort';
 import heic2any from 'heic2any';
 import { LucideX } from '@lucide/angular';
 import { ConflictEnum } from '../../models/conflict-enum.models';
-import { ConflictRequest } from '../../dtos/conflict.dtos';
 import { FileConflictModalComponent } from './file-conflict-modal/file-conflict-modal.component';
+import { UploadQueueService } from '../../services/upload-queue.service';
 
 @Component({
   selector: 'app-main-view.component',
@@ -38,6 +41,8 @@ import { FileConflictModalComponent } from './file-conflict-modal/file-conflict-
     PreviewWindowComponent,
     AddChecklistToFolderComponent,
     AddCardComponent,
+    ModifyChecklistComponent,
+    UploadQueueComponent,
     ModifyChecklistComponent,
     DeleteButtonComponent,
     SummaryComponent,
@@ -76,6 +81,8 @@ export class MainViewComponent {
   checklistService = inject(ChecklistService);
   folderState = inject(FolderStateService);
   toastService = inject(ToastService);
+  uploadQueueService = inject(UploadQueueService);
+  private destroyRef = inject(DestroyRef);
 
   private searchScopeLoaded = false;
   private searchScopeFolders: Folder[] = [];
@@ -135,6 +142,14 @@ export class MainViewComponent {
       });
     }
 
+    this.uploadQueueService.uploadCompleted.pipe(
+      debounceTime(500),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(() => {
+      const currentFolderId = this.previewState.selectedFolderId();
+      this.loadFolderContext(currentFolderId);
+    });
+
     this.route.paramMap.subscribe((params) => {
       void this.syncRouteToFolderContext(params.get('folderId'));
     });
@@ -169,7 +184,7 @@ export class MainViewComponent {
     try {
       const siblings = await this.apiService.getSiblingFolders(currentFolderId);
 
-      this.siblingFolders.set(siblings.map((folder) => ({ id: folder.id, name: folder.name })));
+      this.siblingFolders.set(siblings.map((folder) => ({id: folder.id, name: folder.name})));
     } catch (error) {
       console.error('Kunde inte hämta syskonmappar', error);
       this.siblingFolders.set([]);
@@ -179,7 +194,7 @@ export class MainViewComponent {
   private async loadRootDropdownFolders() {
     try {
       const roots = await this.apiService.getRootFolders();
-      this.siblingFolders.set(roots.map((folder) => ({ id: folder.id, name: folder.name })));
+      this.siblingFolders.set(roots.map((folder) => ({id: folder.id, name: folder.name})));
     } catch (error) {
       console.error('Kunde inte hämta root-mappar till dropdown', error);
       this.siblingFolders.set([]);
@@ -193,7 +208,7 @@ export class MainViewComponent {
 
     while (currentId !== null && safetyCounter < 50) {
       const folder = await this.apiService.getFolderById(currentId);
-      stack.push({ id: folder.id, name: folder.name });
+      stack.push({id: folder.id, name: folder.name});
       currentId = folder.parentId;
       safetyCounter += 1;
     }
@@ -417,7 +432,7 @@ export class MainViewComponent {
 
   private mapChecklistInstanceToCard(checklistInstance: ChecklistInstance): CardItem {
     return {
-      id: checklistInstance.id,
+      id: checklistInstance.id, //kan senare användas för att hitta kopplad ChecklistInstance
       title: checklistInstance.name,
       type: 'checklist',
       checklistInstance,
@@ -435,6 +450,7 @@ export class MainViewComponent {
 
     await this.router.navigate(['/checklist-view', id]);
   }
+
   isCreateTemplateOpen = signal(false);
   addChecklistModalOpenRequest = signal(0);
 
@@ -454,13 +470,12 @@ export class MainViewComponent {
 
   isCreateFolderDialogOpen = signal(false);
   newFolderName = signal('');
-  isUploading = signal(false);
 
-  // Konflikthantering
   isConflictModalOpen = signal(false);
   conflictFileName = signal('');
   pendingFile = signal<File | null>(null);
   existingFileId = signal<number | null>(null);
+  private pendingConflictFiles: { file: File; existingFileId: number }[] = [];
 
   openCreateFolderDialog() {
     this.newFolderName.set('');
@@ -495,101 +510,74 @@ export class MainViewComponent {
 
   async onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
-    const selectedFile = input.files?.[0];
-    if (!selectedFile) {
-      return;
-    }
-
-    // Kolla efter konflikt
-    const existingFile = this.fileView().find((f) => f.title === selectedFile.name);
-    if (existingFile) {
-      this.pendingFile.set(selectedFile);
-      this.conflictFileName.set(selectedFile.name);
-      this.existingFileId.set(existingFile.id ?? null);
-      this.isConflictModalOpen.set(true);
-      input.value = '';
-      return;
-    }
-
-    await this.uploadFile(selectedFile);
+    const files = input.files;
     input.value = '';
+
+    if (!files || files.length === 0) return;
+
+    const fileArray = Array.from(files);
+    const folderId = this.previewState.selectedFolderId();
+
+    const conflicts: { file: File; existingFileId: number }[] = [];
+
+    for (const file of fileArray) {
+      const existing = this.fileView().find(f => f.title === file.name);
+      if (existing && existing.id) {
+        conflicts.push({ file, existingFileId: existing.id });
+      } else {
+        this.uploadQueueService.enqueueFile(file, folderId);
+      }
+    }
+
+    if (conflicts.length > 0) {
+      this.pendingConflictFiles = conflicts;
+      this.showNextConflict();
+    }
   }
 
-  async uploadFile(file: File, newName?: string, conflictResolution?: ConflictEnum) {
-    this.isUploading.set(true);
-    const toastId = this.toastService.startUpload(newName || file.name);
+  private showNextConflict() {
+    const next = this.pendingConflictFiles.shift();
+    if (!next) return;
 
-    try {
-      let fileToUpload = file;
-      if (newName) {
-        fileToUpload = new File([file], newName, { type: file.type });
-      }
-
-      this.toastService.updateUploadProgress(toastId, 30);
-
-      await this.apiService.uploadFile(fileToUpload, this.previewState.selectedFolderId(), conflictResolution);
-
-      this.toastService.updateUploadProgress(toastId, 100);
-      await this.loadFolderContext(this.previewState.selectedFolderId());
-
-      this.toastService.finishUpload(toastId, true);
-    } catch (error) {
-      console.error('Kunde inte ladda upp filen', error);
-      this.toastService.finishUpload(toastId, false);
-    } finally {
-      this.isUploading.set(false);
-    }
+    this.pendingFile.set(next.file);
+    this.conflictFileName.set(next.file.name);
+    this.existingFileId.set(next.existingFileId);
+    this.isConflictModalOpen.set(true);
   }
 
   async handleConflictResolve(resolution: { action: ConflictEnum; newName?: string }) {
     this.isConflictModalOpen.set(false);
     const file = this.pendingFile();
-    if (!file) return;
+    const existingId = this.existingFileId();
 
-    const currentFolderId = this.previewState.selectedFolderId() ?? 0;
-    const existingId = this.existingFileId() ?? 0;
-    const finalName = resolution.newName || (resolution.action === ConflictEnum.AutoRename ? this.generateAutoName(file.name) : file.name);
-
-    if (resolution.action === ConflictEnum.Overwrite) {
-      const request: ConflictRequest = {
-        id: existingId,
-        name: finalName,
-        parentId: currentFolderId,
-        conflictEnum: resolution.action
-      };
-
-      this.isUploading.set(true);
-      const toastId = this.toastService.startUpload(finalName);
-
-      try {
-        this.toastService.updateUploadProgress(toastId, 40);
-        await this.apiService.overwriteFile(file, request);
-        this.toastService.updateUploadProgress(toastId, 100);
-        await this.loadFolderContext(this.previewState.selectedFolderId());
-        this.toastService.finishUpload(toastId, true);
-      } catch (error) {
-        console.error('Kunde inte skriva över filen', error);
-        this.toastService.finishUpload(toastId, false);
-      } finally {
-        this.isUploading.set(false);
-        this.pendingFile.set(null);
-        this.existingFileId.set(null);
-      }
-    } else if (resolution.action === ConflictEnum.ManualRename) {
-      await this.uploadFile(file, finalName, ConflictEnum.ManualRename);
-      this.pendingFile.set(null);
-      this.existingFileId.set(null);
-    } else {
-      await this.uploadFile(file, finalName);
-      this.pendingFile.set(null);
-      this.existingFileId.set(null);
+    if (!file || !existingId) {
+      this.showNextConflict();
+      return;
     }
+
+    const folderId = this.previewState.selectedFolderId();
+
+    if (resolution.action === ConflictEnum.ManualRename && resolution.newName) {
+      const renamedFile = new File([file], resolution.newName, { type: file.type });
+      this.uploadQueueService.enqueueFile(renamedFile, folderId);
+    } else if (resolution.action === ConflictEnum.AutoRename) {
+      const autoName = this.generateAutoName(file.name);
+      const renamedFile = new File([file], autoName, { type: file.type });
+      this.uploadQueueService.enqueueFile(renamedFile, folderId);
+    } else if (resolution.action === ConflictEnum.Overwrite) {
+      this.uploadQueueService.enqueueFile(file, folderId, ConflictEnum.Overwrite, existingId);
+    }
+
+    this.pendingFile.set(null);
+    this.existingFileId.set(null);
+    this.showNextConflict();
   }
 
   handleConflictCancel() {
     this.isConflictModalOpen.set(false);
     this.pendingFile.set(null);
     this.existingFileId.set(null);
+    this.pendingConflictFiles = [];
   }
 
   generateAutoName(originalName: string): string {
@@ -605,7 +593,7 @@ export class MainViewComponent {
     }
 
     const baseName = originalName.substring(0, lastDotIndex);
-    const ext = originalName.substring(lastDotIndex); // Inkluderar punkten
+    const ext = originalName.substring(lastDotIndex);
 
     let counter = 1;
     let newName = `${baseName} (${counter})${ext}`;
@@ -617,6 +605,8 @@ export class MainViewComponent {
 
     return newName;
   }
+
+
 
 
   async onSearch(query: string) {
