@@ -70,7 +70,7 @@
 
       <section class="view-section">
         <h2>Filer</h2>
-        <input #filePicker class="hidden-file-input" type="file" (change)="onFileSelected($event)" />
+        <input #filePicker class="hidden-file-input" type="file" multiple (change)="onFileSelected($event)" />
         <div class="file-item">
           <app-add-card class="grid-card" label="Ladda upp fil" (addClicked)="openFilePicker(filePicker)"></app-add-card>
           @for (file of fileView(); track file.id ?? (file.title + (file.createdAt ?? ''))) {
@@ -83,6 +83,11 @@
             }
           }
         </div>
+
+        <!-- Uppladdningskö -->
+        <app-upload-queue></app-upload-queue> 
+
+        <!--
         @if (isUploading()) {
           <p class="action-feedback">Laddar upp fil...</p>
         }
@@ -92,6 +97,7 @@
         @if (uploadErrorMessage()) {
           <p class="action-feedback action-feedback--error">{{ uploadErrorMessage() }}</p>
         }
+      -->
       </section>
 
       @if (isDesktopLayout()) {
