@@ -19,6 +19,7 @@ import { PreviewWindowComponent } from '../preview-window/preview-window.compone
 import { UploadQueueComponent } from '../upload-queue/upload-queue.component';
 import fuzzysort from 'fuzzysort';
 import heic2any from 'heic2any';
+import { UploadQueueService } from '../../services/upload-queue.service';
 
 @Component({
   selector: 'app-main-view.component',
@@ -65,6 +66,7 @@ export class MainViewComponent {
   checklistInstanceService = inject(ChecklistInstanceService);
   checklistService = inject(ChecklistService);
   folderState = inject(FolderStateService);
+  uploadQueueService = inject(UploadQueueService);
 
   private searchScopeLoaded = false;
   private searchScopeFolders: Folder[] = [];
@@ -121,6 +123,11 @@ export class MainViewComponent {
         this.isDesktopLayout.set(event.matches);
       });
     }
+
+    this.uploadQueueService.uploadCompleted.subscribe(() => {
+      const currentFolderId = this.previewState.selectedFolderId();
+      this.loadFolderContext(currentFolderId);
+      });
 
     this.route.paramMap.subscribe((params) => {
       void this.syncRouteToFolderContext(params.get('folderId'));
@@ -478,32 +485,18 @@ export class MainViewComponent {
   }
 
   async onFileSelected(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const selectedFile = input.files?.[0];
-    if (!selectedFile) {
-      return;
-    }
+  const input = event.target as HTMLInputElement;
+  const files = input.files;
 
-    this.uploadErrorMessage.set('');
-    this.uploadSuccessMessage.set('');
-    this.isUploading.set(true);
-
-    try {
-      // Invänta uppladdningen
-      await this.apiService.uploadFile(selectedFile, this.previewState.selectedFolderId());
-
-      // Vid 201 Created / 200 OK från servern, ladda om hela mappen i bakgrunden.
-      await this.loadFolderContext(this.previewState.selectedFolderId());
-
-      this.uploadSuccessMessage.set('Filen är uppladdad.');
-    } catch (error) {
-      console.error('Kunde inte ladda upp filen', error);
-      this.uploadErrorMessage.set('Kunde inte ladda upp filen. Försök igen.');
-    } finally {
-      this.isUploading.set(false);
-      input.value = '';
-
+  if (!files || files.length === 0) {
+    return;
   }
+
+  // Skicka in filerna till den nya kön istället för att ladda upp dem direkt!
+  this.uploadQueueService.enqueueFiles(files, this.previewState.selectedFolderId());
+
+  // Nollställ input-fältet så användaren kan välja samma fil igen
+  input.value = '';
 }
 
 
