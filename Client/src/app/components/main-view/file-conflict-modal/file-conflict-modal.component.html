@@ -52,7 +52,7 @@
       <div class="manual-rename-section">
         <input 
           type="text" 
-          [(ngModel)]="manualName" 
+          [value]="manualName()" (input)="manualName.set($any($event.target).value)" 
           placeholder="Nytt filnamn" 
           class="manual-input"
           (keyup.enter)="confirmManualRename()"
