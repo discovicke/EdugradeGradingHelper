@@ -6,10 +6,11 @@ import {CreateChecklistInstanceRequest} from '../../../dtos/checklist-instance.d
 import {ChecklistInstanceService} from '../../../services/checklist-instance.service';
 import { AddCardComponent } from '../../add-card/add-card.component';
 import { ToastService } from '../../../services/toast.service';
+import { LucideEllipsis, LucidePlus, LucideX } from '@lucide/angular';
 
 @Component({
   selector: 'app-add-checklist-to-folder',
-  imports: [AddCardComponent],
+  imports: [AddCardComponent, LucideEllipsis, LucidePlus, LucideX],
   templateUrl: './add-checklist-to-folder.component.html',
   styleUrl: './add-checklist-to-folder.component.scss',
 })
@@ -109,12 +110,11 @@ export class AddChecklistToFolderComponent implements OnInit {
 
     this.isSubmitting.set(true);
 
+    try {
     const instance: CreateChecklistInstanceRequest = {
       checklistId: checklist.id,
       folderId: currentFolderId,
     };
-
-    try {
       await this.checklistInstanceService.createChecklistInstance(instance);
       this.toastService.success(`Checklistan "${checklist.name}" har lagts till i mappen.`);
       this.closeModal();
@@ -125,6 +125,21 @@ export class AddChecklistToFolderComponent implements OnInit {
       this.isSubmitting.set(false);
     }
   }
+    } catch (error:any) {
+
+    console.error('Kunde inte länka checklistan till mappen', error);
+
+       if (error.status === 409) {
+         this.errorMessage.set('Denna checklista finns redan i mappen.');
+       } else if (error.status === 400) {
+         this.errorMessage.set('Ogiltig begäran. Kontrollera att allt är rätt ifyllt.');
+       } else {
+         this.errorMessage.set('Ett oväntat fel uppstod. Försök igen senare.');
+       }
+     } finally {
+       this.isSubmitting.set(false);
+     }
+   }
 
   openCreateTemplate() {
     this.closeModal();

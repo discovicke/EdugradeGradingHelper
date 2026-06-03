@@ -8,33 +8,39 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      background: #f8f9ff;
+      background: var(--qa-surface-raised);
       padding: 6px 6px 6px 16px;
       border-radius: 12px;
-      border: 1px solid #c3c6d7;
+      border: 1px solid var(--qa-outline-variant);
       transition: all 0.2s ease;
       margin: 0;
 
       &:focus-within {
-        border-color: #004ac6;
-        background: white;
+        border-color: var(--qa-primary);
+        background: var(--qa-surface);
         box-shadow: 0 0 0 4px rgba(0, 74, 198, 0.1);
       }
 
       input {
         flex: 1;
         border: none;
-        background: transparent;
+        background: var(--qa-surface-raised);
         padding: 10px 0;
         font-size: 1rem;
-        color: #0b1c30;
+        color: var(--qa-on-background);
         outline: none;
         margin: 0;
         box-shadow: none;
 
+        &:focus-within {
+        border-color: var(--qa-primary);
+        background: var(--qa-surface);
+      }
+
         &::placeholder {
           color: #737686;
         }
+
       }
 
       .send-icon-button {
@@ -61,7 +67,7 @@
         }
 
         &:disabled {
-          background-color: #c3c6d7;
+          background-color: var(--qa-outline-variant);
           color: white;
           cursor: not-allowed;
         }
@@ -79,12 +85,12 @@
   .note-component-field {
     .note-form {
       div[role='group'] {
-        background: #ffffff;
-        border-color: var(--qa-outline-variant, #c3c6d7);
+        background: var(--qa-surface-raised);
+        border-color: var(--qa-outline-variant, var(--qa-outline, #cbd5e1));
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 
         &:focus-within {
-          background: #ffffff;
+          background: var(--qa-surface);
           border-color: var(--qa-primary, #004ac6);
           box-shadow: 0 0 0 3px rgba(0, 74, 198, 0.1);
         }

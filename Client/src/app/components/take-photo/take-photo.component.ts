@@ -2,11 +2,12 @@ import { Component, inject, signal } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { CardItem } from '../card/card.component';
+import { LucideCamera } from '@lucide/angular';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-take-photo',
-  imports: [],
+  imports: [LucideCamera],
   templateUrl: './take-photo.component.html',
   styleUrl: './take-photo.component.scss',
 })
@@ -32,7 +33,7 @@ export class TakePhotoComponent {
       this.toastService.updateUploadProgress(toastId, 40);
       const response = await this.apiService.uploadFile(selectedFile, this.previewState.selectedFolderId());
       this.toastService.updateUploadProgress(toastId, 100);
-      
+
       const extension = this.getExtension(selectedFile.name);
 
       const newFileCard: CardItem = {

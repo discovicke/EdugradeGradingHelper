@@ -1,16 +1,5 @@
 :host {
-  --qa-primary: #004ac6;
-  --qa-on-primary: #ffffff;
-  --qa-on-background: #0b1c30;
-  --qa-surface: #f8f9ff;
-  --qa-surface-container: #e5eeff;
-  --qa-surface-container-high: #dce9ff;
-  --qa-outline: #737686;
-  --qa-outline-variant: #c3c6d7;
-  --qa-margin-mobile: 12px;
-  --qa-margin-desktop: 24px;
-  --qa-radius-xl: 10px;
-  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-family: var(--qa-font-family);
 }
 
 .main-view {
@@ -101,7 +90,7 @@
       }
 
       &.active {
-        background: var(--qa-on-primary);
+        background: var(--qa-surface-raised);
         color: var(--qa-primary);
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
       }
@@ -214,11 +203,11 @@ app-add-card.grid-card {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: min(92vw, 430px);
-  border-radius: 16px;
-  border: 1px solid #d8e1f2;
-  background: var(--qa-on-primary);
-  padding: 20px;
+  width: min(92vw, 420px);
+  border-radius: 12px;
+  border: 1px solid var(--qa-outline-variant);
+  background: var(--qa-surface-raised);
+  padding: 16px;
   z-index: 71;
   box-shadow: 0 20px 60px rgb(11 28 48 / 24%);
   animation: modal-enter 0.2s ease-out;
@@ -259,6 +248,11 @@ app-add-card.grid-card {
     &:active {
       background: #e0e0e0;
       color: #c60000;
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
     }
   }
 
@@ -346,7 +340,7 @@ app-add-card.grid-card {
   max-height: 80vh;
   border-radius: 12px;
   border: 1px solid var(--qa-outline-variant);
-  background: var(--qa-on-primary);
+  background: var(--qa-surface-raised);
   padding: 0;
   z-index: 1000;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);

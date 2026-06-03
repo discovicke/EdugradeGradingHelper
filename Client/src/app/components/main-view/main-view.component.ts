@@ -22,6 +22,7 @@ import { ConflictEnum } from '../../models/conflict-enum.models';
 import { ConflictRequest } from '../../dtos/conflict.dtos';
 import fuzzysort from 'fuzzysort';
 import heic2any from 'heic2any';
+import { LucideX } from '@lucide/angular';
 
 @Component({
   selector: 'app-main-view.component',
@@ -37,6 +38,7 @@ import heic2any from 'heic2any';
     AddCardComponent,
     ModifyChecklistComponent,
     FileConflictModalComponent,
+    LucideX
   ],
   templateUrl: './main-view.component.html',
   styleUrl: './main-view.component.scss',
@@ -284,7 +286,7 @@ export class MainViewComponent {
       id: folder.id,
       parentId: folder.parentId,
       title: folder.name,
-      description: childFolderNames.join(', '),
+      description: childFolderNames.join(' • '),
       type: 'folder',
       isCompleted: folder.isCompleted,
       completedChecklistCount: folder.completedChecklistCount,
