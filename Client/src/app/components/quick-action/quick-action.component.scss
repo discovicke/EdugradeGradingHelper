@@ -1,17 +1,5 @@
 :host {
-  --qa-primary: #004ac6;
-  --qa-on-primary: #ffffff;
-  --qa-on-background: #0b1c30;
-  --qa-surface: #f8f9ff;
-  --qa-surface-container: #e5eeff;
-  --qa-surface-container-high: #dce9ff;
-  --qa-outline: #737686;
-  --qa-outline-variant: #c3c6d7;
-  --qa-margin-mobile: 16px;
-  --qa-margin-desktop: 40px;
-  --qa-radius-xl: 12px;
-
-  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-family: var(--qa-font-family);
 }
 
 .qa-modal {
@@ -130,7 +118,6 @@
   opacity: 1;
 }
 
-
 .qa-panel {
   max-width: 540px;
   border-radius: var(--qa-radius-xl);
@@ -158,7 +145,6 @@
     padding: 14px 16px;
     margin-top: 12px;
     margin-bottom: 20px;
-    background: #fff;
     color: var(--qa-on-background);
     background: var(--qa-surface-container);
     font-size: 1rem;
@@ -175,7 +161,7 @@
     padding: 14px;
     border: none;
     border-radius: 12px;
-    background: var(--qa-on-primary);
+    background: var(--qa-surface-container);
     color: var(--qa-primary);
     font-weight: 700;
     font-size: 1rem;
@@ -187,11 +173,9 @@
     }
   }
 
-  #white-h2 {
-    color: var(--qa-on-primary);
-  }
-
-  h4, h3 {
+  #white-h2,
+  h4,
+  h3 {
     color: var(--qa-on-primary);
   }
 
@@ -206,7 +190,8 @@
     font-size: 1.25rem;
     margin-top: 8px;
   }
-  #grey-description{
+
+  #grey-description {
     color: var(--qa-outline-variant);
   }
 }
@@ -350,9 +335,9 @@
     }
 
     &.active {
-      background: var(--qa-on-primary);
+      background: var(--qa-surface-raised);
       color: var(--qa-primary);
-      border-color: var(--qa-on-primary);
+      border-color: var(--qa-surface-raised);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     }
 
@@ -373,7 +358,7 @@
     top: -10px;
     left: 320px;
     width: 440px;
-    background: #ffffff;
+    background: var(--qa-primary);
     color: var(--qa-on-background);
     border-radius: 16px;
     border: 1px solid var(--qa-outline-variant);
@@ -406,16 +391,21 @@
       }
     }
 
-    #white-h2, h3, h4, {
+    #white-h2,
+    h3,
+    h4 {
       color: var(--qa-on-background);
     }
 
-    #no-button, #grey-description {
+    #no-button,
+    #grey-description {
       color: var(--qa-outline);
     }
 
-    #yes-button { font-size: 1.5rem;
-    color: var(--qa-primary);}
+    #yes-button {
+      font-size: 1.5rem;
+      color: var(--qa-primary);
+    }
   }
 
   .qa-back-button {
@@ -444,6 +434,7 @@
     opacity: 0;
     transform: translateX(-20px);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -451,6 +442,11 @@
 }
 
 @keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }

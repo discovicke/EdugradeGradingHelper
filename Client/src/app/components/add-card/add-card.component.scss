@@ -1,8 +1,4 @@
 :host {
-  --qa-primary: #004ac6;
-  --qa-outline-variant: #c3c6d7;
-  --qa-surface: #f8f9ff;
-  --qa-on-primary: #ffffff;
   display: block;
   min-width: 0;
   width: 100%;
@@ -26,11 +22,11 @@
 
   &:hover {
     border-color: var(--qa-primary);
-    background: #eef4ff;
+    background: var(--qa-surface-container);
   }
 
   &:active {
-    background: #e4eeff;
+    background: var(--qa-surface-container);
   }
 
   &:focus-visible {
