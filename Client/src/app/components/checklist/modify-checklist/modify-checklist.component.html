@@ -64,6 +64,9 @@
         Lägg till
       </button>
     </div>
+    @if (errorMessage()) {
+      <p class="error-feedback">{{ errorMessage() }}</p>
+    }
 
     <button
       class="submit-edited-checklist"
@@ -121,6 +124,9 @@
     </div>
     
     <br>
+      @if (errorMessage()) {
+        <p class="error-feedback">{{ errorMessage() }}</p>
+      }
     <button
       class="submit-new-checklist"
       (click)="onCreateChecklist()"
