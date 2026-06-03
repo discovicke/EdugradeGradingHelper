@@ -351,15 +351,15 @@ En "tom" mapp med ett plusknapp.
 
 #### Onsdag (2026-06-03)
 
-| Person            | Gjorde igår | Gör idag | Blockers |
-|-------------------|-------------|----------|----------|
-| André Pontén      |             |          |          |
-| Astrid Skoglund   |             |          |          |
-| Christian Gennari |             |          |          |
-| Linus Lönn        |             |          |          |
-| Marcus Löf        |             |          |          |
-| Mathilda Elfström |             |          |          |
-| Viktor Johansson  |             |          |          |
+| Person            | Gjorde igår                                                                      | Gör idag                                   | Blockers          |
+|-------------------|----------------------------------------------------------------------------------|--------------------------------------------|-------------------|
+| André Pontén      | Kan inte klicka på nyligen uppladdade filer, ladda upp filer vid dåligt internet | Ladda upp filer vid dåligt internet        | NEJ               |
+| Astrid Skoglund   | Checklistor                                                                | Radera checklista, checklista sammanställningsvy | lucid biblioteket |
+| Christian Gennari | Checklistor, kan ladda upp samma fil om och om igen                              | kan ladda upp samma fil om och om igen     | NEJ               |
+| Linus Lönn        | Sammanställningsvyn, Codereviews, Påbörjarde pr                                  |              Checklistorsammanställningsvyn| NEJ               |
+| Marcus Löf        | Sammanställningsvyn, Lägga till checklist om och om igen                         | Hoppar på något roligt så småningom        | NEJ               |
+| Mathilda Elfström | Samla variabelnamn, Designen för darkmode                                 | Ladda upp filer om och om igen, Långsamt internet | NEJ               |
+| Viktor Johansson  | Trådsäkring, Importera svg, fixade modaler                                       | Går att ladda upp samma fil om igen        | NEJ               |
 
 #### Torsdag (2026-06-04)
 
