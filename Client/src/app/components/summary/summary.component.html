@@ -69,15 +69,15 @@
                     <p>Laddar...</p>
                   } @else {
                     @for (entry of folderChecklists | keyvalue; track entry.key.id) {
-                    <div>    
+                      
                         {{ entry.key.name }}
-                        @for (entry of entry.value; track checklist.id) {
-                            <app-card [item]="checklist"></app-card>
+                        @for (item of entry.value; track item.id) {
+                            <app-card [item]="item"></app-card>
                         }
                     } @empty {
-                        <p class="no-files">Inga checklistor i denna mapp</p>
+                        <p class="no-files">Inga checklistor i dessa mappar</p>
                     }
-                    </div>
+                   
                   }
              </div>
          </div>
