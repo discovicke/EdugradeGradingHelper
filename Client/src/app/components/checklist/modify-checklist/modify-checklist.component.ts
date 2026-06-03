@@ -4,10 +4,11 @@ import { FormsModule } from '@angular/forms';
 import type { Checklist, ChecklistItem } from '../../../models/checklist.models';
 import { CreateChecklistItemRequest, CreateChecklistRequest } from '../../../dtos/checklist.dtos';
 import { Router } from '@angular/router';
+import { LucidePlus, LucideX } from '@lucide/angular';
 
 @Component({
   selector: 'app-modify-checklist',
-  imports: [FormsModule],
+  imports: [FormsModule, LucidePlus, LucideX],
   templateUrl: './modify-checklist.component.html',
   styleUrl: './modify-checklist.component.scss',
 })
