@@ -1,10 +1,4 @@
 :host {
-  --toast-success: #10b981;
-  --toast-error: #ef4444;
-  --toast-info: #3b82f6;
-  --toast-primary: #004ac6;
-  --toast-border: #d8e1f2;
-  
   font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
 }
 
@@ -13,10 +7,10 @@
   align-items: center;
   gap: 12px;
   padding: 14px 18px;
-  background: #ffffff;
+  background: var(--cl-toast-bg);
   border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(11, 28, 48, 0.12);
-  border: 1px solid var(--toast-border);
+  box-shadow: var(--cl-toast-shadow);
+  border: 1px solid var(--cl-toast-border);
   min-width: 300px;
   max-width: 400px;
   margin-bottom: 12px;
@@ -24,26 +18,25 @@
   position: relative;
   overflow: hidden;
 
-  // Se till att allt i toasten ärver fonten
   * {
     font-family: inherit !important;
   }
 
   &.success {
-    border-left: 5px solid var(--toast-success);
-    .toast-icon svg { color: var(--toast-success) !important; stroke: var(--toast-success) !important; }
+    border-left: 5px solid var(--qa-success);
+    .toast-icon svg { color: var(--qa-success) !important; stroke: var(--qa-success) !important; }
   }
   &.error {
-    border-left: 5px solid var(--toast-error);
-    .toast-icon svg { color: var(--toast-error) !important; stroke: var(--toast-error) !important; }
+    border-left: 5px solid var(--qa-danger);
+    .toast-icon svg { color: var(--qa-danger) !important; stroke: var(--qa-danger) !important; }
   }
   &.info {
-    border-left: 5px solid var(--toast-info);
-    .toast-icon svg { color: var(--toast-info) !important; stroke: var(--toast-info) !important; }
+    border-left: 5px solid var(--qa-primary);
+    .toast-icon svg { color: var(--qa-primary) !important; stroke: var(--qa-primary) !important; }
   }
   &.upload {
-    border-left: 5px solid var(--toast-primary);
-    .toast-icon svg { color: var(--toast-primary) !important; stroke: var(--toast-primary) !important; }
+    border-left: 5px solid var(--qa-primary);
+    .toast-icon svg { color: var(--qa-primary) !important; stroke: var(--qa-primary) !important; }
   }
 }
 
@@ -74,12 +67,12 @@
 .toast-message {
   font-weight: 600;
   font-size: 0.9rem;
-  color: #0b1c30;
+  color: var(--cl-toast-text);
 }
 
 .toast-filename {
   font-size: 0.75rem;
-  color: #5f6475;
+  color: var(--cl-toast-text-secondary);
   margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
@@ -89,7 +82,7 @@
 
 .progress-container {
   height: 6px;
-  background: #f0f4f9;
+  background: var(--cl-toast-progress-bg);
   border-radius: 3px;
   margin-top: 8px;
   overflow: hidden;
@@ -97,7 +90,7 @@
 
 .progress-bar {
   height: 100%;
-  background: #004ac6;
+  background: var(--cl-toast-progress-bar);
   border-radius: 3px;
   transition: width 0.2s ease-in-out;
 }
@@ -106,14 +99,14 @@
   background: transparent;
   border: none;
   font-size: 1.25rem;
-  color: #888;
+  color: var(--cl-text-muted);
   cursor: pointer;
   padding: 0;
   line-height: 1;
   margin-left: 8px;
 
   &:hover {
-    color: #333;
+    color: var(--cl-dropdown-text);
   }
 }
 

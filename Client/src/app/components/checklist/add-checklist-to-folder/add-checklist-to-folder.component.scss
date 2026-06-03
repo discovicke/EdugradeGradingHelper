@@ -8,7 +8,6 @@
 
 .checklist-add-card {
   display: block;
-  width: 100%;
 }
 
 .show-checklist-button {
@@ -17,7 +16,6 @@
   gap: 6px;
 }
 
-/* Backdrop – mörk overlay bakom modalen */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -25,7 +23,6 @@
   z-index: 999;
 }
 
-/* Modal-rutan */
 .checklist-modal {
   position: fixed;
   top: 50%;
@@ -160,11 +157,11 @@
   height: auto;
 
   &:hover {
-    background: rgba(0, 74, 198, 0.08);
+    background: var(--cl-primary-hover-bg);
   }
 
   &:hover .icon-dots {
-    color: #004ac6;
+    color: var(--qa-primary);
   }
 }
 
@@ -172,7 +169,7 @@
   display: inline-flex;
   width: 18px;
   height: 18px;
-  color: #5f6475;
+  color: var(--cl-icon-default);
 }
 
 .dropdown-menu {
@@ -183,7 +180,7 @@
   width: 140px;
   padding: 0.5rem;
   margin-top: 0.2rem;
-  background: var(--qa-surface-raised);
+  background: var(--cl-dropdown-bg);
   border: 1px solid var(--qa-outline-variant);
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -206,10 +203,10 @@
     }
 
     &.error {
-      color: #d32f2f;
+      color: var(--qa-danger);
 
       &:hover {
-        background-color: #ffebee;
+        background: var(--cl-danger-hover-bg);
       }
     }
 
@@ -221,7 +218,7 @@
 
 .modal-backdrop--delete {
   z-index: 3000;
-  background: rgb(11 28 48 / 45%);
+  background: var(--qa-backdrop);
 }
 
 .delete-modal {
@@ -281,17 +278,17 @@
     color: var(--qa-on-background);
 
     &:hover:not(:disabled) {
-      background: #e4e7f0;
+      background: var(--cl-btn-secondary-hover-bg);
     }
   }
 
   .danger {
-    background: #d32f2f;
-    border-color: #d32f2f;
-    color: #ffffff;
+    background: var(--qa-danger);
+    border-color: var(--qa-danger);
+    color: var(--qa-on-primary);
 
     &:hover:not(:disabled) {
-      background: #b71c1c;
+      background: var(--cl-danger-hover);
     }
   }
 }
@@ -325,7 +322,7 @@
 .error-message {
   margin: 10px 2px 0;
   font-size: 0.84rem;
-  color: #c62828;
+  color: var(--cl-text-error);
 }
 
 

@@ -281,7 +281,7 @@
       width: 16px;
       height: 16px;
       flex: 0 0 auto;
-      color: #004ac6;
+      color: var(--cl-icon-folder);
     }
 
     span {
@@ -293,13 +293,13 @@
     }
 
     &:focus-visible {
-      outline: 2px solid #004ac6;
+      outline: 2px solid var(--qa-primary);
       outline-offset: -2px;
       background: var(--qa-surface-container);
     }
 
     &:active {
-      background: #dce9ff;
+      background: var(--qa-surface-container-high);
     }
   }
 }

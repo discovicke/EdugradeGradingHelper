@@ -17,6 +17,6 @@ app-root {
 }
 
 button{
-  background-color: #004AC6;
-  color: white;
+  background-color: var(--qa-primary);
+  color: var(--qa-on-primary);
 }
