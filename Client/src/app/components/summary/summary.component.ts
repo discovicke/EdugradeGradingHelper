@@ -34,6 +34,7 @@ export class SummaryComponent {
   parentPathLabel = this.previewState.parentPathLabel;
 
   folderChecklists = new Map<number, ChecklistInstance[]>();
+  // folderChecklists = new Map<Folder, CardItem[]>();
 
   folderStack = input<Array<{ id: number; name: string }>>([]);
   folderId = input<number | null>(null);
@@ -123,5 +124,15 @@ export class SummaryComponent {
     const checklistInstances = await this.checklistService.getChecklistInstances();
     return checklistInstances.filter(instance => instance.folderId === folderId);
   }
+
+  private mapChecklistInstanceToCard(checklistInstance: ChecklistInstance): CardItem {
+    return {
+      id: checklistInstance.id,
+      title: checklistInstance.name,
+      type: 'checklist',
+      checklistInstance,
+    };
+  }
+
 }
 
