@@ -1,1 +1,37 @@
-<p>upload-queue works!</p>
+@if (uploadQueueService.queue().length > 0) {
+  <div class="upload-queue-panel">
+    <div class="queue-header">
+      <h3>Uppladdningar</h3>
+      <button type="button" class="secondary small" (click)="uploadQueueService.clearCompleted()">Rensa färdiga</button>
+    </div>
+
+    <ul class="queue-list">
+      @for (item of uploadQueueService.queue(); track item.id) {
+        <li class="queue-item" [class]="item.state">
+          <div class="item-info">
+            <span class="file-name">{{ item.file.name }}</span>
+            <span class="status-badge">
+              @if (item.state === 'queued') { Fil i uppladdningskö }
+              @if (item.state === 'uploading') { Laddar upp ({{item.progress}}%) }
+              @if (item.state === 'completed') { Uppladdning klar }
+              @if (item.state === 'failed') { Uppladdning misslyckades }
+              @if (item.state === 'retrying') { Försöker igen... }
+            </span>
+          </div>
+
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill"
+                 [style.width.%]="item.progress"
+                 [class.failed]="item.state === 'failed'"
+                 [class.completed]="item.state === 'completed'">
+            </div>
+          </div>
+
+          @if (item.errorMessage) {
+            <p class="error-text">{{ item.errorMessage }}</p>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+}
