@@ -33,7 +33,7 @@ export class SummaryComponent {
 
   parentPathLabel = this.previewState.parentPathLabel;
 
-  folderChecklists = new Map<Folder, ChecklistInstance[]>();
+  folderChecklists = new Map<number, ChecklistInstance[]>();
 
   folderStack = input<Array<{ id: number; name: string }>>([]);
   folderId = input<number | null>(null);
@@ -87,12 +87,28 @@ export class SummaryComponent {
   }
 
   //Skapa en tom dictionary för mappning av mapp-id till checklisteinstanser.
+  async buildFolderChecklistMap(folderId: number) {
 
+    const children = await this.getFolderChildrenForCurrentFolder();
+
+    const folderIds = [
+      folderId,
+      ...children.map(c => c.id),
+    ];
+    const checklistInstances = await this.checklistService.getChecklistInstances();
+    const map = new Map<number, ChecklistInstance[]>();
+    for (const id of folderIds) {
+      const instances = checklistInstances.filter(instance => instance.folderId === id);
+      map.set(id, instances);
+    }
+    this.folderChecklists = map;
+  }
   //TODO: Metod som lägger ihop aktuell mapp-id + alla barnmappars-id och mappar dessa mot alla checkliste-
   //instanser som varje mapp har. Ska returnera en dictionary där varje mapp-id är en nyckel och värdet är en array av checklisteinstanser som tillhör den mappen. 
   //uppdatera den tomma dictionaryn med denna data.
 
   //Hämtar barnmappar för aktuell mapp.
+
   async getFolderChildrenForCurrentFolder() {
     const folderId = this.folderId();
     if (folderId === null) return [];
@@ -107,7 +123,5 @@ export class SummaryComponent {
     const checklistInstances = await this.checklistService.getChecklistInstances();
     return checklistInstances.filter(instance => instance.folderId === folderId);
   }
-
-
-
 }
+
