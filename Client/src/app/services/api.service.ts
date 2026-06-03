@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpEvent, HttpEventType, HttpResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import {ChecklistInstance} from '../models/checklist-instance-models';
+import { ConflictEnum } from '../models/conflict-enum.models';
 import { ConflictRequest } from '../dtos/conflict.dtos';
 
 
@@ -182,7 +183,7 @@ async getSearchScopeFiles(folderId: number | null): Promise<ServerFile[]> {
     });
   }
 
-  async uploadFile(file: File, parentId: number | null = null): Promise<UploadFileResponse> {
+  async uploadFile(file: File, parentId: number | null = null, conflictResolution?: ConflictEnum): Promise<UploadFileResponse> {
     if (!file) {
       throw new Error('File is required');
     }
@@ -191,6 +192,9 @@ async getSearchScopeFiles(folderId: number | null): Promise<ServerFile[]> {
     formData.append('name', file.name);
     if (parentId !== null) {
       formData.append('parentId', String(parentId));
+    }
+    if (conflictResolution !== undefined) {
+      formData.append('conflictResolution', String(conflictResolution));
     }
     formData.append('fileData', file, file.name);
 

@@ -58,9 +58,13 @@
           (keyup.enter)="confirmManualRename()"
           autofocus
         />
+        @if (manualNameError()) {
+          <p class="error-message">{{ manualNameError() }}</p>
+        }
         <div class="manual-actions">
           <button class="secondary" (click)="showManualInput.set(false)">Avbryt</button>
-          <button class="primary" (click)="confirmManualRename()" [disabled]="!manualName().trim()">Spara</button>
+          <button class="primary" (click)="confirmManualRename()" 
+            [disabled]="!manualName().trim() || manualName().trim() === fileName()">Spara</button>
         </div>
       </div>
     }
