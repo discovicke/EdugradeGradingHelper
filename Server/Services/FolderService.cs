@@ -27,7 +27,7 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
                     var folderExists = await dbContext.Items.AnyAsync(
                         i =>
                             i.ParentId == request.ParentId
-                            && i.Name.ToLower() == request.Name.ToLower()
+                            && i.Name.ToUpper() == request.Name.ToUpper()
                             && !i.IsFile,
                         token
                     );

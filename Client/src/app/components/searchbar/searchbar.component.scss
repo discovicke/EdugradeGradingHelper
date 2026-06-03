@@ -12,7 +12,7 @@
 
   &:focus-within {
     border-color: var(--qa-primary);
-    box-shadow: 0 0 0 3px rgba(0, 74, 198, 0.1);
+    box-shadow: 0 0 0 3px var(--cl-focus-ring);
     background: var(--qa-surface-raised);
   }
 }

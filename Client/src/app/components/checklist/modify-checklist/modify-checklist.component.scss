@@ -1,12 +1,12 @@
 :host {
   font-family: var(--qa-font-family);
 }
+
 .error-feedback {
   margin: 10px 2px 0;
   font-size: 0.84rem;
-  color: #c62828;
+  color: var(--cl-text-error);
 }
-
 
 h2 {
     text-align: center;
@@ -70,13 +70,13 @@ h3 {
     box-sizing: border-box;
 
     &:hover {
-        border-color: #9fb7e6;
-        background: #eff4ff;
+        border-color: var(--cl-option-hover-border);
+        background: var(--cl-option-hover-bg);
     }
 
     &.pending {
         border-style: dashed;
-        background: #fafcff;
+        background: var(--cl-option-bg);
     }
 }
 
@@ -131,7 +131,7 @@ input.name-input {
     &:focus {
         outline: none;
         border-color: var(--qa-primary);
-        box-shadow: 0 0 0 3px rgba(0, 74, 198, 0.15);
+        box-shadow: 0 0 0 3px var(--cl-focus-ring);
     }
 
     &::placeholder {
@@ -164,14 +164,14 @@ button {
         border-color: var(--qa-primary);
         border-style: solid;
         background: var(--qa-surface-raised);
-        box-shadow: 0 0 0 3px rgba(0, 74, 198, 0.15);
+        box-shadow: 0 0 0 3px var(--cl-focus-ring);
     }
 
     .plus-symbol {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        color: #94a3b8;
+        color: var(--cl-plus-symbol);
         line-height: 1;
         user-select: none;
     }
@@ -205,13 +205,13 @@ button {
     white-space: nowrap;
 
     &:disabled {
-        background: #e2e8f0;
+        background: var(--cl-disabled-btn-bg);
         color: var(--cl-text-muted);
         cursor: not-allowed;
     }
 
     &:not(:disabled):hover {
-        background: #003da4;
+        background: var(--qa-primary-hover);
         transform: scale(1.02);
     }
 
@@ -240,13 +240,13 @@ button {
     opacity: 1;
 
     &:hover {
-        background: #f0f0f0;
-        color: #c60000;
+        background: var(--cl-close-hover-bg);
+        color: var(--cl-close-color);
     }
 
     &:active {
-        background: #e0e0e0;
-        color: #c60000;
+        background: var(--cl-close-active-bg);
+        color: var(--cl-close-color);
     }
 
     svg {
@@ -318,13 +318,13 @@ button {
     padding: 0;
 
     &:hover {
-        background: #f0f0f0;
-        color: #c60000;
+        background: var(--cl-close-hover-bg);
+        color: var(--cl-close-color);
     }
 
     &:active {
-        background: #e0e0e0;
-        color: #c60000;
+        background: var(--cl-close-active-bg);
+        color: var(--cl-close-color);
     }
 
     svg {

@@ -26,7 +26,7 @@ public class ChecklistService(AppDbContext dbContext, CancellationManager cancel
             async token =>
             {
                 var checklistExists = await dbContext.Checklists.AnyAsync(
-                    c => c.Name.ToLower() == request.Name.ToLower(),
+                    c => c.Name.ToUpper() == request.Name.ToUpper(),
                     token
                 );
                 if (checklistExists)

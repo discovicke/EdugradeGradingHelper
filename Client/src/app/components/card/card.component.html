@@ -5,7 +5,7 @@
     </div>
     <div class="left">
       <span class="icon" [class.icon-folder]="isFolder()">
-        <svg lucideFolder [size]="30" [strokeWidth]="2" color="#004AC6"></svg>
+        <svg lucideFolder [size]="30" [strokeWidth]="2"></svg>
       </span>
     </div>
     <div class="content">
@@ -32,13 +32,13 @@
         [class.icon-jpg]="isFile() && isImage()"
       >
         @if (extension() === 'log') {
-          <svg lucideMessageSquare [size]="30" [strokeWidth]="2" color="#b4491a"></svg>
+          <svg lucideMessageSquare [size]="30" [strokeWidth]="2"></svg>
         } @else if (isTextDocument()) {
-          <svg lucideFileText [size]="30" [strokeWidth]="2" color="#016B61"></svg>
+          <svg lucideFileText [size]="30" [strokeWidth]="2"></svg>
         } @else if (isImage()) {
-          <svg lucideFileImage [size]="30" [strokeWidth]="2" color="#004AC6"></svg>
+          <svg lucideFileImage [size]="30" [strokeWidth]="2"></svg>
         } @else {
-          <svg lucideFile [size]="30" [strokeWidth]="2" color="#4b5563"></svg>
+          <svg lucideFile [size]="30" [strokeWidth]="2"></svg>
         }
       </span>
     </div>
@@ -68,7 +68,7 @@
   <div class="card file">
     <div class="left">
       <span class="icon" [class.icon-folder]="isChecklist()">
-        <svg lucideListChecks [size]="30" [strokeWidth]="2" color="#004AC6"></svg>
+        <svg lucideListChecks [size]="30" [strokeWidth]="2"></svg>
       </span>
     </div>
     <div class="content">

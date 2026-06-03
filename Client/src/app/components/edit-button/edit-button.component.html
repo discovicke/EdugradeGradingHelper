@@ -31,9 +31,6 @@
       (keyup.enter)="submitRename($event)"
       [placeholder]="item().type === 'file' ? 'Nytt filnamn' : 'Nytt mappnamn'"
     />
-    @if (modalError()) {
-      <p class="modal-error">{{ modalError() }}</p>
-    }
     <div class="modal-actions">
       <button type="button" class="primary" [disabled]="isSubmitting()" (click)="submitRename($event)">Spara</button>
     </div>
@@ -50,9 +47,6 @@
       </button>
     </header>
     <p>Detta kan inte ångras. Vill du radera {{ item().type === 'file' ? 'filen' : 'mappen' }}?</p>
-    @if (modalError()) {
-      <p class="modal-error">{{ modalError() }}</p>
-    }
     <div class="modal-actions">
       <button type="button" class="danger" [disabled]="isSubmitting()" (click)="confirmDelete($event)">Radera</button>
     </div>

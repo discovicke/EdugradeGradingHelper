@@ -2,7 +2,7 @@
   color-scheme: light dark;
 
   --qa-primary: #004ac6;
-  --qa-primary-hover: #003694;
+  --qa-primary-hover: #003da4;
   --qa-on-primary: #ffffff;
   --qa-on-background: #0b1c30;
   --qa-title: #0b1c31;
@@ -33,6 +33,7 @@
   --qa-radius-xl: 12px;
 
   --qa-font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --qa-primary-dark: #004ac6;
 
   --cl-backdrop: rgba(0, 0, 0, 0.5);
   --cl-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
@@ -43,6 +44,67 @@
   --cl-option-border: #d8e1f2;
   --cl-option-bg: #f8faff;
 
+  --cl-text-secondary: #586070;
+  --cl-text-error: #c62828;
+  --cl-close-color: #c60000;
+  --cl-close-hover-bg: #f0f0f0;
+  --cl-close-active-bg: #e0e0e0;
+  --cl-input-bg: #f8faff;
+  --cl-input-border: #d8e1f2;
+  --cl-btn-secondary-bg: #f1f4fa;
+  --cl-btn-secondary-border: #c3cde2;
+  --cl-btn-secondary-hover-bg: #e6ebf6;
+  --cl-btn-secondary-color: #334155;
+  --cl-icon-default: #5f6475;
+  --cl-icon-folder: #004ac6;
+  --cl-icon-pdf: #016b61;
+  --cl-icon-log: #b4491a;
+  --cl-card-icon-bg: #eef4ff;
+  --cl-card-icon-border: #d5e1f7;
+  --cl-card-arrow: #8ea4c9;
+  --cl-card-hover-border: #adc4ee;
+  --cl-card-active-border: #9eb8ea;
+  --cl-card-shadow: 0 2px 10px rgb(11 28 48 / 5%);
+  --cl-card-shadow-hover: 0 4px 14px rgb(11 28 48 / 8%);
+  --cl-card-desc: #444655;
+  --cl-card-border: #dce5f5;
+  --cl-outline-high: #bccef4;
+  --cl-folder-card-border: #bfd3f6;
+  --cl-modal-backdrop: rgb(11 28 48 / 52%);
+  --cl-modal-shadow: 0 20px 60px rgb(11 28 48 / 24%);
+  --cl-focus-ring: rgb(0 74 198 / 15%);
+  --cl-primary-hover-bg: rgba(0, 74, 198, 0.08);
+  --cl-option-hover-border: #9fb7e6;
+  --cl-option-hover-bg: #eff4ff;
+  --cl-danger-hover: #b71c1c;
+  --cl-danger-hover-bg: #ffebee;
+  --cl-toast-bg: #ffffff;
+  --cl-toast-text: #0b1c30;
+  --cl-toast-text-secondary: #5f6475;
+  --cl-toast-progress-bg: #f0f4f9;
+  --cl-toast-progress-bar: #004ac6;
+  --cl-toast-shadow: 0 12px 32px rgba(11, 28, 48, 0.12);
+  --cl-toast-border: #d8e1f2;
+  --cl-dropdown-bg: #ffffff;
+  --cl-dropdown-border: #ddd;
+  --cl-dropdown-text: #333;
+  --cl-dropdown-hover-bg: #f5f5f5;
+  --cl-disabled-btn-bg: #e2e8f0;
+  --cl-plus-symbol: #94a3b8;
+  --cl-success-bg: #e6f7f5;
+  --cl-warning-bg: #fff1e6;
+  --cl-preview-bg: #ffffff;
+  --cl-preview-text: #0b1c30;
+  --cl-preview-header-border: #e0e8f7;
+  --cl-preview-footer-border: #e6eaf2;
+  --cl-pdf-shell-bg: #edf2fb;
+  --cl-pdf-frame-bg: #f4f6fb;
+  --cl-text-preview-bg: #f8faff;
+  --cl-text-preview-border: #d8e1f2;
+  --cl-log-card-bg: #fffdfb;
+  --cl-log-card-border: #f3e7de;
+  --cl-dashboard-hero-end: #003082;
+
   display: block;
   min-height: 100%;
   background: var(--qa-surface);
@@ -52,24 +114,88 @@
 
 @media (prefers-color-scheme: dark) {
   :host {
-    --qa-on-background: #f8fafc;
-    --qa-title: #f8fafc;
+    --qa-primary: #7bb0f9;
+    --qa-primary-hover: #96c5ff;
+    --qa-primary-dark: #004ac6;
+    --qa-on-background: #f0f0f0;
+    --qa-title: #f5f5f5;
 
-    --qa-surface: #0f172a;
-    --qa-surface-raised: #1e293b;
-    --qa-surface-container: #1e293b;
-    --qa-surface-container-high: #334155;
+    --qa-surface: #0d0d0d;
+    --qa-surface-raised: #1a1a1a;
+    --qa-surface-container: #222222;
+    --qa-surface-container-high: #2e2e2e;
 
-    --qa-outline: #94a3b8;
-    --qa-outline-variant: #475569;
-    --qa-outline-soft: #334155;
+    --qa-outline: #999999;
+    --qa-outline-variant: #555555;
+    --qa-outline-soft: #3a3a3a;
 
-    --cl-border-light: #475569;
-    --cl-border-lighter: #334155;
-    --cl-text-muted: #94a3b8;
-    --cl-modal-close-hover: #334155;
-    --cl-option-border: #475569;
-    --cl-option-bg: #1e293b;
+    --cl-border-light: #444444;
+    --cl-border-lighter: #2a2a2a;
+    --cl-text-muted: #888888;
+    --cl-modal-close-hover: #333333;
+    --cl-option-border: #444444;
+    --cl-option-bg: #1a1a1a;
+
+    --cl-text-secondary: #aaaaaa;
+    --cl-text-error: #ff9999;
+    --cl-close-color: #ff6b6b;
+    --cl-close-hover-bg: #333333;
+    --cl-close-active-bg: #444444;
+    --cl-input-bg: #1a1a1a;
+    --cl-input-border: #444444;
+    --cl-btn-secondary-bg: #2e2e2e;
+    --cl-btn-secondary-border: #444444;
+    --cl-btn-secondary-hover-bg: #3a3a3a;
+    --cl-btn-secondary-color: #e0e0e0;
+    --cl-icon-default: #999999;
+    --cl-icon-folder: #7bb0f9;
+    --cl-icon-pdf: #4ade80;
+    --cl-icon-log: #fb923c;
+    --cl-card-icon-bg: #222222;
+    --cl-card-icon-border: #3a3a3a;
+    --cl-card-arrow: #777777;
+    --cl-card-hover-border: #7bb0f9;
+    --cl-card-active-border: #5a9cf9;
+    --cl-card-shadow: 0 2px 10px rgb(0 0 0 / 30%);
+    --cl-card-shadow-hover: 0 4px 14px rgb(0 0 0 / 40%);
+    --cl-card-desc: #bbbbbb;
+    --cl-card-border: #3a3a3a;
+    --cl-outline-high: #7bb0f9;
+    --cl-folder-card-border: #444444;
+    --cl-modal-backdrop: rgb(0 0 0 / 75%);
+    --cl-modal-shadow: 0 20px 60px rgb(0 0 0 / 55%);
+    --cl-focus-ring: rgb(123 176 249 / 25%);
+    --cl-primary-hover-bg: rgba(123, 176, 249, 0.12);
+    --cl-option-hover-border: #7bb0f9;
+    --cl-option-hover-bg: #2e2e2e;
+    --cl-danger-hover: #ff6b6b;
+    --cl-danger-hover-bg: #3a1010;
+    --cl-toast-bg: #1a1a1a;
+    --cl-toast-text: #f0f0f0;
+    --cl-toast-text-secondary: #aaaaaa;
+    --cl-toast-progress-bg: #2e2e2e;
+    --cl-toast-progress-bar: #7bb0f9;
+    --cl-toast-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    --cl-toast-border: #3a3a3a;
+    --cl-dropdown-bg: #1a1a1a;
+    --cl-dropdown-border: #444444;
+    --cl-dropdown-text: #e0e0e0;
+    --cl-dropdown-hover-bg: #2e2e2e;
+    --cl-disabled-btn-bg: #3a3a3a;
+    --cl-plus-symbol: #777777;
+    --cl-success-bg: #0a2e1a;
+    --cl-warning-bg: #2e1a0a;
+    --cl-preview-bg: #1a1a1a;
+    --cl-preview-text: #f0f0f0;
+    --cl-preview-header-border: #333333;
+    --cl-preview-footer-border: #333333;
+    --cl-pdf-shell-bg: #1a1a1a;
+    --cl-pdf-frame-bg: #0d0d0d;
+    --cl-text-preview-bg: #1a1a1a;
+    --cl-text-preview-border: #444444;
+    --cl-log-card-bg: #141414;
+    --cl-log-card-border: #3a3a3a;
+    --cl-dashboard-hero-end: #002060;
   }
 }
 

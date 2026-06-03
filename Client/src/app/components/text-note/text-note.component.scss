@@ -38,7 +38,7 @@
       }
 
         &::placeholder {
-          color: #737686;
+          color: var(--qa-outline);
         }
 
       }
@@ -48,8 +48,8 @@
         height: 40px;
         border: none;
         border-radius: 8px;
-        background: #004ac6;
-        color: white;
+        background: var(--qa-primary);
+        color: var(--qa-on-primary);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -59,7 +59,7 @@
         box-shadow: none;
 
         &:hover:not(:disabled) {
-          background-color: #003694;
+          background-color: var(--qa-primary-hover);
         }
 
         &:active:not(:disabled) {

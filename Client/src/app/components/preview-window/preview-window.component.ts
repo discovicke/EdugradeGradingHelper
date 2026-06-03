@@ -17,7 +17,6 @@ export class PreviewWindowComponent {
   isLoading = input(false);
   previewUrl = input<string | null>(null);
   previewText = input<string | null>(null);
-  errorMessage  = input<string | null>(null);
   canPreview = input(false);
 
   safePdfUrl = computed(() => {

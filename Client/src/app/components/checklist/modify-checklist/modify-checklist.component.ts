@@ -5,6 +5,7 @@ import type { Checklist, ChecklistItem } from '../../../models/checklist.models'
 import { CreateChecklistItemRequest, CreateChecklistRequest } from '../../../dtos/checklist.dtos';
 import { Router } from '@angular/router';
 import { LucidePlus, LucideX } from '@lucide/angular';
+import { ToastService } from '../../../services/toast.service';
 
 @Component({
   selector: 'app-modify-checklist',
@@ -13,9 +14,9 @@ import { LucidePlus, LucideX } from '@lucide/angular';
   styleUrl: './modify-checklist.component.scss',
 })
 export class ModifyChecklistComponent {
-  errorMessage = signal<string | null>(null);
   service = inject(ChecklistService);
   router = inject(Router);
+  toastService = inject(ToastService);
 
   embedded = input<boolean>(false);
   close = output<void>();
@@ -93,10 +94,15 @@ export class ModifyChecklistComponent {
     });
   }
   async onUpdateChecklist(checklist: Checklist) {
-    await this.service.editChecklist(checklist, this.newChecklistItems());
-
-    this.newChecklistItems.set([]);
-    await this.continueAfterSave();
+    try {
+      await this.service.editChecklist(checklist, this.newChecklistItems());
+      this.toastService.success(`Mallen "${checklist.name}" har uppdaterats.`);
+      this.newChecklistItems.set([]);
+      await this.continueAfterSave();
+    } catch (error) {
+      console.error('Kunde inte uppdatera checklistan', error);
+      this.toastService.error('Kunde inte uppdatera mallen.');
+    }
   }
 
   async onCreateChecklist() {
@@ -104,26 +110,25 @@ export class ModifyChecklistComponent {
 
     if (!name) return;
 
-    this.errorMessage.set(null);
-    try {
     const request: CreateChecklistRequest = {
       name,
       items: this.newChecklistItems(),
     };
 
-    await this.service.createChecklist(request);
+    try {
+      await this.service.createChecklist(request);
+      this.toastService.success(`Mallen "${name}" har skapats.`);
+      this.newChecklistItems.set([]);
+      await this.continueAfterSave();
+    } catch (error: any) {
+      console.error('Kunde inte skapa checklist-mall:', error);
 
-    this.newChecklistItems.set([]);
-    await this.continueAfterSave();
-  } catch (error:any) {
-    console.error('Kunde inte skapa checklist-mall:', error);
-     
-     if (error.status === 409) {
-       this.errorMessage.set(`En checklista med namnet "${name}" finns redan.`);
-     } else {
-       this.errorMessage.set('Ett oväntat fel uppstod vid sparande.');
-     }
-   }
+      if (error.status === 409) {
+        this.toastService.error(`En checklista med namnet "${name}" finns redan.`);
+      } else {
+        this.toastService.error('Kunde inte skapa mallen.');
+      }
+    }
   }
 
   async continueAfterSave() {

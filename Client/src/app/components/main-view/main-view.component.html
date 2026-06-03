@@ -81,15 +81,6 @@
             }
           }
         </div>
-        @if (isUploading()) {
-          <p class="action-feedback">Laddar upp fil...</p>
-        }
-        @if (uploadSuccessMessage()) {
-          <p class="action-feedback action-feedback--success">{{ uploadSuccessMessage() }}</p>
-        }
-        @if (uploadErrorMessage()) {
-          <p class="action-feedback action-feedback--error">{{ uploadErrorMessage() }}</p>
-        }
       </section>
 
       @if (isDesktopLayout()) {
@@ -122,7 +113,6 @@
     [isLoading]="isLoadingPreview()"
     [previewUrl]="previewUrl()"
     [previewText]="previewText()"
-    [errorMessage]="previewError()"
     [canPreview]="canPreviewCurrentFile()"
     (close)="closePreview()"
     (download)="downloadPreviewFile()"
@@ -145,9 +135,6 @@
         (input)="newFolderName.set(folderNameInput.value)"
         (keyup.enter)="submitCreateFolder()"
       />
-      @if (createFolderErrorMessage()) {
-        <p class="action-feedback action-feedback--error">{{ createFolderErrorMessage() }}</p>
-      }
       <div class="create-folder-dialog-actions">
         <button type="button" class="primary" (click)="submitCreateFolder()">Skapa</button>
       </div>
@@ -159,6 +146,14 @@
     <section class="template-dialog" role="dialog" aria-modal="true" aria-label="Skapa checklistmall">
       <app-modify-checklist [embedded]="true" (close)="closeCreateTemplateModal()" (saved)="handleTemplateSaved()"></app-modify-checklist>
     </section>
+  }
+
+  @if (isConflictModalOpen()) {
+    <app-file-conflict-modal
+      [fileName]="conflictFileName()"
+      (resolve)="handleConflictResolve($event)"
+      (cancel)="handleConflictCancel()"
+    ></app-file-conflict-modal>
   }
 
 </div>

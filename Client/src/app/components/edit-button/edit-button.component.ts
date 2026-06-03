@@ -4,6 +4,7 @@ import { LucideEllipsis, LucideX } from '@lucide/angular';
 import { ApiService } from '../../services/api.service';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { CardItem } from '../card/card.component';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-edit-button',
@@ -23,6 +24,7 @@ export class EditButtonComponent implements OnDestroy {
   private apiService = inject(ApiService);
   private previewState = inject(PreviewStateService);
   private elementRef = inject(ElementRef);
+  private toastService = inject(ToastService);
 
   // för 'item' (CardItem) så vi vet att det är cardItem vi ska redigera
   item = input.required<CardItem>();
@@ -32,7 +34,6 @@ export class EditButtonComponent implements OnDestroy {
   isRenameModalOpen = signal(false);
   isDeleteModalOpen = signal(false);
   renameValue = signal('');
-  modalError = signal('');
   isSubmitting = signal(false);
 
   toggleMenu(event: Event) {
@@ -79,7 +80,6 @@ export class EditButtonComponent implements OnDestroy {
     this.isMenuOpen.set(false);
     this.isRenameModalOpen.set(false);
     this.isDeleteModalOpen.set(false);
-    this.modalError.set('');
 
     if (hadOpenModal) {
       this.setGlobalModalOpen(false);
@@ -104,7 +104,6 @@ export class EditButtonComponent implements OnDestroy {
     EditButtonComponent.activeInstance?.forceCloseAll();
     EditButtonComponent.activeInstance = this;
     this.renameValue.set(this.item().title);
-    this.modalError.set('');
     this.isRenameModalOpen.set(true);
     this.isMenuOpen.set(false);
     this.setGlobalModalOpen(true);
@@ -114,7 +113,6 @@ export class EditButtonComponent implements OnDestroy {
     event?.preventDefault();
     event?.stopPropagation();
     this.isRenameModalOpen.set(false);
-    this.modalError.set('');
 
     if (!this.isDeleteModalOpen()) {
       this.setGlobalModalOpen(false);
@@ -134,7 +132,7 @@ export class EditButtonComponent implements OnDestroy {
 
     const trimmedName = this.renameValue().trim();
     if (!trimmedName) {
-      this.modalError.set('Ange ett namn innan du sparar.');
+      this.toastService.error('Ange ett namn innan du sparar.');
       return;
     }
 
@@ -144,7 +142,6 @@ export class EditButtonComponent implements OnDestroy {
     }
 
     this.isSubmitting.set(true);
-    this.modalError.set('');
 
     try {
       if (item.type === 'file') {
@@ -155,10 +152,11 @@ export class EditButtonComponent implements OnDestroy {
         this.previewState.updateFolderName(item.id, trimmedName);
       }
 
+      this.toastService.success('Namnet har uppdaterats.');
       this.closeRenameModal();
     } catch (error) {
       console.error('Kunde inte uppdatera namn:', error);
-      this.modalError.set('Kunde inte spara ändringen. Försök igen.');
+      this.toastService.error('Kunde inte uppdatera namnet.');
     } finally {
       this.isSubmitting.set(false);
     }
@@ -169,7 +167,6 @@ export class EditButtonComponent implements OnDestroy {
     event.stopPropagation();
     EditButtonComponent.activeInstance?.forceCloseAll();
     EditButtonComponent.activeInstance = this;
-    this.modalError.set('');
     this.isDeleteModalOpen.set(true);
     this.isMenuOpen.set(false);
     this.setGlobalModalOpen(true);
@@ -179,7 +176,6 @@ export class EditButtonComponent implements OnDestroy {
     event?.preventDefault();
     event?.stopPropagation();
     this.isDeleteModalOpen.set(false);
-    this.modalError.set('');
 
     if (!this.isRenameModalOpen()) {
       this.setGlobalModalOpen(false);
@@ -198,7 +194,6 @@ export class EditButtonComponent implements OnDestroy {
     if (!item.id) return;
 
     this.isSubmitting.set(true);
-    this.modalError.set('');
 
     try {
       if (item.type === 'file') {
@@ -209,10 +204,11 @@ export class EditButtonComponent implements OnDestroy {
         this.previewState.removeFolderCard(item.id);
       }
 
+      this.toastService.success(`${item.type === 'file' ? 'Filen' : 'Mappen'} har raderats.`);
       this.closeDeleteModal();
     } catch (error) {
       console.error('Kunder inte raderas:', error);
-      this.modalError.set('Kunde inte radera objektet. Försök igen.');
+      this.toastService.error('Kunde inte radera objektet.');
     } finally {
       this.isSubmitting.set(false);
     }
