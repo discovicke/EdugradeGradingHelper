@@ -13,6 +13,7 @@ import { LucidePlus, LucideX } from '@lucide/angular';
   styleUrl: './modify-checklist.component.scss',
 })
 export class ModifyChecklistComponent {
+  errorMessage = signal<string | null>(null);
   service = inject(ChecklistService);
   router = inject(Router);
 
@@ -103,6 +104,8 @@ export class ModifyChecklistComponent {
 
     if (!name) return;
 
+    this.errorMessage.set(null);
+    try {
     const request: CreateChecklistRequest = {
       name,
       items: this.newChecklistItems(),
@@ -112,6 +115,15 @@ export class ModifyChecklistComponent {
 
     this.newChecklistItems.set([]);
     await this.continueAfterSave();
+  } catch (error:any) {
+    console.error('Kunde inte skapa checklist-mall:', error);
+     
+     if (error.status === 409) {
+       this.errorMessage.set(`En checklista med namnet "${name}" finns redan.`);
+     } else {
+       this.errorMessage.set('Ett oväntat fel uppstod vid sparande.');
+     }
+   }
   }
 
   async continueAfterSave() {

@@ -7,7 +7,8 @@ using Server.Models;
 
 namespace Server.Services;
 
-public class FileService(AppDbContext dbContext, CancellationManager cancellationManager) : IFileService
+public class FileService(AppDbContext dbContext, CancellationManager cancellationManager)
+    : IFileService
 {
     /// <summary>
     /// Skapar en ny fil. Den tar emot en CreateFileRequest som innehåller namnet på filen och dess parentId, samt själva filströmmen som en IFormFile.
@@ -191,11 +192,19 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                 return await dbContext
                     .Items.AsNoTracking()
                     .Where(i =>
-                        i.IsFile && i.ParentId.HasValue && relevantFolderIds.Contains(i.ParentId.Value)
+                        i.IsFile
+                        && i.ParentId.HasValue
+                        && relevantFolderIds.Contains(i.ParentId.Value)
                     )
                     .OrderBy(i => i.ParentId)
                     .ThenBy(i => i.Name)
-                    .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath))
+                    .Select(i => new FileResponse(
+                        i.Id,
+                        i.Name,
+                        i.CreatedAt,
+                        i.ParentId,
+                        i.ContentPath
+                    ))
                     .ToListAsync(token);
             }
         );
@@ -308,7 +317,13 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                         .Items.AsNoTracking()
                         .Where(i => i.IsFile)
                         .OrderBy(i => i.Name)
-                        .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath))
+                        .Select(i => new FileResponse(
+                            i.Id,
+                            i.Name,
+                            i.CreatedAt,
+                            i.ParentId,
+                            i.ContentPath
+                        ))
                         .ToListAsync(token);
                 }
 
@@ -335,7 +350,13 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                         && descendantFolderIds.Contains(i.ParentId.Value)
                     )
                     .OrderBy(i => i.Name)
-                    .Select(i => new FileResponse(i.Id, i.Name, i.CreatedAt, i.ParentId, i.ContentPath))
+                    .Select(i => new FileResponse(
+                        i.Id,
+                        i.Name,
+                        i.CreatedAt,
+                        i.ParentId,
+                        i.ContentPath
+                    ))
                     .ToListAsync(token);
             }
         );
