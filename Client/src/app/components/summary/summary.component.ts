@@ -1,5 +1,5 @@
 import { Component, inject, input, signal, effect } from '@angular/core';
-import { ApiService, Folder, ServerFile } from '../../services/api.service';
+import { ApiService, ServerFile } from '../../services/api.service';
 import { Card, CardItem } from '../card/card.component';
 import { CommonModule } from '@angular/common';
 import { output } from '@angular/core';
@@ -12,6 +12,12 @@ export interface FolderWithFiles {
   folderId: number;
   files: CardItem[];
   latestFileDate: number;
+}
+
+type FolderChecklistGroup = {
+  folderId: number;
+  folderName: string;
+  items: CardItem[];
 }
 
 @Component({
@@ -33,12 +39,10 @@ export class SummaryComponent {
 
   parentPathLabel = this.previewState.parentPathLabel;
 
-  // folderChecklists = signal<Map<number, ChecklistInstance[]>>(new Map());
-  folderChecklists = new Map<Folder, CardItem[]>();
-
   folderStack = input<Array<{ id: number; name: string }>>([]);
   folderId = input<number | null>(null);
 
+  folderChecklists = signal<Map<number, FolderChecklistGroup>>(new Map());
   folderChain = signal<FolderWithFiles[]>([]);
   isLoading = signal(true);
 
@@ -72,6 +76,43 @@ export class SummaryComponent {
       this.isLoading.set(false);
     }
   }
+
+  //Bygger checklistor om dom finns i existerande mapp nedåt och upp till sin root
+  async buildFolderChecklistMap(folderId: number) {
+    const relevantChecklists = await this.checklistService.getRelevantChecklistInstances(folderId);
+
+    const map = new Map<number, FolderChecklistGroup>();
+    for (const checklist of relevantChecklists) {
+      const id = checklist.folderId;
+
+      const existing = map.get(id);
+      const card = this.mapChecklistInstanceToCard(checklist);
+      if (existing) {
+        map.set(id, {
+          ...existing,
+          items: [...existing.items, card],
+        });
+      } else {
+        map.set(id, {
+          folderId: id,
+          folderName: checklist.folderName ?? 'Okänd mapp',
+          items: [card],
+        });
+      }
+    }
+    this.folderChecklists.set(map);
+  }
+
+  //Kortet för checklistor i höra kolumnen
+  private mapChecklistInstanceToCard(checklistInstance: ChecklistInstance): CardItem {
+    return {
+      id: checklistInstance.id,
+      title: checklistInstance.name,
+      type: 'checklist',
+      checklistInstance,
+    };
+  }
+  //Kortet för Filer i vänstra kolumnen
   private mapToCardItem(file: | ServerFile): CardItem {
     return {
       id: file.id,
@@ -84,62 +125,9 @@ export class SummaryComponent {
 
     }
   }
+
   closeSummary() {
     this.previewState.toggleSummary(false);
   }
-
-  //Skapa en tom dictionary för mappning av mapp-id till checklisteinstanser.
-  async buildFolderChecklistMap(folderId: number) {
-
-    const children = await this.getFolderChildrenForCurrentFolder(folderId);
-    const currentFolder = await this.apiService.getFolderById(folderId);
-
-    const folders: Folder[] = [
-      currentFolder, ...children,
-    ];
-
-    for (const folder of folders) {
-      const checklistInstances = await this.getChecklistInstancesForFolder(folder.id);
-
-      if (!checklistInstances || checklistInstances.length === 0) {
-        this.folderChecklists.set(folder, []);
-        continue;
-      }
-
-      const cardItems = checklistInstances.map(instance => {
-        return this.mapChecklistInstanceToCard(instance);
-      });
-      this.folderChecklists.set(folder, cardItems);
-    }
-  }
-  //TODO: Metod som lägger ihop aktuell mapp-id + alla barnmappars-id och mappar dessa mot alla checkliste-
-  //instanser som varje mapp har. Ska returnera en dictionary där varje mapp-id är en nyckel och värdet är en array av checklisteinstanser som tillhör den mappen. 
-  //uppdatera den tomma dictionaryn med denna data.
-
-  //Hämtar barnmappar för aktuell mapp.
-
-  async getFolderChildrenForCurrentFolder(folderId: number) {
-    if (folderId === null) return [];
-
-    const children = await this.apiService.getFolderChildren(folderId);
-    return children;
-  }
-
-  //Hämtar checklistinstanser för aktuell mapp.
-  async getChecklistInstancesForFolder(folderId: number) {
-    if (!folderId) return [];
-    const checklistInstances = await this.checklistService.getChecklistInstances();
-    return checklistInstances.filter(instance => instance.folderId === folderId);
-  }
-
-  private mapChecklistInstanceToCard(checklistInstance: ChecklistInstance): CardItem {
-    return {
-      id: checklistInstance.id,
-      title: checklistInstance.name,
-      type: 'checklist',
-      checklistInstance,
-    };
-  }
-
 }
 
