@@ -2,6 +2,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
 using Server.Interfaces;
+using Server.Services.OldFiles;
 
 namespace Server.Endpoints;
 
@@ -98,6 +99,31 @@ public static class ChecklistInstanceEndpoints
                 try
                 {
                     var result = await service.GetByFolderAsync(folderId);
+                    return Results.Ok(result);
+                }
+                catch (Exception ex)
+                {
+                    return HandleChecklistInstanceException(ex);
+                }
+            }
+        );
+
+        // GET /api/checklist-instances/relevant?folderId=1
+        // Hittar alla relevanta mappar (föräldrar + undermappar), Hämtar checklistinstanser kopplade till dessa mappar.
+        // Returnerar resultatet.
+
+        group.MapGet(
+            "/relevant",
+            async (IChecklistInstanceService service, long folderId) =>
+            {
+                if (folderId <= 0)
+                {
+                    return Results.BadRequest(new { error = "Ogiltigt mapp-ID." });
+                }
+
+                try
+                {
+                    var result = await service.GetRelevantChecklistInstaceAsync(folderId);
                     return Results.Ok(result);
                 }
                 catch (Exception ex)
