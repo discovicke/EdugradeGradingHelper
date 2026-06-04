@@ -5,11 +5,12 @@ import { ApiService } from '../../services/api.service';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { CardItem } from '../card/card.component';
 import { ToastService } from '../../services/toast.service';
+import { MoveModalComponent } from './move-modal/move-modal.component';
 
 @Component({
   selector: 'app-edit-button',
   standalone: true,
-  imports: [CommonModule, LucideEllipsis, LucideX],
+  imports: [CommonModule, LucideEllipsis, LucideX, MoveModalComponent],
   templateUrl: './edit-button.component.html',
   styleUrl: './edit-button.component.scss',
   host: {
@@ -33,6 +34,7 @@ export class EditButtonComponent implements OnDestroy {
   isMenuOpen = signal(false);
   isRenameModalOpen = signal(false);
   isDeleteModalOpen = signal(false);
+  isMoveModalOpen = signal(false);
   renameValue = signal('');
   isSubmitting = signal(false);
 
@@ -69,16 +71,17 @@ export class EditButtonComponent implements OnDestroy {
       EditButtonComponent.activeInstance = null;
     }
 
-    if (this.isRenameModalOpen() || this.isDeleteModalOpen()) {
+    if (this.isRenameModalOpen() || this.isDeleteModalOpen() || this.isMoveModalOpen()) {
       this.setGlobalModalOpen(false);
     }
   }
 
   private forceCloseAll() {
-    const hadOpenModal = this.isRenameModalOpen() || this.isDeleteModalOpen();
+    const hadOpenModal = this.isRenameModalOpen() || this.isDeleteModalOpen() || this.isMoveModalOpen();
 
     this.isMenuOpen.set(false);
     this.isRenameModalOpen.set(false);
+    this.isMoveModalOpen.set(false);
     this.isDeleteModalOpen.set(false);
 
     if (hadOpenModal) {
@@ -145,10 +148,10 @@ export class EditButtonComponent implements OnDestroy {
 
     try {
       if (item.type === 'file') {
-        await this.apiService.updateFileName(item.id, trimmedName);
+        await this.apiService.updateFileName(item.id, trimmedName, item.parentId ?? null);
         this.previewState.updateFileName(item.id, trimmedName);
       } else {
-        await this.apiService.updateFolderName(item.id, trimmedName);
+        await this.apiService.updateFolderName(item.id, trimmedName, item.parentId ?? null);
         this.previewState.updateFolderName(item.id, trimmedName);
       }
 
@@ -159,6 +162,30 @@ export class EditButtonComponent implements OnDestroy {
       this.toastService.error('Kunde inte uppdatera namnet.');
     } finally {
       this.isSubmitting.set(false);
+    }
+  }
+
+  openMoveModal(event: Event) {
+    event.preventDefault();
+    event.stopPropagation();
+    EditButtonComponent.activeInstance?.forceCloseAll();
+    EditButtonComponent.activeInstance = this;
+    this.isMoveModalOpen.set(true);
+    this.isMenuOpen.set(false);
+    this.setGlobalModalOpen(true);
+  }
+
+  closeMoveModal(event?: Event) {
+    event?.preventDefault();
+    event?.stopPropagation();
+    this.isMoveModalOpen.set(false);
+
+    if (!this.isRenameModalOpen() && !this.isDeleteModalOpen()) {
+      this.setGlobalModalOpen(false);
+    }
+
+    if (!this.isRenameModalOpen() && !this.isDeleteModalOpen() && !this.isMoveModalOpen() && EditButtonComponent.activeInstance === this) {
+      EditButtonComponent.activeInstance = null;
     }
   }
 
@@ -177,7 +204,7 @@ export class EditButtonComponent implements OnDestroy {
     event?.stopPropagation();
     this.isDeleteModalOpen.set(false);
 
-    if (!this.isRenameModalOpen()) {
+    if (!this.isRenameModalOpen() && !this.isMoveModalOpen()) {
       this.setGlobalModalOpen(false);
     }
 
@@ -209,6 +236,37 @@ export class EditButtonComponent implements OnDestroy {
     } catch (error) {
       console.error('Kunder inte raderas:', error);
       this.toastService.error('Kunde inte radera objektet.');
+    } finally {
+      this.isSubmitting.set(false);
+    }
+  }
+
+  async handleMoveConfirmed(newParentId: number | null) {
+    const item = this.item();
+    if (!item.id) return;
+
+    if (newParentId === (item.parentId ?? null)) {
+      this.closeMoveModal();
+      return;
+    }
+
+    this.isSubmitting.set(true);
+
+    try {
+      if (item.type === 'file') {
+        await this.apiService.moveFile(item.id, newParentId, item.title);
+        this.previewState.removeFileCard(item.id);
+        this.toastService.success('Filen har flyttats.');
+      } else {
+        await this.apiService.moveFolder(item.id, newParentId, item.title);
+        this.previewState.removeFolderCard(item.id);
+        this.toastService.success('Mappen har flyttats.');
+      }
+
+      this.closeMoveModal();
+    } catch (error) {
+      console.error('Kunde inte flytta:', error);
+      this.toastService.error('Kunde inte flytta objektet.');
     } finally {
       this.isSubmitting.set(false);
     }

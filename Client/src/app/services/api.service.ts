@@ -185,7 +185,7 @@ export class ApiService {
     });
   }
 
-  async uploadFile(file: File, parentId: number | null = null, conflictResolution?: ConflictEnum): Promise<UploadFileResponse> {
+  async uploadFile(file: File, parentId: number | null = null, conflictResolution?: ConflictEnum, onProgress?: (progress: number) => void): Promise<UploadFileResponse> {
     if (!file) {
       throw new Error('File is required');
     }
@@ -200,7 +200,33 @@ export class ApiService {
     }
     formData.append('fileData', file, file.name);
 
-    return firstValueFrom(this.http.post<UploadFileResponse>('/api/files', formData));
+    return new Promise<UploadFileResponse>((resolve, reject) => {
+      this.http
+        .post<UploadFileResponse>('/api/files', formData, {
+          reportProgress: true,
+          observe: 'events',
+        })
+        .subscribe({
+          next: (event: HttpEvent<UploadFileResponse>) => {
+            if (event.type === HttpEventType.UploadProgress) {
+              if (event.total && event.total > 0) {
+                const progress = Math.round((event.loaded / event.total) * 100);
+                onProgress?.(progress);
+              }
+            } else if (event.type === HttpEventType.Response) {
+              if (event.body) {
+                onProgress?.(100);
+                resolve(event.body);
+              } else {
+                reject(new Error('Inget svar från servern.'));
+              }
+            }
+          },
+          error: (err) => {
+            reject(err);
+          },
+        });
+    });
   }
 
   async overwriteFile(file: File, conflictRequest: ConflictRequest): Promise<UploadFileResponse> {
@@ -218,31 +244,53 @@ export class ApiService {
     return firstValueFrom(this.http.put<UploadFileResponse>(`/api/files/${conflictRequest.id}`, formData));
   }
 
-  async deleteFile(id: number): Promise<void> {
-    await firstValueFrom(
-      this.http.delete(`/api/files/${id}`)
-    );
-  }
-  async deleteFolder(id: number): Promise<void> {
-    await firstValueFrom(
-      this.http.delete(`/api/folders/${id}`)
-    );
-  }
-  async updateFileName(id: number, newName: string): Promise<any> {
-    return await firstValueFrom(
-      this.http.put(`/api/files/${id}`, {
-        id: id,
-        name: newName
-      })
-    );
-  }
-  async updateFolderName(id: number, newName: string): Promise<any> {
-    return await firstValueFrom(
-      this.http.put(`/api/folders/${id}`, {
-        name: newName
-      })
-    );
-  }
+ async deleteFile(id: number): Promise<void>{
+  await firstValueFrom(
+    this.http.delete(`/api/files/${id}`)
+  );
+ }
+ async deleteFolder(id:number): Promise<void>{
+  await firstValueFrom(
+    this.http.delete(`/api/folders/${id}`)
+  );
+ }
+async updateFileName(id: number, newName: string, parentId: number | null): Promise<any>{
+  return await firstValueFrom(
+    this.http.put(`/api/files/${id}`, {
+      id: id,
+      name: newName,
+      parentId: parentId,
+    })
+  );
+}
+async updateFolderName(id: number, newName: string, parentId: number | null): Promise<any>{
+  return await firstValueFrom(
+    this.http.put(`/api/folders/${id}`, {
+      name: newName,
+      parentId: parentId,
+    })
+  );
+}
+
+async moveFolder(id: number, newParentId: number | null, folderName: string): Promise<any> {
+  return firstValueFrom(
+    this.http.put(`/api/folders/${id}`, {
+      name: folderName,
+      parentId: newParentId,
+    })
+  );
+}
+
+async moveFile(id: number, newParentId: number | null, fileName: string): Promise<any> {
+  return firstValueFrom(
+    this.http.put(`/api/files/${id}`, {
+      id: id,
+      name: fileName,
+      parentId: newParentId,
+      conflictResolution: ConflictEnum.AutoRename
+    })
+  );
+}
 
   async getRelevantFilesForFolder(folderId: number): Promise<ServerFile[]> {
     return firstValueFrom(this.http.get<ServerFile[]>(`/api/folders/${folderId}/view`));

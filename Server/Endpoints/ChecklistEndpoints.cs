@@ -1,54 +1,16 @@
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
+using Server.Helpers;
 using Server.Interfaces;
+using Server.Shared.Middleware;
 
 namespace Server.Endpoints;
 
 public static class ChecklistEndpoints
 {
-    /// <summary>
-    /// Hanterar undantag som uppstår i checklist-endpoints och returnerar ett lämpligt HTTP-svar.
-    /// </summary>
-    /// <param name="ex">Undantaget som ska hanteras.</param>
-    /// <returns>Ett HTTP-resultat baserat på undantagstypen.</returns>
-    private static IResult HandleChecklistException(Exception ex)
-    {
-        return ex switch
-        {
-            NotImplementedException => Results.StatusCode(StatusCodes.Status501NotImplemented),
-            InvalidOperationException invalidOp => Results.Conflict(invalidOp.Message),
-            ArgumentException argumentException => Results.BadRequest(argumentException.Message),
-            DbUpdateConcurrencyException => Results.NotFound(),
-            DbUpdateException => Results.Problem(
-                title: "Databasen är tillfälligt otillgänglig.",
-                detail: "Kunde inte slutföra databasoperationen. Försök igen om en stund.",
-                statusCode: StatusCodes.Status503ServiceUnavailable
-            ),
-            SqliteException => Results.Problem(
-                title: "Databasen är tillfälligt otillgänglig.",
-                detail: "Kunde inte slutföra databasoperationen. Försök igen om en stund.",
-                statusCode: StatusCodes.Status503ServiceUnavailable
-            ),
-            _ => Results.Problem(
-                title: "Ett oväntat fel uppstod.",
-                detail: "Något gick fel vid hantering av checklistor.",
-                statusCode: StatusCodes.Status500InternalServerError
-            ),
-        };
-    }
-
-    /// <summary>
-    /// Konfigurerar alla endpoints för checklistor under /api/checklists.
-    /// </summary>
-    /// <param name="app">WebApplication-instansen som endpoints registreras i.</param>
     public static void ConfigureChecklistEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/checklists");
 
-        /// <summary>
-        /// GET /api/checklists – Hämtar alla checklistor.
-        /// </summary>
         group.MapGet(
             "/",
             async (IChecklistService ChecklistService) =>
@@ -60,15 +22,15 @@ public static class ChecklistEndpoints
                 }
                 catch (Exception ex)
                 {
-                    return HandleChecklistException(ex);
+                    return ExceptionHandler.Handle(ex, "checklistmallar");
                 }
             }
-        );
+        )
+        .WithSummary("Get all checklist templates")
+        .WithDescription("Returns all available checklist templates with their items.")
+        .WithGetResponses<List<ChecklistResponse>>()
+        .WithTags("Checklist Templates");
 
-        /// <summary>
-        /// GET /api/checklists/{id} – Hämtar en enskild checklista med angivet ID.
-        /// </summary>
-        /// <param name="id">Checklistans unika ID.</param>
         group.MapGet(
             "/{id:long}",
             async (IChecklistService ChecklistService, long id) =>
@@ -85,15 +47,15 @@ public static class ChecklistEndpoints
                 }
                 catch (Exception ex)
                 {
-                    return HandleChecklistException(ex);
+                    return ExceptionHandler.Handle(ex, "checklistmallar");
                 }
             }
-        );
+        )
+        .WithSummary("Get a checklist template")
+        .WithDescription("Returns a specific checklist template with its items.")
+        .WithGetResponses<ChecklistResponse>()
+        .WithTags("Checklist Templates");
 
-        /// <summary>
-        /// DELETE /api/checklists/{id} – Tar bort en checklista med angivet ID.
-        /// </summary>
-        /// <param name="id">Checklistans unika ID.</param>
         group.MapDelete(
             "/{id:long}",
             async (IChecklistService ChecklistService, long id) =>
@@ -114,16 +76,15 @@ public static class ChecklistEndpoints
                 }
                 catch (Exception ex)
                 {
-                    return HandleChecklistException(ex);
+                    return ExceptionHandler.Handle(ex, "checklistmallar");
                 }
             }
-        );
+        )
+        .WithSummary("Delete a checklist template")
+        .WithDescription("Deletes a checklist template. Does not affect existing instances.")
+        .WithDeleteResponses()
+        .WithTags("Checklist Templates");
 
-        /// <summary>
-        /// PUT /api/checklists/{id} – Uppdaterar en befintlig checklista med angivet ID.
-        /// </summary>
-        /// <param name="id">Checklistans unika ID.</param>
-        /// <param name="request">Uppdateringsdata med namn, status och eventuella checklisteobjekt.</param>
         group.MapPut(
             "/{id:long}",
             async (IChecklistService ChecklistService, long id, UpdateChecklistRequest request) =>
@@ -145,15 +106,15 @@ public static class ChecklistEndpoints
                 }
                 catch (Exception ex)
                 {
-                    return HandleChecklistException(ex);
+                    return ExceptionHandler.Handle(ex, "checklistmallar");
                 }
             }
-        );
+        )
+        .WithSummary("Update a checklist template")
+        .WithDescription("Updates name and items for an existing checklist template.")
+        .WithPutResponses<ChecklistResponse>()
+        .WithTags("Checklist Templates");
 
-        /// <summary>
-        /// POST /api/checklists – Skapar en ny checklista med angivet namn.
-        /// </summary>
-        /// <param name="request">Data för den nya checklistan (namn).</param>
         group.MapPost(
             "/",
             async (IChecklistService ChecklistService, CreateChecklistRequest request) =>
@@ -180,9 +141,13 @@ public static class ChecklistEndpoints
                 }
                 catch (Exception ex)
                 {
-                    return HandleChecklistException(ex);
+                    return ExceptionHandler.Handle(ex, "checklistmallar");
                 }
             }
-        );
+        )
+        .WithSummary("Create a new checklist template")
+        .WithDescription("Creates a new checklist template with the given name and items.")
+        .WithCreatedResponse<ChecklistResponse>()
+        .WithTags("Checklist Templates");
     }
 }

@@ -8,6 +8,7 @@
   @if (isMenuOpen()) {
     <article class="dropdown-menu">
       <button type="button" class="outline" (click)="openRenameModal($event)">Redigera</button>
+      <button type="button" class="outline" (click)="openMoveModal($event)">Flytta</button>
       <button type="button" class="outline error" (click)="openDeleteModal($event)">Radera</button>
     </article>
   }
@@ -51,5 +52,13 @@
       <button type="button" class="danger" [disabled]="isSubmitting()" (click)="confirmDelete($event)">Radera</button>
     </div>
   </section>
+}
+
+@if (isMoveModalOpen()) {
+  <app-move-modal
+    [item]="item()"
+    (confirm)="handleMoveConfirmed($event)"
+    (cancel)="closeMoveModal()"
+  ></app-move-modal>
 }
 
