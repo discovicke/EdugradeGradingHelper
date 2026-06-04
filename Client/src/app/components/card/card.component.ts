@@ -92,6 +92,10 @@ export class Card implements AfterViewInit, OnDestroy {
       return Number.MAX_SAFE_INTEGER;
     }
 
+    if (width >= 170) {
+      return Number.MAX_SAFE_INTEGER;
+    }
+
     const estimatedAvailableTextWidth = Math.max(120, width - 170);
     const estimatedCharacters = Math.floor(estimatedAvailableTextWidth / 8.6);
     return Math.max(18, Math.min(44, estimatedCharacters));

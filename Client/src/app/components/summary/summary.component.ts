@@ -4,6 +4,7 @@ import { Card, CardItem } from '../card/card.component';
 import { CommonModule } from '@angular/common';
 import { output } from '@angular/core';
 import { PreviewStateService } from '../../services/preview-state.service';
+import { LucideSquareArrowRightExit } from '@lucide/angular';
 
 export interface FolderWithFiles {
   folderName: string;
@@ -16,7 +17,7 @@ export interface FolderWithFiles {
 
 @Component({
   selector: 'app-summary',
-  imports: [CommonModule, Card],
+  imports: [CommonModule, Card, LucideSquareArrowRightExit],
   templateUrl: './summary.component.html',
   styleUrl: './summary.component.scss',
 })
