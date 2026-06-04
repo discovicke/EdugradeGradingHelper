@@ -78,6 +78,11 @@
     background: rgb(255 255 255 / 18%);
   }
 
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
   .summary-label {
     display: none;
     line-height: 1;

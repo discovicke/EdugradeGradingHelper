@@ -379,6 +379,19 @@
   padding-bottom: 0.25rem;
 }
 
+.summary-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.35);
+  z-index: 110;
+  pointer-events: auto;
+}
+
+app-main-header {
+  position: relative;
+  z-index: 111;
+}
+
 @media (min-width: 1100px) {
   .main-view.desktop-layout {
     .scroll-panel {

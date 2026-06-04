@@ -8,34 +8,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  color: #5f6475;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 
   &:hover {
     background: rgba(211, 47, 47, 0.08);
-  }
-
-  &:hover .icon-trash {
-    background-color: #d32f2f;
+    color: #d32f2f;
   }
 }
 
 :host-context(.edit-modal-open) .delete-trigger {
   pointer-events: none;
   opacity: 0;
-}
-
-.icon-trash {
-  display: inline-block;
-  width: 18px;
-  height: 18px;
-  background-color: #5f6475;
-
-  mask-image: url('/assets/icons/trash.svg');
-  -webkit-mask-image: url('/assets/icons/trash.svg');
-
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
 }
 
 .modal-backdrop {

@@ -29,6 +29,7 @@ export class MainHeaderComponent {
   siblings = input<HeaderSiblingFolder[]>([]);
   previewState = inject(PreviewStateService);
   canDownloadArchive = input(false);
+  canShowSummary = input(false);
   isArchiveDownloading = input(false);
   archiveDownloadProgress = input<number | null>(null);
 

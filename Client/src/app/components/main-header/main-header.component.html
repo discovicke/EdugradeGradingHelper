@@ -91,7 +91,7 @@
     }
   </button>
 
-  <button class="icon-btn summary-btn" type="button" (click)="previewState.toggleSummary(true)">
+  <button class="icon-btn summary-btn" type="button" [disabled]="!canShowSummary()" (click)="previewState.toggleSummary(true)">
     <svg lucideNotebookText [size]="18" [strokeWidth]="2"></svg>
     <span class="summary-label">Visa sammanfattning</span>
   </button>
