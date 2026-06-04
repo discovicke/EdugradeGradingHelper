@@ -104,7 +104,7 @@ export class AddChecklistToFolderComponent implements OnInit {
     const currentFolderId = this.previewState.selectedFolderId();
 
     if (!currentFolderId) {
-      this.toastService.error('Välj en mapp innan du lägger till en checklista.');
+      this.toastService.error('Öppna en mapp innan du lägger till en checklista.');
       return;
     }
 
