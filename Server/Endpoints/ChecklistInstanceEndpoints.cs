@@ -1,51 +1,16 @@
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
+using Server.Helpers;
 using Server.Interfaces;
+using Server.Shared.Middleware;
 
 namespace Server.Endpoints;
 
 public static class ChecklistInstanceEndpoints
 {
-    /// <summary>
-    /// Hanterar undantag som uppstår i checklist-instans-endpoints och returnerar ett lämpligt HTTP-svar.
-    /// </summary>
-    private static IResult HandleChecklistInstanceException(Exception ex)
-    {
-        return ex switch
-        {
-            NotImplementedException => Results.StatusCode(StatusCodes.Status501NotImplemented),
-            ArgumentException argumentException => Results.BadRequest(argumentException.Message),
-            InvalidOperationException invalidOp => Results.Conflict(
-                new { error = invalidOp.Message }
-            ),
-            DbUpdateConcurrencyException => Results.NotFound(),
-            DbUpdateException => Results.Problem(
-                title: "Databasen är tillfälligt otillgänglig.",
-                detail: "Kunde inte slutföra databasoperationen. Försök igen om en stund.",
-                statusCode: StatusCodes.Status503ServiceUnavailable
-            ),
-            SqliteException => Results.Problem(
-                title: "Databasen är tillfälligt otillgänglig.",
-                detail: "Kunde inte slutföra databasoperationen. Försök igen om en stund.",
-                statusCode: StatusCodes.Status503ServiceUnavailable
-            ),
-            _ => Results.Problem(
-                title: "Ett oväntat fel uppstod.",
-                detail: "Något gick fel vid hantering av checklist-instanser.",
-                statusCode: StatusCodes.Status500InternalServerError
-            ),
-        };
-    }
-
-    /// <summary>
-    /// Konfigurerar alla endpoints för checklist-instanser under /api/checklist-instances.
-    /// </summary>
     public static void ConfigureInstanceEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/checklist-instances");
 
-        // POST /api/checklist-instances – Skapa instans från mall
         group.MapPost(
             "/",
             async (IChecklistInstanceService service, CreateChecklistInstanceRequest request) =>
@@ -60,12 +25,15 @@ public static class ChecklistInstanceEndpoints
                 }
                 catch (Exception ex)
                 {
-                    return HandleChecklistInstanceException(ex);
+                    return ExceptionHandler.Handle(ex, "checklistinstanser");
                 }
             }
-        );
+        )
+        .WithSummary("Create checklist instance from template")
+        .WithDescription("Creates a new checklist instance from an existing template and links it to a folder.")
+        .WithCreatedResponse<ChecklistInstanceResponse>()
+        .WithTags("Checklist Instances");
 
-        // GET /api/checklist-instances/{id} – Hämta en enskild instans
         group.MapGet(
             "/{id:long}",
             async (IChecklistInstanceService service, long id) =>
@@ -82,12 +50,15 @@ public static class ChecklistInstanceEndpoints
                 }
                 catch (Exception ex)
                 {
-                    return HandleChecklistInstanceException(ex);
+                    return ExceptionHandler.Handle(ex, "checklistinstanser");
                 }
             }
-        );
+        )
+        .WithSummary("Get a checklist instance")
+        .WithDescription("Returns a specific checklist instance with all its items.")
+        .WithGetResponses<ChecklistInstanceResponse>()
+        .WithTags("Checklist Instances");
 
-        // GET /api/checklist-instances?folderId= – Hämta alla instanser för en mapp
         group.MapGet(
             "/",
             async (IChecklistInstanceService service, long folderId) =>
@@ -102,10 +73,40 @@ public static class ChecklistInstanceEndpoints
                 }
                 catch (Exception ex)
                 {
-                    return HandleChecklistInstanceException(ex);
+                    return ExceptionHandler.Handle(ex, "checklistinstanser");
+                }
+            }
+        )
+        .WithSummary("Get checklist instances for a folder")
+        .WithDescription("Returns all checklist instances linked to a specific folder.")
+        .WithGetResponses<List<ChecklistInstanceResponse>>()
+        .WithTags("Checklist Instances");
+
+        // GET /api/checklist-instances/relevant?folderId=1
+        // Hittar alla relevanta mappar (föräldrar + undermappar), Hämtar checklistinstanser kopplade till dessa mappar.
+        // Returnerar resultatet.
+
+        group.MapGet(
+            "/relevant",
+            async (IChecklistInstanceService service, long folderId) =>
+            {
+                if (folderId <= 0)
+                {
+                    return Results.BadRequest(new { error = "Ogiltigt mapp-ID." });
+                }
+
+                try
+                {
+                    var result = await service.GetRelevantChecklistInstaceAsync(folderId);
+                    return Results.Ok(result);
+                }
+                catch (Exception ex)
+                {
+                    return ExceptionHandler.Handle(ex, "checklistinstanser");
                 }
             }
         );
+
 
         // PUT /api/checklist-instances/{id} – Uppdatera en instans
         group.MapPut(
@@ -130,12 +131,15 @@ public static class ChecklistInstanceEndpoints
                 }
                 catch (Exception ex)
                 {
-                    return HandleChecklistInstanceException(ex);
+                    return ExceptionHandler.Handle(ex, "checklistinstanser");
                 }
             }
-        );
+        )
+        .WithSummary("Update a checklist instance")
+        .WithDescription("Updates items, comments and completion status for a checklist instance.")
+        .WithPutResponses<ChecklistInstanceResponse>()
+        .WithTags("Checklist Instances");
 
-        // DELETE /api/checklist-instances/{id} – Ta bort en instans
         group.MapDelete(
             "/{id:long}",
             async (IChecklistInstanceService service, long id) =>
@@ -155,9 +159,13 @@ public static class ChecklistInstanceEndpoints
                 }
                 catch (Exception ex)
                 {
-                    return HandleChecklistInstanceException(ex);
+                    return ExceptionHandler.Handle(ex, "checklistinstanser");
                 }
             }
-        );
+        )
+        .WithSummary("Delete a checklist instance")
+        .WithDescription("Deletes a checklist instance. It is not affected by the template.")
+        .WithDeleteResponses()
+        .WithTags("Checklist Instances");
     }
 }

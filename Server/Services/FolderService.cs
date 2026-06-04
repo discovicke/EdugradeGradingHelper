@@ -24,6 +24,14 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
             {
                 try
                 {
+                    if (request.ParentId.HasValue)
+                    {
+                        var parentExists = await PathHelper.IsExistingFolderAsync(
+                            dbContext, request.ParentId, token);
+                        if (!parentExists)
+                            throw new ArgumentException("Föräldermappen finns inte.");
+                    }
+
                     var folderExists = await dbContext.Items.AnyAsync(
                         i =>
                             i.ParentId == request.ParentId
@@ -56,6 +64,10 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
                     return response!;
                 }
                 catch (InvalidOperationException)
+                {
+                    throw;
+                }
+                catch (ArgumentException)
                 {
                     throw;
                 }
@@ -232,10 +244,20 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
                 if (item is null)
                     return null;
 
+                var oldParentId = item.ParentId;
+
                 ApplyNameUpdate(item, request);
-                await ApplyParentUpdateAsync(item, request);
+                var parentChanged = await ApplyParentUpdateAsync(item, request, token);
 
                 await dbContext.SaveChangesAsync(token);
+
+                if (parentChanged)
+                {
+                    if (oldParentId.HasValue)
+                        await RecalculateCompletionAsync(oldParentId.Value);
+                    if (item.ParentId.HasValue)
+                        await RecalculateCompletionAsync(item.ParentId.Value);
+                }
 
                 return await GetFolderCoreAsync(id, token);
             }
@@ -591,13 +613,35 @@ public class FolderService(AppDbContext dbContext, CancellationManager cancellat
             item.Name = request.Name;
     }
 
-    private static Task ApplyParentUpdateAsync(Item item, UpdateFolderRequest request)
+    private async Task<bool> ApplyParentUpdateAsync(Item item, UpdateFolderRequest request, CancellationToken token)
     {
-        if (!request.ParentId.HasValue || request.ParentId.Value == item.ParentId)
-            return Task.CompletedTask;
+        if (request.ParentId == item.ParentId)
+            return false;
 
-        item.ParentId = request.ParentId.Value;
-        return Task.CompletedTask;
+        if (request.ParentId.HasValue)
+        {
+            var targetExists = await PathHelper.IsExistingFolderAsync(dbContext, request.ParentId, token);
+            if (!targetExists)
+                throw new ArgumentException("Målmappen finns inte.");
+
+            var wouldCreateCycle = await PathHelper.WouldCreateCycleAsync(dbContext, item.Id, request.ParentId, token);
+            if (wouldCreateCycle)
+                throw new InvalidOperationException("parentId skulle skapa en cykel.");
+
+            var nameExists = await dbContext.Items.AnyAsync(
+                i => i.ParentId == request.ParentId
+                    && i.Name.ToUpper() == item.Name.ToUpper()
+                    && !i.IsFile
+                    && i.Id != item.Id,
+                token
+            );
+            if (nameExists)
+                throw new InvalidOperationException(
+                    $"En mapp med namnet '{item.Name}' finns redan i målmappen.");
+        }
+
+        item.ParentId = request.ParentId;
+        return true;
     }
 
     private Task<FolderProjection?> GetFolderProjectionByIdAsync(

@@ -6,6 +6,8 @@ import { output } from '@angular/core';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
 import { LucideSquareArrowRightExit } from '@lucide/angular';
+import { ChecklistInstanceService } from '../../services/checklist-instance.service';
+import { ChecklistInstance } from '../../models/checklist-instance-models';
 
 export interface FolderWithFiles {
   folderName: string;
@@ -14,7 +16,11 @@ export interface FolderWithFiles {
   latestFileDate: number;
 }
 
-
+type FolderChecklistGroup = {
+  folderId: number;
+  folderName: string;
+  items: CardItem[];
+}
 
 @Component({
   selector: 'app-summary',
@@ -31,12 +37,14 @@ export class SummaryComponent {
   }
   private apiService = inject(ApiService);
   previewState = inject(PreviewStateService);
+  private checklistService = inject(ChecklistInstanceService);
 
   parentPathLabel = this.previewState.parentPathLabel;
 
   folderStack = input<Array<{ id: number; name: string }>>([]);
   folderId = input<number | null>(null);
 
+  folderChecklists = signal<Map<number, FolderChecklistGroup>>(new Map());
   folderChain = signal<FolderWithFiles[]>([]);
   isLoading = signal(true);
 
@@ -47,7 +55,8 @@ export class SummaryComponent {
       const label = this.folderStack().at(-1)?.name ?? 'Root';
       this.previewState.setParentPathLabel(label);
 
-      void this.loadChain();
+      this.loadChain();
+      this.buildFolderChecklistMap(id);
     })
   }
   // Bygger och sorterar mappkedjan baserat på senaste filen i varje mapp, och uppdaterar sedan state när man navigerar
@@ -69,6 +78,43 @@ export class SummaryComponent {
       this.isLoading.set(false);
     }
   }
+
+  //Bygger checklistor om dom finns i existerande mapp nedåt och upp till sin root
+  async buildFolderChecklistMap(folderId: number) {
+    const relevantChecklists = await this.checklistService.getRelevantChecklistInstances(folderId);
+
+    const map = new Map<number, FolderChecklistGroup>();
+    for (const checklist of relevantChecklists) {
+      const id = checklist.folderId;
+
+      const existing = map.get(id);
+      const card = this.mapChecklistInstanceToCard(checklist);
+      if (existing) {
+        map.set(id, {
+          ...existing,
+          items: [...existing.items, card],
+        });
+      } else {
+        map.set(id, {
+          folderId: id,
+          folderName: checklist.folderName ?? 'Okänd mapp',
+          items: [card],
+        });
+      }
+    }
+    this.folderChecklists.set(map);
+  }
+
+  //Kortet för checklistor i höra kolumnen
+  private mapChecklistInstanceToCard(checklistInstance: ChecklistInstance): CardItem {
+    return {
+      id: checklistInstance.id,
+      title: checklistInstance.name,
+      type: 'checklist',
+      checklistInstance,
+    };
+  }
+  //Kortet för Filer i vänstra kolumnen
   private mapToCardItem(file: | ServerFile): CardItem {
     return {
       id: file.id,
@@ -77,12 +123,11 @@ export class SummaryComponent {
       type: 'file',
       extension: file.name.split('.').pop()?.toLowerCase() ?? 'file',
       createdAt: file.createdAt,
-
-
     }
   }
+
   closeSummary() {
     this.previewState.toggleSummary(false);
   }
-
 }
+

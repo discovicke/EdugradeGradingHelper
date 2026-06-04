@@ -38,6 +38,7 @@ public record UpdateFileRequest(
 /// <param name="CreatedAt">När filen skapades.</param>
 /// <param name="ParentId">ID på mappen där filen ligger.</param>
 /// <param name="ContentPath">Relativ sökväg till filen på disk.</param>
+/// <param name="ParentName">Namnet på föräldramappen (ifylls vid behov).</param>
 public record FileResponse(
     long? Id,
     string? Name,

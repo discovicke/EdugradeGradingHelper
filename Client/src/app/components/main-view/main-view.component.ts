@@ -147,6 +147,14 @@ export class MainViewComponent {
       this.loadFolderContext(currentFolderId);
     });
 
+    this.uploadQueueService.checklistCompleted.pipe(
+      debounceTime(500),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(() => {
+      const currentFolderId = this.previewState.selectedFolderId();
+      this.loadFolderContext(currentFolderId);
+    });
+
     this.route.paramMap.subscribe((params) => {
       void this.syncRouteToFolderContext(params.get('folderId'));
     });
@@ -237,7 +245,9 @@ export class MainViewComponent {
 
   private async loadChecklistInstances() {
     try {
-      await this.checklistInstanceService.getChecklistInstances();
+      const folderId = this.folderState.currentFolderId();
+      if (!folderId) return;
+      await this.checklistInstanceService.getChecklistInstances(folderId);
     } catch (error) {
       console.error('Kunde inte hämta checklist-instanser', error);
       this.checklistInstanceService.checklistInstances.set([]);

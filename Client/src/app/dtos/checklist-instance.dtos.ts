@@ -42,4 +42,5 @@ export interface ChecklistInstanceResponse {
   createdAt: string;
   editedAt: string;
   itemInstances?: ChecklistItemInstanceResponse[];
+  folderName?: string;
 }

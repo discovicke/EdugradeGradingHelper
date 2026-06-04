@@ -58,15 +58,15 @@ export class ToastService {
     );
   }
 
-  finishUpload(id: string, success: boolean = true) {
+  finishUpload(id: string, success: boolean = true, customMessage?: string) {
     if (success) {
       this.toasts.update(list => 
-        list.map(t => t.id === id ? { ...t, type: 'success', message: 'Uppladdning klar!', progress: 100 } : t)
+        list.map(t => t.id === id ? { ...t, type: 'success', message: customMessage ?? 'Uppladdning klar!', progress: 100 } : t)
       );
       setTimeout(() => this.remove(id), 3000);
     } else {
       this.toasts.update(list => 
-        list.map(t => t.id === id ? { ...t, type: 'error', message: 'Uppladdning misslyckades' } : t)
+        list.map(t => t.id === id ? { ...t, type: 'error', message: customMessage ?? 'Uppladdning misslyckades' } : t)
       );
       setTimeout(() => this.remove(id), 5000);
     }
