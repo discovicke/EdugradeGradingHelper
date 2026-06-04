@@ -1,23 +1,46 @@
 <div class="checklist-view-container">
   <header class="checklist-header">
     <h1>{{ currentChecklist()?.name }}</h1>
-    <button class="back-btn" (click)="router.navigate(['/'])">Bakåt</button>
+    <button class="modal-close" (click)="close.emit()" aria-label="Stäng">
+      <svg lucideX [size]="18" [strokeWidth]="2.5"></svg>
+    </button>
   </header>
 
   <div class="checklist-content-body">
     <!-- List comments section -->
     <div class="general-comments-section">
-      <h3>Allmänna kommentarer</h3>
-      
-      <div class="general-comments-list">
-        @for (comment of currentChecklist()?.comments; track $index) {
-          <div class="general-comment-bubble">
-            <span class="comment-text">{{ comment }}</span>
-          </div>
-        } @empty {
-          <p class="no-comments-text">Inga allmänna kommentarer än.</p>
+      <h3 class="collapsible-header" (click)="isCommentsCollapsed.set(!isCommentsCollapsed())">
+        <span>Allmänna kommentarer</span>
+        @if (isCommentsCollapsed()) {
+          <svg lucideChevronDown [size]="16" [strokeWidth]="2"></svg>
+        } @else {
+          <svg lucideChevronUp [size]="16" [strokeWidth]="2"></svg>
         }
-      </div>
+      </h3>
+      
+      @if (!isCommentsCollapsed()) {
+        <div class="general-comments-list">
+          @for (comment of currentChecklist()?.comments; track $index) {
+            <div class="general-comment-bubble">
+              <span class="comment-text">{{ comment }}</span>
+            </div>
+          } @empty {
+            <p class="no-comments-text">Inga allmänna kommentarer än.</p>
+          }
+        </div>
+      } @else {
+        <div class="comments-preview" (click)="isCommentsCollapsed.set(false)">
+          @for (comment of currentChecklist()?.comments?.slice(0, 2); track $index) {
+            <div class="comment-preview-bubble">{{ comment }}</div>
+          }
+          @if ((currentChecklist()?.comments?.length ?? 0) > 2) {
+            <span class="show-more-indicator">+{{ currentChecklist()!.comments!.length - 2 }} mer</span>
+          }
+          @if ((currentChecklist()?.comments?.length ?? 0) === 0) {
+            <p class="no-comments-text">Inga allmänna kommentarer än.</p>
+          }
+        </div>
+      }
 
       <div class="general-comment-input-wrapper">
         <input
@@ -44,7 +67,7 @@
                   type="checkbox"
                   class="real-checkbox"
                   [(ngModel)]="item.isCompleted"
-                  (change)="updateCheckbox(item)"
+                  (change)="updateCheckbox()"
                 />
                 <span class="checkmark-circle"></span>
               </label>
@@ -53,14 +76,29 @@
             </div>
 
             @if (item.comments && item.comments.length > 0) {
-              <div class="item-comments-list">
-                @for (comment of item.comments; track $index) {
-                  <div class="comment-bubble">
-                    <span class="comment-icon">💬</span>
-                    <span class="comment-text">{{ comment }}</span>
-                  </div>
+              @if (item.comments.length <= 2 || expandedItemComments().has(item.id)) {
+                <div class="item-comments-list">
+                  @for (comment of item.comments; track $index) {
+                    <div class="comment-bubble">
+                      <svg lucideMessageSquare [size]="14" [strokeWidth]="2" class="comment-icon"></svg>
+                      <span class="comment-text">{{ comment }}</span>
+                    </div>
+                  }
+                </div>
+                @if (item.comments.length > 2) {
+                  <span class="show-more-link" (click)="collapseItemComments(item.id)">Visa färre</span>
                 }
-              </div>
+              } @else {
+                <div class="item-comments-list">
+                  @for (comment of item.comments.slice(0, 2); track $index) {
+                    <div class="comment-bubble">
+                      <svg lucideMessageSquare [size]="14" [strokeWidth]="2" class="comment-icon"></svg>
+                      <span class="comment-text">{{ comment }}</span>
+                    </div>
+                  }
+                </div>
+                <span class="show-more-link" (click)="expandItemComments(item.id)">+{{ item.comments.length - 2 }} mer</span>
+              }
             }
 
             <div class="comment-input-wrapper">

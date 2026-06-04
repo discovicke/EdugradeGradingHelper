@@ -53,7 +53,7 @@
       <section class="view-section">
         <h2>Checklistor</h2>
         <div class="checklist-item">
-          <app-add-checklist-to-folder class="grid-card" triggerVariant="card" triggerLabel="Lägg till checklista" [autoOpenRequest]="addChecklistModalOpenRequest()" (createTemplate)="openCreateTemplateModal()" (editTemplate)="openCreateTemplateModal()"></app-add-checklist-to-folder>
+          <app-add-checklist-to-folder class="grid-card" triggerVariant="card" triggerLabel="Lägg till checklista" [autoOpenRequest]="addChecklistModalOpenRequest()" (createTemplate)="openCreateTemplateModal()" (editTemplate)="openCreateTemplateModal()" (checklistCreated)="onChecklistUpdated()"></app-add-checklist-to-folder>
           @for (item of checklistView(); track item.id) {
             <div class="checklist-card-wrapper">
               <button
@@ -109,6 +109,8 @@
     [folderId]="previewState.selectedFolderId()"
     [folderStack]="folderStack()"
     (fileClicked)="openFile($event)"
+    (checklistClicked)="openChecklistInstance($event.id)"
+    [refreshTrigger]="summaryRefreshTrigger()"
     ></app-summary>
   }
   <app-quickaction
@@ -165,5 +167,17 @@
       (resolve)="handleConflictResolve($event)"
       (cancel)="handleConflictCancel()"
     ></app-file-conflict-modal>
+  }
+
+  @if (isChecklistViewOpen()) {
+    <div class="checklist-modal-backdrop" (click)="closeChecklistView()"></div>
+    <section class="checklist-modal" role="dialog" aria-modal="true" aria-label="Checklista">
+      <app-checklist-view
+        [isOpen]="isChecklistViewOpen()"
+        [checklistInstanceId]="checklistViewInstanceId()"
+        (close)="closeChecklistView()"
+        (checklistUpdated)="onChecklistUpdated()"
+      ></app-checklist-view>
+    </section>
   }
 </div>

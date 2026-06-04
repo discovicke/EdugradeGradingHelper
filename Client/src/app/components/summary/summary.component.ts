@@ -8,6 +8,7 @@ import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
 import {LucideFolder, LucideSquareArrowRightExit} from '@lucide/angular';
 import { ChecklistInstanceService } from '../../services/checklist-instance.service';
 import { ChecklistInstance } from '../../models/checklist-instance-models';
+import { DeleteButtonComponent } from '../checklist/delete-button/delete-button.component';
 
 export interface FolderWithFiles {
   folderName: string;
@@ -24,16 +25,20 @@ type FolderChecklistGroup = {
 
 @Component({
   selector: 'app-summary',
-  imports: [CommonModule, Card, LucideSquareArrowRightExit, LucideFolder, PreviewDatePipe],
+  imports: [CommonModule, Card, LucideSquareArrowRightExit, LucideFolder, PreviewDatePipe, DeleteButtonComponent],
   templateUrl: './summary.component.html',
   styleUrl: './summary.component.scss',
 })
 export class SummaryComponent {
   fileClicked = output<CardItem>();
+  checklistClicked = output<CardItem>();
   onFileClicked(file: CardItem) {
     if (file.extension !== 'log') {
       this.fileClicked.emit(file);
     }
+  }
+  onChecklistClicked(checklist: CardItem) {
+    this.checklistClicked.emit(checklist);
   }
   private apiService = inject(ApiService);
   previewState = inject(PreviewStateService);
@@ -43,6 +48,7 @@ export class SummaryComponent {
 
   folderStack = input<Array<{ id: number; name: string }>>([]);
   folderId = input<number | null>(null);
+  refreshTrigger = input(0);
 
   folderChecklists = signal<Map<number, FolderChecklistGroup>>(new Map());
   folderChain = signal<FolderWithFiles[]>([]);
@@ -51,6 +57,7 @@ export class SummaryComponent {
   constructor() {
     effect(() => {
       const id = this.folderId();
+      void this.refreshTrigger();
       if (id === null) return;
       const label = this.folderStack().at(-1)?.name ?? 'Root';
       this.previewState.setParentPathLabel(label);
@@ -128,6 +135,13 @@ export class SummaryComponent {
 
   closeSummary() {
     this.previewState.toggleSummary(false);
+  }
+
+  onChecklistDeleted() {
+    const id = this.folderId();
+    if (id !== null) {
+      this.buildFolderChecklistMap(id);
+    }
   }
 }
 

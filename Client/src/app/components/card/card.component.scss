@@ -244,7 +244,11 @@
       }
     }
 
-    &.folder {
+  &.file:has(.icon-checklist) .content {
+    padding-right: 0;
+  }
+
+  &.folder {
       p {
         display: -webkit-box;
         -webkit-line-clamp: 3;

@@ -1,4 +1,4 @@
-import {Component, inject, input, OnDestroy, signal} from '@angular/core';
+import {Component, inject, input, OnDestroy, output, signal} from '@angular/core';
 import {CardItem} from '../../card/card.component';
 import {ChecklistInstanceService} from '../../../services/checklist-instance.service';
 import { PreviewStateService } from '../../../services/preview-state.service';
@@ -20,6 +20,7 @@ import { LucideTrash2, LucideX } from '@lucide/angular';
 export class DeleteButtonComponent implements OnDestroy {
   private static activeInstance: DeleteButtonComponent | null = null;
 
+  deleted = output<void>();
   private checklistInstanceService = inject(ChecklistInstanceService);
   private previewState = inject(PreviewStateService);
 
@@ -94,6 +95,7 @@ export class DeleteButtonComponent implements OnDestroy {
     try {
       await this.checklistInstanceService.deleteChecklistInstance(item.id);
       this.previewState.removeChecklistCard(item.id);
+      this.deleted.emit();
 
       this.closeDeleteModal();
     } catch (error) {

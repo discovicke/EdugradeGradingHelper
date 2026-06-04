@@ -67,15 +67,23 @@
                     @for (entry of folderChecklists() | keyvalue; track entry.key) {
                       
                         <span class="checklist-folderName">{{ entry.value.folderName }}</span>
-                        @for (item of entry.value.items; track item.id) {
-                            <app-card [item]="item"></app-card>
-                        } @empty {
+                     @for (item of entry.value.items; track item.id) {
+                           <div class="checklist-card-wrapper">
+                             <button class="checklist-summary-btn"
+                               type="button"
+                               (click)="onChecklistClicked(item)"
+                               style="background: none; border: none; padding: 0; cursor: pointer;">
+                               <app-card [item]="item"></app-card>
+                             </button>
+                             <app-delete-button [item]="item" (deleted)="onChecklistDeleted()"></app-delete-button>
+                           </div>
+                         } @empty {
 
                         }
                     } @empty {
                         <p class="no-files">Inga checklistor i dessa mappar</p>
                     }
-                   
+                    
                   }
              </div>
          </div>
