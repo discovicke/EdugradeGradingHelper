@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpEvent, HttpEventType, HttpResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import {ChecklistInstance} from '../models/checklist-instance-models';
+import { ChecklistInstance } from '../models/checklist-instance-models';
 import { ConflictEnum } from '../models/conflict-enum.models';
 import { ConflictRequest } from '../dtos/conflict.dtos';
 
@@ -42,18 +42,18 @@ export class ApiService {
   async getSearchScopeFolders(folderId: number | null): Promise<Folder[]> {
     const params = folderId ? `?folderId=${folderId}` : '';
     const folders = await firstValueFrom(
-        this.http.get<Folder[]>(`/api/folders/search-scope${params}`)
+      this.http.get<Folder[]>(`/api/folders/search-scope${params}`)
     );
     return folders;
-}
+  }
 
-async getSearchScopeFiles(folderId: number | null): Promise<ServerFile[]> {
+  async getSearchScopeFiles(folderId: number | null): Promise<ServerFile[]> {
     const params = folderId ? `?folderId=${folderId}` : '';
     const files = await firstValueFrom(
-        this.http.get<ServerFile[]>(`/api/files/search-scope${params}`)
+      this.http.get<ServerFile[]>(`/api/files/search-scope${params}`)
     );
     return files;
-}
+  }
 
 
   async createFolder(folderName: string, parentId: number | null = null): Promise<Folder> {
@@ -218,31 +218,31 @@ async getSearchScopeFiles(folderId: number | null): Promise<ServerFile[]> {
     return firstValueFrom(this.http.put<UploadFileResponse>(`/api/files/${conflictRequest.id}`, formData));
   }
 
- async deleteFile(id: number): Promise<void>{
-  await firstValueFrom(
-    this.http.delete(`/api/files/${id}`)
-  );
- }
- async deleteFolder(id:number): Promise<void>{
-  await firstValueFrom(
-    this.http.delete(`/api/folders/${id}`)
-  );
- }
-async updateFileName(id: number, newName:string):Promise<any>{
-  return await firstValueFrom(
-    this.http.put(`/api/files/${id}`,{
-      id: id,
-      name: newName
-    })
-  );
-}
-async updateFolderName(id: number, newName: string):Promise<any>{
-  return await firstValueFrom(
-    this.http.put(`/api/folders/${id}`, {
-      name: newName
-    })
-  );
-}
+  async deleteFile(id: number): Promise<void> {
+    await firstValueFrom(
+      this.http.delete(`/api/files/${id}`)
+    );
+  }
+  async deleteFolder(id: number): Promise<void> {
+    await firstValueFrom(
+      this.http.delete(`/api/folders/${id}`)
+    );
+  }
+  async updateFileName(id: number, newName: string): Promise<any> {
+    return await firstValueFrom(
+      this.http.put(`/api/files/${id}`, {
+        id: id,
+        name: newName
+      })
+    );
+  }
+  async updateFolderName(id: number, newName: string): Promise<any> {
+    return await firstValueFrom(
+      this.http.put(`/api/folders/${id}`, {
+        name: newName
+      })
+    );
+  }
 
   async getRelevantFilesForFolder(folderId: number): Promise<ServerFile[]> {
     return firstValueFrom(this.http.get<ServerFile[]>(`/api/folders/${folderId}/view`));

@@ -33,6 +33,7 @@ export class ChecklistInstanceService {
       editedAt: dto.editedAt,
       itemInstances: dto.itemInstances,
       comments: dto.comments,
+
     };
   }
 
@@ -137,5 +138,15 @@ export class ChecklistInstanceService {
     const checklistInstance = this.toChecklistInstance(response);
     this.checklistInstances.update((list) => [...list, checklistInstance]);
     return checklistInstance;
+  }
+
+  async getRelevantChecklistInstances(folderId: number) {
+    return await firstValueFrom(
+      this.http.get<ChecklistInstanceResponse[]>(
+        `/api/checklist-instances/relevant`, {
+        params: { folderId }
+      }
+      )
+    );
   }
 }
