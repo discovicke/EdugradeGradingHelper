@@ -1,58 +1,70 @@
-import {Component, inject} from '@angular/core';
-import {Router} from '@angular/router';
+import {Component, inject, input, output, signal} from '@angular/core';
 import {ChecklistInstanceService} from '../../../services/checklist-instance.service';
 import {FormsModule} from '@angular/forms';
 import {ChecklistInstance, ChecklistItemInstance} from '../../../models/checklist-instance-models';
-import { ActivatedRoute } from '@angular/router';
+import { LucideChevronDown, LucideChevronUp, LucideMessageSquare, LucideX } from '@lucide/angular';
 
 @Component({
   selector: 'app-checklist-view',
   imports: [
-    FormsModule
+    FormsModule,
+    LucideChevronDown,
+    LucideChevronUp,
+    LucideMessageSquare,
+    LucideX
   ],
   templateUrl: './checklist-view.component.html',
   styleUrl: './checklist-view.component.scss',
 })
 export class ChecklistViewComponent {
-  router = inject(Router);
   service = inject(ChecklistInstanceService);
-  route = inject(ActivatedRoute);
+
+  isCommentsCollapsed = signal(true);
+  expandedItemComments = signal<Set<number>>(new Set());
+
+  expandItemComments(id: number) {
+    this.expandedItemComments.update(set => {
+      set.add(id);
+      return new Set(set);
+    });
+  }
+
+  collapseItemComments(id: number) {
+    this.expandedItemComments.update(set => {
+      set.delete(id);
+      return new Set(set);
+    });
+  }
+
+  isOpen = input(false);
+  close = output<void>();
+  checklistUpdated = output<void>();
+  checklistInstanceId = input<number | null>(null);
 
   currentChecklist = this.service.currentChecklistInstance;
 
   async ngOnInit() {
-
-    const id = Number(this.route.snapshot.paramMap.get('instanceId'));
-
-    if (id !== null) {
+    const id = this.checklistInstanceId();
+    if (id !== null && id !== undefined) {
       const checklistInstance = await this.service.getChecklistInstanceById(id);
       this.currentChecklist.set(checklistInstance);
     }
   }
 
-  async updateCheckbox(item: ChecklistItemInstance) {
+  async updateCheckbox() {
     const checklist = this.currentChecklist();
     if (!checklist) return;
 
-    const updatedItems = checklist.itemInstances!.map(i => {
-      if (i.id !== item.id) return i;
-
-      return {
-        ...i,
-        isCompleted: !i.isCompleted,
-      };
-    });
-
-    const allCompleted = updatedItems.every(i => i.isCompleted);
+    const allCompleted = checklist.itemInstances!.every(i => i.isCompleted);
     const updatedChecklist = {
       ...checklist,
-      itemInstances: updatedItems,
       isCompleted: allCompleted
     };
 
     this.currentChecklist.set(updatedChecklist);
 
     await this.service.editCheckListInstance(updatedChecklist, []);
+    this.checklistUpdated.emit();
   }
 
   async saveListComment(input: HTMLInputElement) {
@@ -68,6 +80,7 @@ export class ChecklistViewComponent {
     this.currentChecklist.set(updatedChecklist);
 
     await this.service.editCheckListInstance(updatedChecklist, []);
+    this.checklistUpdated.emit();
 
     input.value = '';
   }
@@ -93,8 +106,10 @@ export class ChecklistViewComponent {
     };
 
     this.currentChecklist.set(updatedChecklist);
+    this.expandItemComments(item.id);
 
     await this.service.editCheckListInstance(updatedChecklist, []);
+    this.checklistUpdated.emit();
 
     input.value = '';
   }

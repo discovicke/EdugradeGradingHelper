@@ -1,8 +1,6 @@
 :host {
     font-family: var(--qa-font-family);
     display: block;
-    min-height: 100vh;
-    background: var(--qa-surface);
     color: var(--qa-on-background);
 }
 
@@ -20,7 +18,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 2px solid var(--qa-outline-variant);
+    border-bottom: 1px solid var(--qa-outline-variant);
     padding-bottom: 16px;
     margin-bottom: 24px;
     gap: 16px;
@@ -29,28 +27,32 @@
         margin: 0;
         font-size: 1.5rem;
         font-weight: 700;
-        color: var(--qa-on-background);
+        color: var(--qa-primary);
         border: none;
         padding: 0;
         text-align: left;
     }
 }
 
-.back-btn {
-    border-radius: var(--qa-radius-xl);
-    border: 1px solid var(--qa-outline-variant);
-    background: var(--qa-surface-raised);
-    color: var(--qa-on-background);
-    padding: 8px 16px;
-    font-weight: 700;
-    font-size: 0.9rem;
+.modal-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    font-size: 1.5rem;
     cursor: pointer;
-    transition: all 0.15s ease;
-    white-space: nowrap;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--cl-text-muted);
+    line-height: 1;
+    padding: 0;
+    flex-shrink: 0;
 
     &:hover {
+        border-color: var(--qa-primary);
         background: var(--qa-surface-container);
-        border-color: var(--qa-outline);
     }
 
     &:active {
@@ -81,6 +83,19 @@ h3 {
     padding: 16px;
 }
 
+.collapsible-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+    margin: 0 0 12px 0;
+
+    &:hover {
+        color: var(--qa-primary);
+    }
+}
+
 .general-comments-list {
     display: flex;
     flex-direction: column;
@@ -96,6 +111,33 @@ h3 {
     font-size: 0.9rem;
     color: var(--qa-on-background);
     line-height: 1.4;
+}
+
+.comments-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.comment-preview-bubble {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.9rem;
+    color: var(--qa-on-background);
+    background: var(--qa-surface-raised);
+    border: 1px solid var(--qa-outline-variant);
+    border-radius: 8px;
+    padding: 8px 12px;
+    line-height: 1.4;
+}
+
+.show-more-indicator {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--qa-primary);
+    margin-top: 2px;
 }
 
 .no-comments-text,
@@ -253,8 +295,24 @@ h3 {
     line-height: 1.4;
 
     .comment-icon {
-        font-size: 0.8rem;
-        line-height: 1.2;
+        flex-shrink: 0;
+        color: var(--qa-outline);
+    }
+}
+
+.show-more-link {
+    display: inline-block;
+    margin-left: 34px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--qa-primary);
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 4px 0;
+
+    &:hover {
+        opacity: 0.8;
     }
 }
 

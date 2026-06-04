@@ -192,7 +192,31 @@
 .checklist-container {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.checklist-card-wrapper {
+    position: relative;
+    width: 100%;
+
+    app-delete-button {
+        position: absolute;
+        top: 0px;
+        right: 0px;
+        z-index: 10;
+    }
+}
+
+.checklist-summary-btn {
+    width: 100%;
+    text-align: left;
+}
+
+.checklist-container h4 {
+    margin-bottom: 3px;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 @media (max-width: 768px) {
@@ -234,3 +258,4 @@
         opacity: 0.9;
     }
 }
+

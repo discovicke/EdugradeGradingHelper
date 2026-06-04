@@ -33,6 +33,7 @@ export class AddChecklistToFolderComponent implements OnInit {
   triggerLabel = input('Lägg till checklista');
   createTemplate = output<void>();
   editTemplate = output<void>();
+  checklistCreated = output<void>();
   autoOpenRequest = input<number>(0);
   isSubmitting = signal(false);
 
@@ -111,6 +112,7 @@ export class AddChecklistToFolderComponent implements OnInit {
 
     try {
       this.uploadQueueService.enqueueChecklist(checklist.id, checklist.name, currentFolderId);
+      this.checklistCreated.emit();
       this.closeModal();
     } catch (error: any) {
       console.error('Kunde inte lägga till checklistan i kön', error);

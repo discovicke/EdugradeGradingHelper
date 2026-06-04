@@ -11,6 +11,7 @@ import { ApiService, Folder, ServerFile } from '../../services/api.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AddChecklistToFolderComponent } from '../checklist/add-checklist-to-folder/add-checklist-to-folder.component';
 import { ModifyChecklistComponent } from '../checklist/modify-checklist/modify-checklist.component';
+import { ChecklistViewComponent } from '../checklist/checklist-view/checklist-view.component';
 import { ChecklistInstanceService } from '../../services/checklist-instance.service';
 import { ChecklistService } from '../../services/checklist.service';
 import { ChecklistInstance } from '../../models/checklist-instance-models';
@@ -44,6 +45,7 @@ import { UploadQueueService } from '../../services/upload-queue.service';
     DeleteButtonComponent,
     SummaryComponent,
     ModifyChecklistComponent,
+    ChecklistViewComponent,
     FileConflictModalComponent,
     LucideX
   ],
@@ -97,6 +99,7 @@ export class MainViewComponent {
   isDownloadingFolderArchive = signal(false);
   folderArchiveProgress = signal<number | null>(null);
 
+  summaryRefreshTrigger = signal(0);
   isContentVisible = signal(false); // Ny signal för att styra synligheten av innehållet
 
   foldersShown = this.previewState.showFolder;
@@ -449,14 +452,25 @@ export class MainViewComponent {
   async openChecklistInstance(id?: number) {
     if (!id) return;
 
-    const checklistInstance = this.checklists().find((cli) => cli.id === id);
-
-    if (!checklistInstance) return;
-
-    this.checklistInstanceService.currentChecklistInstance.set(checklistInstance);
-
-    await this.router.navigate(['/checklist-view', id]);
+    this.checklistViewInstanceId.set(id);
+    this.isChecklistViewOpen.set(true);
   }
+
+  closeChecklistView() {
+    this.isChecklistViewOpen.set(false);
+    this.checklistViewInstanceId.set(null);
+  }
+
+  onChecklistUpdated() {
+    this.summaryRefreshTrigger.update(n => n + 1);
+    const currentFolderId = this.previewState.selectedFolderId();
+    if (currentFolderId !== null) {
+      this.loadChecklistInstances();
+    }
+  }
+
+  isChecklistViewOpen = signal(false);
+  checklistViewInstanceId = signal<number | null>(null);
 
   isCreateTemplateOpen = signal(false);
   addChecklistModalOpenRequest = signal(0);
