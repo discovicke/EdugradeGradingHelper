@@ -255,5 +255,45 @@
         overflow-wrap: anywhere;
       }
     }
+
+    &.file.checklist {
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      max-width: none;
+      min-height: 76px;
+      height: 100%;
+      padding: 8px 44px 8px 10px;
+
+      .left {
+        flex-shrink: 0;
+      }
+
+      .content {
+        flex: 1;
+        height: auto;
+        gap: 2px;
+        padding-right: 0;
+        overflow: hidden;
+        justify-content: center;
+      }
+
+      h3 {
+        -webkit-line-clamp: 1;
+        line-clamp: 1;
+      }
+
+      p {
+        -webkit-line-clamp: 1;
+        line-clamp: 1;
+      }
+
+      app-status-marker {
+        margin-top: 0;
+        min-height: auto;
+        display: block;
+      }
+    }
   }
 }

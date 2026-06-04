@@ -1,16 +1,14 @@
-@if (isChecklistView()){
-  @if (checklistIsCompleted()) {
-    <div class="is-completed">
-      KLAR
-    </div>
-  } @else {
-    <div class="is-not-completed">
-      EJ KLAR
-    </div>
-    <div class="info-text">
-      {{ checklistInfoText() }}
-    </div>
-  }
+@if (isChecklistView()) {
+  <div class="status-row">
+    @if (checklistIsCompleted()) {
+      <div class="is-completed">KLAR</div>
+    } @else {
+      <div class="is-not-completed">EJ KLAR</div>
+    }
+    @if (checklistInfoText(); as text) {
+      <div class="info-text">{{ text }}</div>
+    }
+  </div>
 } @else if (isFolderView() && !folderHasNoChecklists()) {
   @if (folderIsCompleted()) {
     <div class="is-completed">

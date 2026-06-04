@@ -27,10 +27,11 @@ export class StatusMarkerComponent {
   checklistIsCompleted = computed(() => this.checklist()?.isCompleted ?? false);
   checklistInfoText = computed(() => {
     const cl = this.checklist();
-    if (!cl || cl.isCompleted) return '';
+    if (!cl) return '';
     const completedItems = cl.itemInstances?.filter(i => i.isCompleted).length ?? 0;
     const totalItems = cl.itemInstances?.length ?? 0;
-    return `${completedItems} av ${totalItems} punkter är klara`;
+    if (totalItems === 0) return '';
+    return `${completedItems}/${totalItems} punkter klara`;
   })
 
 }

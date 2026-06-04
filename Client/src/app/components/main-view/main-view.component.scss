@@ -164,14 +164,19 @@
   }
 }
 
+.checklist-card-button {
+  height: 100%;
+}
+
 .checklist-card-wrapper {
   position: relative;
   width: 100%;
 
   app-delete-button {
     position: absolute;
-    top: 0px;
-    right: 0px;
+    top: 50%;
+    transform: translateY(-50%);
+    right: 6px;
     z-index: 10;
   }
 }
