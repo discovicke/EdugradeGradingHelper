@@ -82,6 +82,33 @@ public static class ChecklistInstanceEndpoints
         .WithGetResponses<List<ChecklistInstanceResponse>>()
         .WithTags("Checklist Instances");
 
+        // GET /api/checklist-instances/relevant?folderId=1
+        // Hittar alla relevanta mappar (föräldrar + undermappar), Hämtar checklistinstanser kopplade till dessa mappar.
+        // Returnerar resultatet.
+
+        group.MapGet(
+            "/relevant",
+            async (IChecklistInstanceService service, long folderId) =>
+            {
+                if (folderId <= 0)
+                {
+                    return Results.BadRequest(new { error = "Ogiltigt mapp-ID." });
+                }
+
+                try
+                {
+                    var result = await service.GetRelevantChecklistInstaceAsync(folderId);
+                    return Results.Ok(result);
+                }
+                catch (Exception ex)
+                {
+                    return ExceptionHandler.Handle(ex, "checklistinstanser");
+                }
+            }
+        );
+
+
+        // PUT /api/checklist-instances/{id} – Uppdatera en instans
         group.MapPut(
             "/{id:long}",
             async (
