@@ -200,8 +200,11 @@
 
     app-delete-button {
         position: absolute;
-        top: 0px;
-        right: 0px;
+        top: 0;
+        bottom: 0;
+        right: 6px;
+        display: flex;
+        align-items: center;
         z-index: 10;
     }
 }

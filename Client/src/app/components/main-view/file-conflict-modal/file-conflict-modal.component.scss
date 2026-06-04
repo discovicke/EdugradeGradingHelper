@@ -67,17 +67,29 @@
   height: 32px;
   border: none;
   background: transparent;
+  font-size: 1.5rem;
   cursor: pointer;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--cl-text-muted);
+  line-height: 1;
   padding: 0;
 
   &:hover {
     background: var(--cl-close-hover-bg);
     color: var(--cl-close-color);
+  }
+
+  &:active {
+    background: var(--cl-close-active-bg);
+    color: var(--cl-close-color);
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
   }
 }
 

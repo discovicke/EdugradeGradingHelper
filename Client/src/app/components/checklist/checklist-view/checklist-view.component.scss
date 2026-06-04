@@ -51,12 +51,18 @@
     flex-shrink: 0;
 
     &:hover {
-        border-color: var(--qa-primary);
-        background: var(--qa-surface-container);
+        background: var(--cl-close-hover-bg);
+        color: var(--cl-close-color);
     }
 
     &:active {
-        transform: scale(0.97);
+        background: var(--cl-close-active-bg);
+        color: var(--cl-close-color);
+    }
+
+    svg {
+        width: 18px;
+        height: 18px;
     }
 }
 
