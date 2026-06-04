@@ -149,7 +149,7 @@
     .timeline-content {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 5px;
     }
 
     .timeline-content_header {
@@ -178,12 +178,6 @@
     display: none;
 }
 
-.checklist-container {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
 .drawer-footer {
     padding: var(--qa-margin-mobile);
     background: var(--qa-on-primary);
@@ -204,4 +198,17 @@
     &:hover {
         opacity: 0.9;
     }
+}
+
+.checklist-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.checklist-container h4 {
+    margin-bottom: 3px;
+    font-size: 14px;
+    font-weight: 600;
 }

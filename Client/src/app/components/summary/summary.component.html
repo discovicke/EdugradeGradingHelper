@@ -73,11 +73,13 @@
                         {{ entry.value.folderName }}
                         @for (item of entry.value.items; track item.id) {
                             <app-card [item]="item"></app-card>
+                        } @empty {
+
                         }
                     } @empty {
                         <p class="no-files">Inga checklistor i dessa mappar</p>
                     }
-                   
+                   </div>
                   }
              </div>
          </div>
