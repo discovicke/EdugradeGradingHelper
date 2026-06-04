@@ -8,6 +8,7 @@ import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
 import { LucideFolder, LucideSquareArrowRightExit } from '@lucide/angular';
 import { ChecklistInstanceService } from '../../services/checklist-instance.service';
 import { ChecklistInstance } from '../../models/checklist-instance-models';
+import { DeleteButtonComponent } from '../checklist/delete-button/delete-button.component';
 
 export interface FolderWithFiles {
   folderName: string;
@@ -22,12 +23,18 @@ type FolderChecklistGroup = {
   items: CardItem[];
 }
 
+function parseUtcDate(value: string): Date {
+  const hasTz = /[Zz]$/.test(value) || /[+-]\d{2}:\d{2}$/.test(value);
+  return new Date(hasTz ? value : value + 'Z');
+}
+
 @Component({
   selector: 'app-summary',
-  imports: [CommonModule, Card, LucideSquareArrowRightExit, LucideFolder, PreviewDatePipe],
+  imports: [CommonModule, Card, LucideSquareArrowRightExit, LucideFolder, PreviewDatePipe, DeleteButtonComponent],
   templateUrl: './summary.component.html',
   styleUrl: './summary.component.scss',
 })
+
 export class SummaryComponent {
   fileClicked = output<CardItem>();
   checklistClicked = output<CardItem>();
@@ -72,13 +79,13 @@ export class SummaryComponent {
     try {
       if (id === null) return;
       const files = await this.apiService.getRelevantFilesForFolder(id);
-      const sorted = [...files].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+      const sorted = [...files].sort((a, b) => parseUtcDate(a.createdAt).getTime() - parseUtcDate(b.createdAt).getTime());
       this.folderChain.set(
         sorted.map(file => ({
           folderId: file.parentId ?? 0,
           folderName: file.parentName ?? `Mapp ${file.parentName}`,
           files: [this.mapToCardItem(file)],
-          latestFileDate: new Date(file.createdAt).getTime(),
+          latestFileDate: parseUtcDate(file.createdAt).getTime(),
         }))
       );
     } finally {

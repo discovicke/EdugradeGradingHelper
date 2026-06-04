@@ -15,7 +15,9 @@ export class PreviewDatePipe implements PipeTransform {
     }
 
     if (typeof value === 'string') {
-      const parsed = new Date(value);
+      const hasTimezone = /[Zz]$/.test(value) || /[+-]\d{2}:\d{2}$/.test(value);
+      const normalized = hasTimezone ? value : value + 'Z';
+      const parsed = new Date(normalized);
       if (Number.isNaN(parsed.getTime())) {
         return value;
       }
