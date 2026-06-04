@@ -8,7 +8,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--cl-close-hover-bg);
+  color: var(--cl-icon-default);
   transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 
   &:hover {
@@ -26,7 +26,7 @@
   position: fixed;
   inset: 0;
   z-index: 3000;
-  background: rgb(11 28 48 / 52%);
+  background: var(--cl-modal-backdrop);
   backdrop-filter: blur(2px);
 }
 
@@ -38,9 +38,9 @@
   transform: translate(-50%, -50%);
   width: min(92vw, 430px);
   border-radius: 16px;
-  background: var(--);
+  background: var(--qa-surface-raised);
   border: 1px solid var(--qa-outline-soft);
-  box-shadow: 0 20px 60px rgb(11 28 48 / 24%);
+  box-shadow: var(--cl-modal-shadow);
   padding: 20px;
   animation: modal-enter 0.2s ease-out;
 

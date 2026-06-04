@@ -7,7 +7,9 @@
   <section class="edit-modal" role="dialog" aria-modal="true" aria-label="Radera" (click)="$event.stopPropagation()">
     <header class="modal-header">
       <h3>Radera checklista</h3>
-      <button type="button" class="modal-close" aria-label="Stäng" (click)="closeDeleteModal($event)">×</button>
+      <button type="button" class="modal-close" aria-label="Stäng" (click)="closeDeleteModal($event)">
+        <svg lucideX [size]="18" [strokeWidth]="2.5"></svg>
+      </button>
     </header>
     <p>Detta kan inte ångras. Vill du radera checklistan?</p>
     @if (modalError()) {

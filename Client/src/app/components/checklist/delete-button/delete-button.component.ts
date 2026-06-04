@@ -2,13 +2,13 @@ import {Component, inject, input, OnDestroy, signal} from '@angular/core';
 import {CardItem} from '../../card/card.component';
 import {ChecklistInstanceService} from '../../../services/checklist-instance.service';
 import { PreviewStateService } from '../../../services/preview-state.service';
-import { LucideTrash2 } from '@lucide/angular';
+import { LucideTrash2, LucideX } from '@lucide/angular';
 
 
 @Component({
   selector: 'app-delete-button',
   standalone: true,
-  imports: [LucideTrash2],
+  imports: [LucideTrash2, LucideX],
   templateUrl: './delete-button.component.html',
   styleUrl: './delete-button.component.scss',
   host: {
