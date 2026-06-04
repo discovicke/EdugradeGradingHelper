@@ -68,10 +68,10 @@
                   @if(isLoading()){
                     <p>Laddar...</p>
                   } @else {
-                    @for (entry of folderChecklists | keyvalue; track entry.key.id) {
+                    @for (entry of folderChecklists() | keyvalue; track entry.key) {
                       
-                        {{ entry.key.name }}
-                        @for (item of entry.value; track item.id) {
+                        {{ entry.value.folderName }}
+                        @for (item of entry.value.items; track item.id) {
                             <app-card [item]="item"></app-card>
                         }
                     } @empty {
