@@ -57,7 +57,7 @@
             {{ fileTitleParts().start }}
           }
         </h3>
-        <p> {{ createdAt() | previewDate }} · {{ fileSize() }}</p>
+        <p> {{ createdAt() | previewDate }}@if (fileSize()) { · {{ fileSize() }} }</p>
       }
     </div>
     <div class="arrow"></div>
@@ -65,7 +65,7 @@
 }
 
 @if (isChecklist()) {
-  <div class="card file">
+  <div class="card file checklist">
     <div class="left">
       <span class="icon" [class.icon-folder]="isChecklist()">
         <svg lucideListChecks [size]="30" [strokeWidth]="2"></svg>

@@ -5,16 +5,18 @@ import { Pipe, PipeTransform } from '@angular/core';
   standalone: true,
 })
 export class PreviewDatePipe implements PipeTransform {
-  transform(value: Date | string | null | undefined): string {
+  transform(value: Date | string | number | null | undefined): string {
     if (!value) {
       return '';
+    }
+
+    if (typeof value === 'number') {
+      return this.formatRelative(new Date(value));
     }
 
     if (typeof value === 'string') {
       const parsed = new Date(value);
       if (Number.isNaN(parsed.getTime())) {
-        // Behåller sedan tidigare formatterade etiketter som "IDAG 10:24", eller "IGÅR".
-        // Keep already formatted labels like "IGÅR" untouched.
         return value;
       }
       return this.formatRelative(parsed);
@@ -33,15 +35,15 @@ export class PreviewDatePipe implements PipeTransform {
     const daysAgo = Math.floor((startOfToday.getTime() - startOfDate.getTime()) / msPerDay);
 
     if (daysAgo <= 0) {
-      return `IDAG ${this.formatTime(date)}`;
+      return this.formatTime(date);
     }
 
     if (daysAgo === 1) {
-      return 'IGÅR';
+      return 'igår';
     }
 
-    if (daysAgo <= 6) {
-      return `${daysAgo} DAGAR SEN`;
+    if (daysAgo <= 3) {
+      return `${daysAgo} dagar sen`;
     }
 
     return this.formatCalendarDate(date);
@@ -54,11 +56,10 @@ export class PreviewDatePipe implements PipeTransform {
   }
 
   private formatCalendarDate(date: Date): string {
-    return new Intl.DateTimeFormat('sv-SE', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(date);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}/${month} ${year}`;
   }
 }
 

@@ -164,14 +164,19 @@
   }
 }
 
+.checklist-card-button {
+  height: 100%;
+}
+
 .checklist-card-wrapper {
   position: relative;
   width: 100%;
 
   app-delete-button {
     position: absolute;
-    top: 0px;
-    right: 0px;
+    top: 50%;
+    transform: translateY(-50%);
+    right: 6px;
     z-index: 10;
   }
 }
@@ -372,6 +377,19 @@
 
 .comment-section {
   padding-bottom: 0.25rem;
+}
+
+.summary-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.35);
+  z-index: 110;
+  pointer-events: auto;
+}
+
+app-main-header {
+  position: relative;
+  z-index: 111;
 }
 
 @media (min-width: 1100px) {

@@ -1,5 +1,5 @@
 <button type="button" class="delete-trigger" (click)="openDeleteModal($event)" aria-label="Radera">
-  <span class="icon-trash"></span>
+  <svg lucideTrash2 [size]="18" [strokeWidth]="2"></svg>
 </button>
 
 @if (isDeleteModalOpen()) {
