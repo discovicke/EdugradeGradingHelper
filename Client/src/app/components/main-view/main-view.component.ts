@@ -147,6 +147,14 @@ export class MainViewComponent {
       this.loadFolderContext(currentFolderId);
     });
 
+    this.uploadQueueService.checklistCompleted.pipe(
+      debounceTime(500),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(() => {
+      const currentFolderId = this.previewState.selectedFolderId();
+      this.loadFolderContext(currentFolderId);
+    });
+
     this.route.paramMap.subscribe((params) => {
       void this.syncRouteToFolderContext(params.get('folderId'));
     });

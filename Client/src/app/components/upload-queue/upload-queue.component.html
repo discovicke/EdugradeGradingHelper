@@ -1,19 +1,31 @@
 @if (uploadQueueService.queue().length > 0) {
   <div class="upload-queue-panel">
     <div class="queue-header">
-      <h3>Uppladdningar</h3>
+      <h3>Pågående</h3>
     </div>
 
     <ul class="queue-list">
       @for (item of uploadQueueService.queue(); track item.id) {
         <li class="queue-item" [class]="item.state">
           <div class="item-info">
-            <span class="file-name">{{ item.file.name }}</span>
+            <span class="file-name">{{ item.type === 'checklist' ? item.checklistName : item.file?.name }}</span>
             <span class="status-badge">
-              @if (item.state === 'queued') { Fil i uppladdningskö }
-              @if (item.state === 'uploading') { Laddar upp ({{item.progress}}%) }
-              @if (item.state === 'completed') { Uppladdning klar }
-              @if (item.state === 'failed') { Uppladdning misslyckades }
+              @if (item.state === 'queued') {
+                @if (item.type === 'checklist') { Checklista i kö }
+                @else { Fil i uppladdningskö }
+              }
+              @if (item.state === 'uploading') {
+                @if (item.type === 'checklist') { Lägger till ({{item.progress}}%) }
+                @else { Laddar upp ({{item.progress}}%) }
+              }
+              @if (item.state === 'completed') {
+                @if (item.type === 'checklist') { Tillagd }
+                @else { Uppladdning klar }
+              }
+              @if (item.state === 'failed') {
+                @if (item.type === 'checklist') { Misslyckades }
+                @else { Uppladdning misslyckades }
+              }
               @if (item.state === 'retrying') { Försöker igen... }
             </span>
           </div>
