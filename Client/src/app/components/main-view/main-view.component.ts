@@ -13,6 +13,15 @@ import { AddChecklistToFolderComponent } from '../checklist/add-checklist-to-fol
 import { ModifyChecklistComponent } from '../checklist/modify-checklist/modify-checklist.component';
 import { ChecklistViewComponent } from '../checklist/checklist-view/checklist-view.component';
 import { ChecklistInstanceService } from '../../services/checklist-instance.service';
+
+function parseUtcDate(value: Date | string | undefined | null): Date {
+  if (!value) return new Date(0);
+  if (typeof value === 'string') {
+    const hasTz = /[Zz]$/.test(value) || /[+-]\d{2}:\d{2}$/.test(value);
+    return new Date(hasTz ? value : value + 'Z');
+  }
+  return new Date(value);
+}
 import { ChecklistService } from '../../services/checklist.service';
 import { ChecklistInstance } from '../../models/checklist-instance-models';
 import { FolderStateService } from '../../services/folder-state.service';
@@ -284,7 +293,7 @@ export class MainViewComponent {
         .filter((file) => file.parentId === null)
         .map((file) => this.mapFileToCard(file))
         .sort(
-          (a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime(),
+          (a, b) => parseUtcDate(b.createdAt).getTime() - parseUtcDate(a.createdAt).getTime(),
         );
 
       this.previewState.fileView.set(mappedFiles);
@@ -300,7 +309,7 @@ export class MainViewComponent {
       const mappedFiles = files
         .map((file) => this.mapFileToCard(file))
         .sort(
-          (a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime(),
+          (a, b) => parseUtcDate(b.createdAt).getTime() - parseUtcDate(a.createdAt).getTime(),
         );
 
       this.previewState.fileView.set(mappedFiles);
