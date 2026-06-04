@@ -102,10 +102,11 @@ public static class ChecklistInstanceEndpoints
                 }
                 catch (Exception ex)
                 {
-                    return HandleChecklistInstanceException(ex);
+                    return ExceptionHandler.Handle(ex, "checklistinstanser");
                 }
             }
         );
+
 
         // PUT /api/checklist-instances/{id} – Uppdatera en instans
         group.MapPut(
