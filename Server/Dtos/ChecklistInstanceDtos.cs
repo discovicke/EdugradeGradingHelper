@@ -55,5 +55,6 @@ public record ChecklistInstanceResponse(
     long FolderId,
     DateTime CreatedAt,
     DateTime EditedAt,
-    List<ChecklistItemInstanceResponse>? ItemInstances
+    List<ChecklistItemInstanceResponse>? ItemInstances,
+    string? FolderName = null
 );

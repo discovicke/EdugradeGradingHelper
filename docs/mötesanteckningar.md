@@ -363,15 +363,15 @@ En "tom" mapp med ett plusknapp.
 
 #### Torsdag (2026-06-04)
 
-| Person            | Gjorde igår | Gör idag | Blockers |
-|-------------------|-------------|----------|----------|
-| André Pontén      |             |          |          |
-| Astrid Skoglund   |             |          |          |
-| Christian Gennari |             |          |          |
-| Linus Lönn        |             |          |          |
-| Marcus Löf        |             |          |          |
-| Mathilda Elfström |             |          |          |
-| Viktor Johansson  |             |          |          |
+| Person            | Gjorde igår                                                                  | Gör idag                                | Blockers |
+|-------------------|------------------------------------------------------------------------------|-----------------------------------------|----------|
+| André Pontén      |                                                                              |                                         |          |
+| Astrid Skoglund   |Checklistor, summary checklistor                                              | Darkmode för summary                    | NEJ      |
+| Christian Gennari |ladda upp filer om igen, flytta filer och mappar                              |bakåtknappen för checklsitor FIX         | NEJ      |
+| Linus Lönn        |checklistor, summary checklistor                                              | summary checklistor, jag flytande idag  | NEJ      |
+| Marcus Löf        |pr, codereview, merge conflicts, flytta mappar                                | flytande, inlämningsuppgift             | NEJ      |
+| Mathilda Elfström |läste doc, flytta mappar                                                      | Jobbig testare                          | NEJ      |
+| Viktor Johansson  |ladda upp filer om igen, ladda upp långsamt internet, flytta mappar           | css ninja, flytande i projektet         | NEJ      |
 
 #### Fredag (2026-06-05)
 

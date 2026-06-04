@@ -237,7 +237,9 @@ export class MainViewComponent {
 
   private async loadChecklistInstances() {
     try {
-      await this.checklistInstanceService.getChecklistInstances();
+      const folderId = this.folderState.currentFolderId();
+      if (!folderId) return;
+      await this.checklistInstanceService.getChecklistInstances(folderId);
     } catch (error) {
       console.error('Kunde inte hämta checklist-instanser', error);
       this.checklistInstanceService.checklistInstances.set([]);

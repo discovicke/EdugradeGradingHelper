@@ -42,15 +42,15 @@ public class ChecklistInstanceService(
                 if (!await dbContext.Items.AnyAsync(i => i.Id == request.FolderId, token))
                     throw new ArgumentException("Mappen hittades inte.");
 
-                    var exists = await dbContext.ChecklistInstances
-                    .AnyAsync(ci => 
-                    ci.FolderId == request.FolderId &&
-                     ci.Name == template.Name,
-                      token);
-                      if (exists)
-                      {
-                        throw new InvalidOperationException("Denna checklist-instans finns redan i mappen.");
-                      }
+                var exists = await dbContext.ChecklistInstances
+                .AnyAsync(ci =>
+                ci.FolderId == request.FolderId &&
+                 ci.Name == template.Name,
+                  token);
+                if (exists)
+                {
+                    throw new InvalidOperationException("Denna checklist-instans finns redan i mappen.");
+                }
 
                 var newInstance = new ChecklistInstance
                 {
@@ -239,6 +239,74 @@ public class ChecklistInstanceService(
         );
     }
 
+    public Task<List<ChecklistInstanceResponse>> GetRelevantChecklistInstaceAsync(long folderId)
+    {
+        return WithCancellationScopeAsync(
+            $"get-relevant-instances-by-folder:{folderId}",
+            async token =>
+            {
+                var relevantFolderIds = await GetRelevantFolderIdsAsync(folderId, token);
+
+                var instances = await dbContext
+                    .ChecklistInstances
+                    .Include(ci => ci.ItemInstances)
+                    .Include(ci => ci.Folder)
+                    .Where(ci => relevantFolderIds
+                    .Contains(ci.FolderId))
+                    .ToListAsync(token);
+
+                return instances
+                .Select(MapToResponse)
+                .ToList();
+            }
+        );
+    }
+
+    /// <summary>
+    /// Den här metoden hämtar alla relevanta mapp-ID:n kring en given mapp 
+    /// både uppåt i hierarkin (föräldrar) och nedåt i hierarkin
+    /// </summary>
+
+    private async Task<List<long>> GetRelevantFolderIdsAsync(long folderId, CancellationToken token)
+    {
+        return await dbContext.Database.SqlQuery<long>(
+        $"""
+        WITH RECURSIVE
+        Ancestors(Id, ParentId) AS (
+            SELECT Id, ParentId
+            FROM Items
+            WHERE Id = {folderId} AND IsFile = 0
+
+            UNION
+
+            SELECT i.Id, i.ParentId
+            FROM Items i
+            INNER JOIN Ancestors a ON i.Id = a.ParentId
+            WHERE i.IsFile = 0
+        ),
+        Descendants(Id, ParentId) AS (
+            SELECT Id, ParentId
+            FROM Items
+            WHERE Id = {folderId} AND IsFile = 0
+
+            UNION
+
+            SELECT i.Id, i.ParentId
+            FROM Items i
+            INNER JOIN Descendants d ON i.ParentId = d.Id
+            WHERE i.IsFile = 0
+        )
+        SELECT Id FROM Ancestors
+        UNION
+        SELECT Id FROM Descendants
+        """
+    )
+    .ToListAsync(token);
+    }
+
+
+
+
     private async Task<T> WithCancellationScopeAsync<T>(
         string key,
         Func<CancellationToken, Task<T>> operation
@@ -277,7 +345,9 @@ public class ChecklistInstanceService(
                     IsCompleted: item.IsCompleted,
                     Comments: item.Comments
                 ))
-                .ToList()
+                .ToList(),
+                FolderName: instance.Folder?.Name
+
         );
     }
 }
