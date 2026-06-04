@@ -70,7 +70,7 @@
                   } @else {
                     @for (entry of folderChecklists() | keyvalue; track entry.key) {
                       
-                        {{ entry.value.folderName }}
+                        <span class="checklist-folderName">{{ entry.value.folderName }}</span>
                         @for (item of entry.value.items; track item.id) {
                             <app-card [item]="item"></app-card>
                         } @empty {
