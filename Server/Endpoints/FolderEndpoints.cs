@@ -1,44 +1,13 @@
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
 using Server.Dtos;
+using Server.Helpers;
 using Server.Interfaces;
+using Server.Shared.Middleware;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Server.Endpoints;
 
 public static class FolderEndpoints
 {
-    private static IResult HandleFolderException(Exception ex)
-    {
-        return ex switch
-        {
-            NotImplementedException => Results.StatusCode(StatusCodes.Status501NotImplemented),
-            ArgumentException argumentException => Results.BadRequest(argumentException.Message),
-            KeyNotFoundException => Results.NotFound(),
-            FileNotFoundException fileNotFoundException => Results.NotFound(new
-            {
-                error = fileNotFoundException.Message
-            }),
-            InvalidOperationException invalidOperationException => Results.Conflict(new
-            {
-                error = invalidOperationException.Message
-            }),
-            DbUpdateConcurrencyException => Results.NotFound(),
-            DbUpdateException => Results.Problem(
-                title: "Databasen är tillfälligt otillgänglig.",
-                detail: "Kunde inte slutföra databasoperationen. Försök igen om en stund.",
-                statusCode: StatusCodes.Status503ServiceUnavailable),
-            SqliteException => Results.Problem(
-                title: "Databasen är tillfälligt otillgänglig.",
-                detail: "Kunde inte slutföra databasoperationen. Försök igen om en stund.",
-                statusCode: StatusCodes.Status503ServiceUnavailable),
-            _ => Results.Problem(
-                title: "Ett oväntat fel uppstod.",
-                detail: "Något gick fel vid hantering av mappar.",
-                statusCode: StatusCodes.Status500InternalServerError)
-        };
-    }
-
     public static void ConfigureFolderEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/folders");
@@ -58,9 +27,13 @@ public static class FolderEndpoints
             }
             catch (Exception ex)
             {
-                return HandleFolderException(ex);
+                return ExceptionHandler.Handle(ex, "mappar");
             }
-        });
+        })
+        .WithSummary("Create a new folder")
+        .WithDescription("Creates a new folder with the given name under an optional parent folder.")
+        .WithCreatedResponse<FolderResponse>()
+        .WithTags("Folders");
 
         group.MapGet("/{id:long}", async (IFolderService FolderService, long id) =>
         {
@@ -76,9 +49,13 @@ public static class FolderEndpoints
             }
             catch (Exception ex)
             {
-                return HandleFolderException(ex);
+                return ExceptionHandler.Handle(ex, "mappar");
             }
-        });
+        })
+        .WithSummary("Get a folder")
+        .WithDescription("Returns metadata for a specific folder with children (2 levels deep).")
+        .WithGetResponses<FolderResponse>()
+        .WithTags("Folders");
 
         group.MapGet("/{id:long}/view", async (IFileService fileService, long id) =>
         {
@@ -94,9 +71,13 @@ public static class FolderEndpoints
             }
             catch (Exception ex)
             {
-                return HandleFolderException(ex);
+                return ExceptionHandler.Handle(ex, "mappar");
             }
-        });
+        })
+        .WithSummary("Get relevant files for a folder")
+        .WithDescription("Returns files in the folder as well as all parent and child folders.")
+        .WithGetResponses<List<FileResponse>>()
+        .WithTags("Folders");
 
         group.MapGet("/{id:long}/tree", async (IFolderService FolderService, long id) =>
         {
@@ -112,9 +93,13 @@ public static class FolderEndpoints
             }
             catch (Exception ex)
             {
-                return HandleFolderException(ex);
+                return ExceptionHandler.Handle(ex, "mappar");
             }
-        });
+        })
+        .WithSummary("Get folder tree")
+        .WithDescription("Returns the entire subtree as a hierarchical structure with name and type.")
+        .WithGetResponses<FolderTreeNodeResponse>()
+        .WithTags("Folders");
 
         group.MapGet("/{id:long}/archive", async (IFolderService FolderService, long id) =>
         {
@@ -130,9 +115,13 @@ public static class FolderEndpoints
             }
             catch (Exception ex)
             {
-                return HandleFolderException(ex);
+                return ExceptionHandler.Handle(ex, "mappar");
             }
-        });
+        })
+        .WithSummary("Download folder as ZIP")
+        .WithDescription("Creates and downloads a ZIP archive with the folder's contents including checklists and logs.")
+        .WithFolderArchiveResponses()
+        .WithTags("Folders");
 
         group.MapGet("/root/archive", async (IFolderService FolderService) =>
         {
@@ -143,9 +132,13 @@ public static class FolderEndpoints
             }
             catch (Exception ex)
             {
-                return HandleFolderException(ex);
+                return ExceptionHandler.Handle(ex, "mappar");
             }
-        });
+        })
+        .WithSummary("Download entire archive as ZIP")
+        .WithDescription("Creates and downloads a ZIP archive with all folders and files.")
+        .WithFolderArchiveResponses()
+        .WithTags("Folders");
 
         group.MapGet("/{id:long}/children", async (IFolderService FolderService, long id) =>
         {
@@ -167,9 +160,13 @@ public static class FolderEndpoints
             }
             catch (Exception ex)
             {
-                return HandleFolderException(ex);
+                return ExceptionHandler.Handle(ex, "mappar");
             }
-        });
+        })
+        .WithSummary("Get children of a folder")
+        .WithDescription("Returns direct child folders (1 level deep) for a given folder.")
+        .WithGetResponses<List<FolderResponse>>()
+        .WithTags("Folders");
 
         group.MapGet("/search-scope", async (IFolderService FolderService, [FromQuery] long? folderId) =>
         {
@@ -180,10 +177,13 @@ public static class FolderEndpoints
             }
             catch (Exception ex)
             {
-                return HandleFolderException(ex);
+                return ExceptionHandler.Handle(ex, "mappar");
             }
-        });
-
+        })
+        .WithSummary("Search within folder tree")
+        .WithDescription("Returns all subfolders within a given folder (CTE-based traversal). Used for search.")
+        .WithGetResponses<List<FolderResponse>>()
+        .WithTags("Folders");
 
         group.MapGet("/{id:long}/siblings", async (IFolderService FolderService, long id) =>
         {
@@ -199,9 +199,13 @@ public static class FolderEndpoints
             }
             catch (Exception ex)
             {
-                return HandleFolderException(ex);
+                return ExceptionHandler.Handle(ex, "mappar");
             }
-        });
+        })
+        .WithSummary("Get sibling folders")
+        .WithDescription("Returns other folders with the same parent (siblings).")
+        .WithGetResponses<List<FolderResponse>>()
+        .WithTags("Folders");
 
         group.MapGet("/", async (IFolderService FolderService) =>
         {
@@ -212,9 +216,13 @@ public static class FolderEndpoints
             }
             catch (Exception ex)
             {
-                return HandleFolderException(ex);
+                return ExceptionHandler.Handle(ex, "mappar");
             }
-        });
+        })
+        .WithSummary("Get root folders")
+        .WithDescription("Returns all folders at the root level (no parent).")
+        .WithGetResponses<List<FolderResponse>>()
+        .WithTags("Folders");
 
         group.MapPut("/{id:long}", async (IFolderService FolderService, long id, UpdateFolderRequest request) =>
         {
@@ -222,9 +230,9 @@ public static class FolderEndpoints
             {
                 return Results.BadRequest("Ogiltigt ID");
             }
-            if (request == null || string.IsNullOrWhiteSpace(request.Name))
+            if (request == null)
             {
-                return Results.BadRequest("Mappnamnet får inte vara tomt.");
+                return Results.BadRequest("Ogiltig begäran.");
             }
             try
             {
@@ -233,9 +241,19 @@ public static class FolderEndpoints
             }
             catch (Exception ex)
             {
-                return HandleFolderException(ex);
+                return ExceptionHandler.Handle(ex, "mappar");
             }
-        });
+        })
+        .WithSummary("Update a folder")
+        .WithDescription("""
+            Changes the name and/or parent of a folder.
+            - parentId: null  → move to root
+            - parentId: 5     → move to folder 5
+            - name: "new"     → rename (always send current parentId too)
+            Validates against cycles and duplicate names.
+            """)
+        .WithPutResponses<FolderResponse>()
+        .WithTags("Folders");
 
         group.MapDelete("/{id:long}", async (IFolderService FolderService, long id) =>
         {
@@ -251,8 +269,12 @@ public static class FolderEndpoints
             }
             catch (Exception ex)
             {
-                return HandleFolderException(ex);
+                return ExceptionHandler.Handle(ex, "mappar");
             }
-        });
+        })
+        .WithSummary("Delete a folder")
+        .WithDescription("Deletes a folder and all its children (files and subfolders).")
+        .WithDeleteResponses()
+        .WithTags("Folders");
     }
 }

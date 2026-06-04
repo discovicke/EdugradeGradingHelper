@@ -76,7 +76,10 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.MapGet("/api/health", () => Results.Ok("I'm fine"));
+app.MapGet("/api/health", () => Results.Ok("I'm fine"))
+    .WithSummary("Health check")
+    .WithDescription("Returns 200 OK if the server is running.")
+    .WithTags("Health");
 
 app.ConfigureFolderEndpoints();
 app.ConfigureFileEndpoints();

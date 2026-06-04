@@ -254,18 +254,40 @@ async getSearchScopeFiles(folderId: number | null): Promise<ServerFile[]> {
     this.http.delete(`/api/folders/${id}`)
   );
  }
-async updateFileName(id: number, newName:string):Promise<any>{
+async updateFileName(id: number, newName: string, parentId: number | null): Promise<any>{
   return await firstValueFrom(
-    this.http.put(`/api/files/${id}`,{
+    this.http.put(`/api/files/${id}`, {
       id: id,
-      name: newName
+      name: newName,
+      parentId: parentId,
     })
   );
 }
-async updateFolderName(id: number, newName: string):Promise<any>{
+async updateFolderName(id: number, newName: string, parentId: number | null): Promise<any>{
   return await firstValueFrom(
     this.http.put(`/api/folders/${id}`, {
-      name: newName
+      name: newName,
+      parentId: parentId,
+    })
+  );
+}
+
+async moveFolder(id: number, newParentId: number | null, folderName: string): Promise<any> {
+  return firstValueFrom(
+    this.http.put(`/api/folders/${id}`, {
+      name: folderName,
+      parentId: newParentId,
+    })
+  );
+}
+
+async moveFile(id: number, newParentId: number | null, fileName: string): Promise<any> {
+  return firstValueFrom(
+    this.http.put(`/api/files/${id}`, {
+      id: id,
+      name: fileName,
+      parentId: newParentId,
+      conflictResolution: ConflictEnum.AutoRename
     })
   );
 }

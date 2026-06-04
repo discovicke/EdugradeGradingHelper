@@ -1,23 +1,19 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Server.Dtos;
+using Server.Helpers;
 using Server.Interfaces;
 using Server.Models;
+using Server.Shared.Middleware;
 
 namespace Server.Endpoints;
 
 public static class FileEndpoints
 {
-    /// <summary>
-    /// Konfigurerar alla fil-relaterade API-endpoints under /api/files.
-    /// </summary>
     public static void ConfigureFileEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/files");
 
-        /// <summary>
-        /// GET /api/files/search-scope?folderId= – Hämtar filer inom en sök-scopemapp (CTE-baserat).
-        /// </summary>
         group.MapGet("/search-scope", async (IFileService FileService, [FromQuery] long? folderId) =>
         {
             try
@@ -25,17 +21,16 @@ public static class FileEndpoints
                 var files = await FileService.GetSearchScopeFilesAsync(folderId);
                 return Results.Ok(files);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-            return Results.StatusCode(StatusCodes.Status500InternalServerError);
+                return ExceptionHandler.Handle(ex, "filer");
             }
-        });
+        })
+        .WithSummary("Search within file tree")
+        .WithDescription("Returns all files within a folder tree (CTE-based traversal). Used for search.")
+        .WithGetResponses<List<FileResponse>>()
+        .WithTags("Files");
 
-        /// <summary>
-        /// POST /api/files – Skapar en ny fil. Accepterar multipart/form-data med namn, parentId,
-        /// fildata och valfri conflictResolution (Overwrite, AutoRename, ManualRename).
-        /// Returnerar 201 Created vid lyckad skapelse, 409 Conflict vid konflikt.
-        /// </summary>
         group.MapPost("/", async (IFileService FileService, [FromForm] string name, [FromForm] long? parentId, [FromForm] ConflictEnum? conflictResolution, IFormFile fileData) =>
         {
             try
@@ -44,23 +39,25 @@ public static class FileEndpoints
                 var file = await FileService.CreateFileAsync(request, fileData);
                 return Results.Created($"/api/files/{file.Id}", new { file.Id, file.Name, file.CreatedAt });
             }
-            catch (KeyNotFoundException ex)
+            catch (Exception ex)
             {
-                return Results.Problem(detail: ex.Message, statusCode: 400);
+                return ExceptionHandler.Handle(ex, "filer");
             }
-            catch (ArgumentException ex)
-            {
-                return Results.Problem(detail: ex.Message, statusCode: 400);
-            }
-            catch (InvalidOperationException ex)
-            {
-                return Results.Conflict(new { error = ex.Message });
-            }
-        }).DisableAntiforgery();
+        }).DisableAntiforgery()
+        .Produces(StatusCodes.Status201Created)
+        .Produces<string>(StatusCodes.Status400BadRequest)
+        .Produces<ApiError>(StatusCodes.Status409Conflict)
+        .ProducesProblem(StatusCodes.Status500InternalServerError)
+        .ProducesProblem(StatusCodes.Status503ServiceUnavailable)
+        .WithSummary("Upload a file")
+        .WithDescription("""
+            Uploads a file. Accepts multipart/form-data with name, parentId and file data.
+            Handles name conflicts via conflictResolution:
+            - Overwrite: replaces existing file
+            - AutoRename: creates unique name (e.g. "file (1).pdf")
+            """)
+        .WithTags("Files");
 
-        /// <summary>
-        /// GET /api/files/{id} – Hämtar filmetadata för en specifik fil.
-        /// </summary>
         group.MapGet("/{id:long}", async (IFileService FileService, long id) =>
         {
             if (id <= 0)
@@ -72,19 +69,16 @@ public static class FileEndpoints
                 var file = await FileService.GetFileAsync(id);
                 return file is not null ? Results.Ok(file) : Results.NotFound();
             }
-            catch (KeyNotFoundException ex)
+            catch (Exception ex)
             {
-                return Results.NotFound(new { error = ex.Message });
+                return ExceptionHandler.Handle(ex, "filer");
             }
-            catch (NotImplementedException)
-            {
-                return Results.StatusCode(501);
-            }
-        });
+        })
+        .WithSummary("Get file metadata")
+        .WithDescription("Returns metadata for a specific file (name, path, date).")
+        .WithGetResponses<FileResponse>()
+        .WithTags("Files");
 
-        /// <summary>
-        /// GET /api/files/{id}/content – Streamar filens innehåll från disk.
-        /// </summary>
         group.MapGet("/{id:long}/content", async (IFileService FileService, long id) =>
         {
             try
@@ -114,15 +108,16 @@ public static class FileEndpoints
                 var stream = File.OpenRead(fullPath);
                 return Results.Stream(stream, contentType);
             }
-            catch
+            catch (Exception ex)
             {
-                return Results.StatusCode(501);
+                return ExceptionHandler.Handle(ex, "filer");
             }
-        });
+        })
+        .WithSummary("Get file content")
+        .WithDescription("Streams the file content from disk with the correct MIME type.")
+        .WithGetResponses<FileResponse>()
+        .WithTags("Files");
 
-        /// <summary>
-        /// GET /api/files/by-folder/{folderId} – Hämtar alla filer i en specifik mapp.
-        /// </summary>
         group.MapGet("/by-folder/{folderId:long}", async (IFileService FileService, long folderId) =>
         {
             if (folderId <= 0)
@@ -134,19 +129,16 @@ public static class FileEndpoints
                 var files = await FileService.GetFolderFilesAsync(folderId);
                 return files is not null ? Results.Ok(files) : Results.NotFound();
             }
-            catch (KeyNotFoundException ex)
+            catch (Exception ex)
             {
-                return Results.NotFound(new { error = ex.Message });
+                return ExceptionHandler.Handle(ex, "filer");
             }
-            catch (NotImplementedException)
-            {
-                return Results.StatusCode(501);
-            }
-        });
+        })
+        .WithSummary("Get files in a folder")
+        .WithDescription("Returns all files that are directly in a specific folder.")
+        .WithGetResponses<List<FileResponse>>()
+        .WithTags("Files");
 
-        /// <summary>
-        /// GET /api/files – Hämtar alla filer i systemet.
-        /// </summary>
         group.MapGet("/", async (IFileService FileService) =>
         {
             try
@@ -154,22 +146,16 @@ public static class FileEndpoints
                 var files = await FileService.GetAllFilesAsync();
                 return Results.Ok(files);
             }
-            catch (KeyNotFoundException ex)
+            catch (Exception ex)
             {
-                return Results.Problem(detail: ex.Message, statusCode: 404);
+                return ExceptionHandler.Handle(ex, "filer");
             }
-            catch (NotImplementedException)
-            {
-                return Results.StatusCode(501);
-            }
-        });
+        })
+        .WithSummary("Get all files")
+        .WithDescription("Returns all files in the entire system.")
+        .WithGetResponses<List<FileResponse>>()
+        .WithTags("Files");
 
-        /// <summary>
-        /// PUT /api/files/{id} – Uppdaterar en fil. Accepterar både JSON (metadata-ändring)
-        /// och multipart/form-data (ersätta innehåll med filuppladdning).
-        /// Kan inkludera ConflictResolution i JSON för att hantera namnkonflikter.
-        /// Returnerar 409 Conflict vid konflikt.
-        /// </summary>
         group.MapPut("/{id:long}", async (IFileService FileService, long id, HttpContext httpContext) =>
         {
             try
@@ -201,27 +187,20 @@ public static class FileEndpoints
                 var result = await FileService.UpdateFileAsync(updateRequest);
                 return result is not null ? Results.Ok(result) : Results.NotFound();
             }
-            catch (KeyNotFoundException ex)
+            catch (Exception ex)
             {
-                return Results.NotFound(new { error = ex.Message });
+                return ExceptionHandler.Handle(ex, "filer");
             }
-            catch (ArgumentException ex)
-            {
-                return Results.Problem(detail: ex.Message, statusCode: 400);
-            }
-            catch (InvalidOperationException ex)
-            {
-                return Results.Conflict(new { error = ex.Message });
-            }
-            catch (NotImplementedException)
-            {
-                return Results.StatusCode(501);
-            }
-        });
+        })
+        .WithSummary("Update a file")
+        .WithDescription("""
+            Updates name and/or content for a file.
+            Accepts multipart/form-data (replace content) or JSON (metadata only).
+            Handles name conflicts via conflictResolution.
+            """)
+        .WithPutResponses<FileResponse>()
+        .WithTags("Files");
 
-        /// <summary>
-        /// DELETE /api/files/{id} – Raderar en fil (metadata + diskfil).
-        /// </summary>
         group.MapDelete("/{id:long}", async (IFileService FileService, long id) =>
         {
             if (id <= 0)
@@ -233,14 +212,14 @@ public static class FileEndpoints
                 var deleted = await FileService.DeleteFileAsync(id);
                 return deleted ? Results.NoContent() : Results.NotFound();
             }
-            catch (KeyNotFoundException ex)
+            catch (Exception ex)
             {
-                return Results.NotFound(new { error = ex.Message });
+                return ExceptionHandler.Handle(ex, "filer");
             }
-            catch (NotImplementedException)
-            {
-                return Results.StatusCode(501);
-            }
-        });
+        })
+        .WithSummary("Delete a file")
+        .WithDescription("Deletes a file from both the database and disk.")
+        .WithDeleteResponses()
+        .WithTags("Files");
     }
 }

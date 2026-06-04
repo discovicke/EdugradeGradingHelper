@@ -1,0 +1,88 @@
+<div class="modal-backdrop" (click)="cancelMove()"></div>
+
+<div class="move-modal">
+  <header class="modal-header">
+    <h3>Flytta {{ item().type === 'file' ? 'fil' : 'mapp' }}</h3>
+    <button type="button" class="modal-close" aria-label="Stäng" (click)="cancelMove()">
+      <svg lucideX [size]="18" [strokeWidth]="2.5"></svg>
+    </button>
+  </header>
+
+  <div class="modal-body">
+    <p class="move-description">
+      Välj en mapp att flytta <strong>{{ item().title }}</strong> till.
+    </p>
+
+    @if (isLoading()) {
+      <div class="tree-loader">
+        <span class="spinner"></span>
+        <span>Laddar mappstruktur…</span>
+      </div>
+    } @else if (error(); as err) {
+      <div class="tree-error">{{ err }}</div>
+    } @else {
+      <div class="folder-tree">
+        <button
+          class="tree-node"
+          [class.is-selected]="selectedId() === null"
+          (click)="selectFolder(null)"
+        >
+          <span class="node-indent" style="width: 0"></span>
+          <span class="node-icon folder-icon-root">
+            <svg lucideFolder [size]="18" [strokeWidth]="1.8"></svg>
+          </span>
+          <span class="node-label">Rot (hem)</span>
+        </button>
+
+        @for (node of visibleNodes; track node.id) {
+          <button
+            class="tree-node"
+            [class.is-selected]="node.isSelected"
+            [class.is-disabled]="node.isDisabled"
+            (click)="node.isDisabled ? null : selectFolder(node.id)"
+          >
+            <span class="node-indent" [style.width.px]="node.level * 20"></span>
+
+            @if (node.hasChildren) {
+              <span class="node-expand" (click)="$event.stopPropagation(); toggleExpand(node.id!)">
+                @if (node.isExpanded) {
+                  <svg lucideChevronDown [size]="14" [strokeWidth]="2.5"></svg>
+                } @else {
+                  <svg lucideChevronRight [size]="14" [strokeWidth]="2.5"></svg>
+                }
+              </span>
+            } @else {
+              <span class="node-expand node-expand-spacer"></span>
+            }
+
+            <span class="node-icon">
+              <svg lucideFolder [size]="18" [strokeWidth]="1.8"></svg>
+            </span>
+
+            <span class="node-label">{{ node.name }}</span>
+
+            @if (node.isDisabled) {
+              <span class="node-badge">kan inte flyttas hit</span>
+            }
+          </button>
+        }
+
+        @if (visibleNodes.length === 0) {
+          <p class="tree-empty">Inga mappar att flytta till.</p>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="modal-actions">
+    <button type="button" class="secondary" (click)="cancelMove()">Avbryt</button>
+    <button
+      type="button"
+      class="primary"
+      [disabled]="isCurrentParent() || isLoading()"
+      (click)="confirmMove()"
+    >
+      Flytta hit
+    </button>
+  </div>
+</div>

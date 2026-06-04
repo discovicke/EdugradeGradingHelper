@@ -282,7 +282,16 @@ public class FileService(AppDbContext dbContext, CancellationManager cancellatio
                     };
                 }
 
+                if (request.ParentId.HasValue && request.ParentId != item.ParentId)
+                {
+                    var targetExists = await PathHelper.IsExistingFolderAsync(
+                        dbContext, request.ParentId.Value, token);
+                    if (!targetExists)
+                        throw new ArgumentException("Målmappen finns inte.");
+                }
+
                 item.Name = request.Name;
+                item.ParentId = request.ParentId;
                 await dbContext.SaveChangesAsync(token);
 
                 return new FileResponse(
