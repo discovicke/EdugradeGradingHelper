@@ -256,6 +256,7 @@ public class ChecklistInstanceService(
                     .ToListAsync(token);
 
                 return instances
+                .OrderBy(i => relevantFolderIds.IndexOf(i.FolderId))
                 .Select(MapToResponse)
                 .ToList();
             }
@@ -270,39 +271,49 @@ public class ChecklistInstanceService(
     private async Task<List<long>> GetRelevantFolderIdsAsync(long folderId, CancellationToken token)
     {
         return await dbContext.Database.SqlQuery<long>(
-        $"""
-        WITH RECURSIVE
-        Ancestors(Id, ParentId) AS (
-            SELECT Id, ParentId
-            FROM Items
-            WHERE Id = {folderId} AND IsFile = 0
+    $"""
+    WITH RECURSIVE
+    Ancestors AS (
+        SELECT Id, ParentId, 0 AS Depth
+        FROM Items
+        WHERE Id = {folderId} AND IsFile = 0
 
-            UNION
+        UNION ALL
 
-            SELECT i.Id, i.ParentId
-            FROM Items i
-            INNER JOIN Ancestors a ON i.Id = a.ParentId
-            WHERE i.IsFile = 0
-        ),
-        Descendants(Id, ParentId) AS (
-            SELECT Id, ParentId
-            FROM Items
-            WHERE Id = {folderId} AND IsFile = 0
+        SELECT i.Id, i.ParentId, a.Depth + 1
+        FROM Items i
+        INNER JOIN Ancestors a ON i.Id = a.ParentId
+        WHERE i.IsFile = 0
+    ),
+    Descendants AS (
+        SELECT Id, ParentId, 0 AS Depth
+        FROM Items
+        WHERE Id = {folderId} AND IsFile = 0
 
-            UNION
+        UNION ALL
 
-            SELECT i.Id, i.ParentId
-            FROM Items i
-            INNER JOIN Descendants d ON i.ParentId = d.Id
-            WHERE i.IsFile = 0
-        )
-        SELECT Id FROM Ancestors
-        UNION
-        SELECT Id FROM Descendants
-        """
+        SELECT i.Id, i.ParentId, d.Depth + 1
+        FROM Items i
+        INNER JOIN Descendants d ON i.ParentId = d.Id
+        WHERE i.IsFile = 0
     )
-    .ToListAsync(token);
+
+    SELECT Id FROM (
+        -- ROOT → CURRENT (ancestors reversed)
+        SELECT Id, -Depth AS SortOrder
+        FROM Ancestors
+
+        UNION ALL
+
+        -- DESCENDANTS
+        SELECT Id, Depth AS SortOrder
+        FROM Descendants
+    ) x
+    ORDER BY SortOrder
+    """
+    ).ToListAsync(token);
     }
+
 
 
 

@@ -24,7 +24,7 @@
                 @if (isLoading()){
                     <p>Laddar...</p>
                 } @else {
-                    @for (entry of folderChain(); track entry.folderId) {
+                    @for (entry of folderChain(); track $index) {
                         <div class="timeline-item">
                             <div class="timeline-dot">
                                 <svg lucideFolder [size]="18" [strokeWidth]="2"></svg>
@@ -64,20 +64,12 @@
                   @if(isLoading()){
                     <p>Laddar...</p>
                   } @else {
-                    @for (entry of folderChecklists() | keyvalue; track entry.key) {
+                    @for (entry of folderChecklists(); track entry.folderId) {
                       
-                        <span class="checklist-folderName">{{ entry.value.folderName }}</span>
-                     @for (item of entry.value.items; track item.id) {
-                           <div class="checklist-card-wrapper">
-                             <button class="checklist-summary-btn"
-                               type="button"
-                               (click)="onChecklistClicked(item)"
-                               style="background: none; border: none; padding: 0; cursor: pointer;">
-                               <app-card [item]="item"></app-card>
-                             </button>
-                             <app-delete-button [item]="item" (deleted)="onChecklistDeleted()"></app-delete-button>
-                           </div>
-                         } @empty {
+                        <span class="checklist-folderName">{{ entry.folderName }}</span>
+                        @for (item of entry.items; track item.id) {
+                            <app-card [item]="item"></app-card>
+                        } @empty {
 
                         }
                     } @empty {
