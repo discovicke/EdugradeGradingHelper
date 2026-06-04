@@ -8,12 +8,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #5f6475;
+  color: var(--cl-icon-default);
   transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 
   &:hover {
     background: rgba(211, 47, 47, 0.08);
-    color: #d32f2f;
+    color: var(--qa-danger);
   }
 }
 
@@ -26,7 +26,7 @@
   position: fixed;
   inset: 0;
   z-index: 3000;
-  background: rgb(11 28 48 / 52%);
+  background: var(--cl-modal-backdrop);
   backdrop-filter: blur(2px);
 }
 
@@ -38,9 +38,9 @@
   transform: translate(-50%, -50%);
   width: min(92vw, 430px);
   border-radius: 16px;
-  background: #ffffff;
-  border: 1px solid #d8e1f2;
-  box-shadow: 0 20px 60px rgb(11 28 48 / 24%);
+  background: var(--qa-surface-raised);
+  border: 1px solid var(--qa-outline-soft);
+  box-shadow: var(--cl-modal-shadow);
   padding: 20px;
   animation: modal-enter 0.2s ease-out;
 
@@ -51,7 +51,7 @@
 
     h3 {
       margin: 0;
-      color: #004ac6;
+      color: var(--qa-primary);
       font-size: 1.2rem;
       font-weight: 700;
     }
@@ -68,24 +68,24 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #888;
+    color: var(--cl-text-muted);
     line-height: 1;
     padding: 0;
 
     &:hover {
-      background: #f0f0f0;
-      color: #c60000;
+      background: var(--cl-close-hover-bg);
+      color: var(--cl-close-color);
     }
 
     &:active {
-      background: #e0e0e0;
-      color: #c60000;
+      background: var(--cl-close-active-bg);
+      color: var(--cl-close-color);
     }
   }
 
   p {
     margin: 8px 0 0;
-    color: #586070;
+    color: var(--cl-text-secondary);
     font-size: 0.92rem;
     line-height: 1.45;
   }
@@ -105,7 +105,7 @@
 
 .modal-error {
   margin-top: 8px;
-  color: #c62828;
+  color: var(--qa-danger);
   font-size: 0.86rem;
 }
 
@@ -117,9 +117,9 @@
 
   button {
     border-radius: 10px;
-    border: 1px solid #c3cde2;
-    background: #f1f4fa;
-    color: #334155;
+    border: 1px solid var(--qa-outline-soft);
+    background: var(--qa-outline-soft);
+    color: var(--cl-text-muted);
     padding: 9px 14px;
     font-size: 0.9rem;
     font-weight: 700;
@@ -127,7 +127,7 @@
     transition: background-color 0.15s ease, transform 0.1s ease;
 
     &:hover:not(:disabled) {
-      background: #e6ebf6;
+      background: var(--cl-close-hover-bg);
     }
 
     &:active:not(:disabled) {
@@ -141,12 +141,12 @@
   }
 
   .danger {
-    background: #d32f2f;
-    border-color: #d32f2f;
-    color: #ffffff;
+    background: var(--qa-danger);
+    border-color: var(--qa-danger);
+    color: var(--qa-on-primary);
 
     &:hover:not(:disabled) {
-      background: #b71c1c;
+      background: var(--cl-danger-hover);
     }
   }
 }

@@ -5,7 +5,7 @@ import { CommonModule } from '@angular/common';
 import { output } from '@angular/core';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
-import { LucideSquareArrowRightExit } from '@lucide/angular';
+import {LucideFolder, LucideSquareArrowRightExit} from '@lucide/angular';
 import { ChecklistInstanceService } from '../../services/checklist-instance.service';
 import { ChecklistInstance } from '../../models/checklist-instance-models';
 import { DeleteButtonComponent } from '../checklist/delete-button/delete-button.component';
@@ -25,7 +25,7 @@ type FolderChecklistGroup = {
 
 @Component({
   selector: 'app-summary',
-  imports: [CommonModule, Card, LucideSquareArrowRightExit, PreviewDatePipe, DeleteButtonComponent],
+  imports: [CommonModule, Card, LucideSquareArrowRightExit, LucideFolder, PreviewDatePipe, DeleteButtonComponent],
   templateUrl: './summary.component.html',
   styleUrl: './summary.component.scss',
 })

@@ -174,9 +174,11 @@
 
   app-delete-button {
     position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
+    top: 0;
+    bottom: 0;
     right: 6px;
+    display: flex;
+    align-items: center;
     z-index: 10;
   }
 }
