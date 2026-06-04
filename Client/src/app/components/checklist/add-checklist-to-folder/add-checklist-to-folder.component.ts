@@ -2,8 +2,7 @@ import { Component, effect, inject, input, OnInit, output, signal, HostListener 
 import {ChecklistService} from '../../../services/checklist.service';
 import {PreviewStateService} from '../../../services/preview-state.service';
 import {Checklist} from '../../../models/checklist.models';
-import {CreateChecklistInstanceRequest} from '../../../dtos/checklist-instance.dtos';
-import {ChecklistInstanceService} from '../../../services/checklist-instance.service';
+import {UploadQueueService} from '../../../services/upload-queue.service';
 import { AddCardComponent } from '../../add-card/add-card.component';
 import { ToastService } from '../../../services/toast.service';
 import { LucideEllipsis, LucidePlus, LucideX } from '@lucide/angular';
@@ -17,7 +16,7 @@ import { LucideEllipsis, LucidePlus, LucideX } from '@lucide/angular';
 export class AddChecklistToFolderComponent implements OnInit {
   checklistService = inject(ChecklistService);
   previewState = inject(PreviewStateService);
-  checklistInstanceService = inject(ChecklistInstanceService);
+  uploadQueueService = inject(UploadQueueService);
   toastService = inject(ToastService);
 
   showChecklists = signal(false);
@@ -111,23 +110,11 @@ export class AddChecklistToFolderComponent implements OnInit {
     this.isSubmitting.set(true);
 
     try {
-      const instance: CreateChecklistInstanceRequest = {
-        checklistId: checklist.id,
-        folderId: currentFolderId,
-      };
-      await this.checklistInstanceService.createChecklistInstance(instance);
-      this.toastService.success(`Checklistan "${checklist.name}" har lagts till i mappen.`);
+      this.uploadQueueService.enqueueChecklist(checklist.id, checklist.name, currentFolderId);
       this.closeModal();
     } catch (error: any) {
-      console.error('Kunde inte länka checklistan till mappen', error);
-
-      if (error.status === 409) {
-        this.toastService.error('Denna checklista finns redan i mappen.');
-      } else if (error.status === 400) {
-        this.toastService.error('Ogiltig begäran. Kontrollera att allt är rätt ifyllt.');
-      } else {
-        this.toastService.error('Kunde inte lägga till checklistan.');
-      }
+      console.error('Kunde inte lägga till checklistan i kön', error);
+      this.toastService.error('Kunde inte lägga till checklistan.');
     } finally {
       this.isSubmitting.set(false);
     }
