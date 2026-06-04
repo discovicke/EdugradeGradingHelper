@@ -53,7 +53,8 @@ export class SummaryComponent {
       const label = this.folderStack().at(-1)?.name ?? 'Root';
       this.previewState.setParentPathLabel(label);
 
-      this.loadChainAndChecklistsAsync(id);
+      this.loadChain();
+      this.buildFolderChecklistMap(id);
     })
   }
   // Bygger och sorterar mappkedjan baserat på senaste filen i varje mapp, och uppdaterar sedan state när man navigerar
