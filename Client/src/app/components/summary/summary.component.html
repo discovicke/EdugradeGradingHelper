@@ -36,6 +36,7 @@
                                     <span class="timeline-content_title">
                                         {{ entry.folderName }}
                                     </span>
+                                    <span class="timeline-content_date">{{ entry.latestFileDate | previewDate }}</span>
                                 </div>
                                 <!-- fil-kort renderas här -->
                                 @for(file of entry.files; track file.id) {

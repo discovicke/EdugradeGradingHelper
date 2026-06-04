@@ -4,6 +4,7 @@ import { Card, CardItem } from '../card/card.component';
 import { CommonModule } from '@angular/common';
 import { output } from '@angular/core';
 import { PreviewStateService } from '../../services/preview-state.service';
+import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
 import { LucideSquareArrowRightExit } from '@lucide/angular';
 
 export interface FolderWithFiles {
@@ -17,7 +18,7 @@ export interface FolderWithFiles {
 
 @Component({
   selector: 'app-summary',
-  imports: [CommonModule, Card, LucideSquareArrowRightExit],
+  imports: [CommonModule, Card, LucideSquareArrowRightExit, PreviewDatePipe],
   templateUrl: './summary.component.html',
   styleUrl: './summary.component.scss',
 })

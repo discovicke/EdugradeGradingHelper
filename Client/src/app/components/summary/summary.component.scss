@@ -20,13 +20,16 @@
 
 .drawer {
     position: absolute;
-    inset-block: 0;
+    top: 2px;
+    bottom: 2px;
     right: 0;
     width: 100%;
     max-width: 800px;
     background: var(--qa-on-primary);
-    border-left: 1px solid var(--qa-outline-variant);
-    box-shadow: 5px 0 30px var(--qa-outline);
+    border-radius: 16px 0 0 16px;
+    border-left: 2px solid var(--qa-outline-variant);
+    box-shadow: -4px 0 20px rgb(0 0 0 / 0.08);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     z-index: 120;
@@ -61,9 +64,9 @@
 }
 
 .drawer-header-holder {
-    padding-left: 10px;
-    padding-right: 10px;
-    border-bottom: 1px solid var(--qa-outline-variant);
+    padding: 6px 20px 6px 24px;
+    min-height: 48px;
+    border-bottom: 2px solid rgb(255 255 255 / 0.12);
     background: var(--qa-primary);
     color: var(--qa-on-primary);
 
@@ -78,6 +81,7 @@
 
     .drawer-header_title {
         display: flex;
+        align-items: center;
         column-gap: 1em;
     }
 
@@ -110,14 +114,13 @@
 
 .drawer-col--main {
     flex: 1;
-    border-left: 1px solid var(--qa-outline);
 }
 
 .drawer-col--aside {
     width: 320px;
     background: var(--qa-surface-container-high);
-    border-left: 1px solid var(--qa-outline);
     flex-shrink: 0;
+    border-left: 2px solid var(--qa-outline-variant);
 }
 
 .section-label {
@@ -180,6 +183,12 @@
         font-weight: 700;
         font-size: 14px;
     }
+
+    .timeline-content_date {
+        font-size: 12px;
+        color: var(--qa-outline);
+        white-space: nowrap;
+    }
 }
 
 .timeline::before {
@@ -211,7 +220,7 @@
     order: -1;
     width: 100%;
     border-left: none;
-    border-bottom: 1px solid var(--qa-outline);
+    border-bottom: 2px solid var(--qa-outline-variant);
   }
 
   .drawer-col--main {
