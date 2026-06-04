@@ -6,8 +6,8 @@
       <svg lucideAlertTriangle size="20" class="warning-icon"></svg>
       <h3>Filkonflikt</h3>
     </div>
-    <button class="modal-close" (click)="onCancel()">
-      <svg lucideX size="20"></svg>
+    <button class="modal-close" (click)="onCancel()" aria-label="Stäng">
+      <svg lucideX [size]="18" [strokeWidth]="2.5"></svg>
     </button>
   </header>
 
