@@ -5,10 +5,9 @@ import { CommonModule } from '@angular/common';
 import { output } from '@angular/core';
 import { PreviewStateService } from '../../services/preview-state.service';
 import { PreviewDatePipe } from '../../pipes/preview-date.pipe';
-import {LucideFolder, LucideSquareArrowRightExit} from '@lucide/angular';
+import { LucideFolder, LucideSquareArrowRightExit } from '@lucide/angular';
 import { ChecklistInstanceService } from '../../services/checklist-instance.service';
 import { ChecklistInstance } from '../../models/checklist-instance-models';
-import { DeleteButtonComponent } from '../checklist/delete-button/delete-button.component';
 
 export interface FolderWithFiles {
   folderName: string;
@@ -25,7 +24,7 @@ type FolderChecklistGroup = {
 
 @Component({
   selector: 'app-summary',
-  imports: [CommonModule, Card, LucideSquareArrowRightExit, LucideFolder, PreviewDatePipe, DeleteButtonComponent],
+  imports: [CommonModule, Card, LucideSquareArrowRightExit, LucideFolder, PreviewDatePipe],
   templateUrl: './summary.component.html',
   styleUrl: './summary.component.scss',
 })
@@ -46,11 +45,12 @@ export class SummaryComponent {
 
   parentPathLabel = this.previewState.parentPathLabel;
 
+
   folderStack = input<Array<{ id: number; name: string }>>([]);
   folderId = input<number | null>(null);
   refreshTrigger = input(0);
 
-  folderChecklists = signal<Map<number, FolderChecklistGroup>>(new Map());
+  folderChecklists = signal<FolderChecklistGroup[]>([]);
   folderChain = signal<FolderWithFiles[]>([]);
   isLoading = signal(true);
 
@@ -90,6 +90,10 @@ export class SummaryComponent {
   async buildFolderChecklistMap(folderId: number) {
     const relevantChecklists = await this.checklistService.getRelevantChecklistInstances(folderId);
 
+    const folderOrder = relevantChecklists
+      .map(x => x.folderId)
+      .filter((v, i, arr) => arr.indexOf(v) === i);
+
     const map = new Map<number, FolderChecklistGroup>();
     for (const checklist of relevantChecklists) {
       const id = checklist.folderId;
@@ -109,7 +113,11 @@ export class SummaryComponent {
         });
       }
     }
-    this.folderChecklists.set(map);
+    const ordered = Array.from(map.values()).sort((a, b) =>
+      folderOrder.indexOf(a.folderId) - folderOrder.indexOf(b.folderId)
+    );
+
+    this.folderChecklists.set(ordered);
   }
 
   //Kortet för checklistor i höra kolumnen
