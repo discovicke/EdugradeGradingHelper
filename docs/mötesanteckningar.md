@@ -373,22 +373,32 @@ En "tom" mapp med ett plusknapp.
 | Mathilda Elfström |läste doc, flytta mappar                                                      | Jobbig testare                          | NEJ      |
 | Viktor Johansson  |ladda upp filer om igen, ladda upp långsamt internet, flytta mappar           | css ninja, flytande i projektet         | NEJ      |
 
-#### Fredag (2026-06-05)
-
-| Person            | Gjorde igår | Gör idag | Blockers |
-|-------------------|-------------|----------|----------|
-| André Pontén      |             |          |          |
-| Astrid Skoglund   |             |          |          |
-| Christian Gennari |             |          |          |
-| Linus Lönn        |             |          |          |
-| Marcus Löf        |             |          |          |
-| Mathilda Elfström |             |          |          |
-| Viktor Johansson  |             |          |          |
-
 ### Retro
 
 **Vad gick bra?**
+Prestigelöst
+Lyhört
+Strå till stacken - alla tog ansvar för sina uppgifter
+Personer bidrog med idéer, frågor och perspektiv - vilket skapade förbättrat produktvärde.
+Alla jobbade med alla
+Vi blev bättre på att bryta ut lappar (bättre struktur på issues)
+Uppnått varje mål vi satt
+Lite dåligt med lappar inför sista dagen
+Bra planering och prioritering
+Bra gruppdynamik - haft extremt roligt tillsammans
+Bra att vi använde oss av grottmålningar när orden inte räckte till
+Lyckats leverera en fungerande produkt inom given deadline
+Bra gäng
+Parprogrammerat och problemlöst tillsammans för att nå bästa lösning
+Stafettjobb - skönt att bli avlöst och få in ny energi
+Tidslinjen
+Bra Scrum-bags
+Det har varit roligt 
 
 **Vad gick mindre bra?**
-
-**Vad förbättrar vi till nästa sprint?**
+Kommunikationen sista eftermiddagen som orsakade _incidenten_
+Vi frångick scrum-lappar lite i slutet av sprinten
+Stora lappar och PR
+Självorganiseringskomponenten i Scrum - tekniskt
+Mer tid i början för att undvika luckor i logik
+"Fristående" komponenter - mer modulärt designat system
