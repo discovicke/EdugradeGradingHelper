@@ -223,6 +223,11 @@
 @media (max-width: 768px) {
   .drawer-body {
     flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .drawer-col {
+    overflow-y: visible;
   }
 
   .drawer-col--aside {
