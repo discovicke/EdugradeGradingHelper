@@ -17,6 +17,113 @@ namespace Server.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.8");
 
+            modelBuilder.Entity("Server.Models.Checklist", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("EditedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Checklists");
+                });
+
+            modelBuilder.Entity("Server.Models.ChecklistInstance", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.PrimitiveCollection<string>("Comments")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("EditedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("FolderId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FolderId");
+
+                    b.ToTable("ChecklistInstances");
+                });
+
+            modelBuilder.Entity("Server.Models.ChecklistItem", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("ChecklistId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChecklistId");
+
+                    b.ToTable("ChecklistItem");
+                });
+
+            modelBuilder.Entity("Server.Models.ChecklistItemInstance", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("ChecklistInstanceId")
+                        .HasColumnType("INTEGER");
+
+                    b.PrimitiveCollection<string>("Comments")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("EditedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChecklistInstanceId");
+
+                    b.ToTable("ChecklistItemInstances");
+                });
+
             modelBuilder.Entity("Server.Models.Item", b =>
                 {
                     b.Property<long>("Id")
@@ -28,6 +135,9 @@ namespace Server.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool?>("IsCompleted")
+                        .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsFile")
                         .HasColumnType("INTEGER");
@@ -43,7 +153,44 @@ namespace Server.Migrations
 
                     b.HasIndex("ParentId");
 
+                    b.HasIndex("Name", "ParentId", "IsFile")
+                        .IsUnique()
+                        .HasFilter("[IsFile] = 1");
+
                     b.ToTable("Items");
+                });
+
+            modelBuilder.Entity("Server.Models.ChecklistInstance", b =>
+                {
+                    b.HasOne("Server.Models.Item", "Folder")
+                        .WithMany()
+                        .HasForeignKey("FolderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Folder");
+                });
+
+            modelBuilder.Entity("Server.Models.ChecklistItem", b =>
+                {
+                    b.HasOne("Server.Models.Checklist", "Checklist")
+                        .WithMany("Items")
+                        .HasForeignKey("ChecklistId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Checklist");
+                });
+
+            modelBuilder.Entity("Server.Models.ChecklistItemInstance", b =>
+                {
+                    b.HasOne("Server.Models.ChecklistInstance", "ChecklistInstance")
+                        .WithMany("ItemInstances")
+                        .HasForeignKey("ChecklistInstanceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ChecklistInstance");
                 });
 
             modelBuilder.Entity("Server.Models.Item", b =>
@@ -51,9 +198,19 @@ namespace Server.Migrations
                     b.HasOne("Server.Models.Item", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("Server.Models.Checklist", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Server.Models.ChecklistInstance", b =>
+                {
+                    b.Navigation("ItemInstances");
                 });
 
             modelBuilder.Entity("Server.Models.Item", b =>
