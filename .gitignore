@@ -65,8 +65,8 @@ appsettings.Local.json
 secrets.json
 
 
-wwwroot/*
-!wwwroot/.gitkeep
+**/wwwroot/**
+!**/wwwroot/.gitkeep
 /Server/Stored/r
 dotnet-tools.json
 issue-drafts.md

@@ -53,6 +53,19 @@ npm run server   # Endast backend på http://localhost:5064
 npm run client   # Endast frontend på http://localhost:4200
 ```
 
+### Databas och migrationer
+
+Applikationen använder SQLite och Entity Framework Core med migrationer. När du startar appen
+körs alla ej applicerade migrationer automatiskt (`db.Database.Migrate()`).
+
+**Skapa en ny migration efter ändring i databasmodellerna:**
+
+```bash
+dotnet ef migrations add <BeskrivandeNamn>
+```
+
+Kör från `Server/`-katalogen. Migrationen skapas i `Server/Migrations/` och versionhanteras.
+
 ## Deployment
 
 ### Docker (rekommenderas)

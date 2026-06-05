@@ -30,35 +30,7 @@ Directory.CreateDirectory(Path.Combine(app.Environment.ContentRootPath, "Infrast
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.EnsureCreated();
-
-    // Temporary compatibility step: add ContentPath for existing local DBs created before this column existed.
-    var connection = db.Database.GetDbConnection();
-    connection.Open();
-
-    using var checkCommand = connection.CreateCommand();
-    checkCommand.CommandText = "PRAGMA table_info('Items');";
-
-    var hasContentPath = false;
-    using (var reader = checkCommand.ExecuteReader())
-    {
-        while (reader.Read())
-        {
-            var columnName = reader.GetString(1);
-            if (string.Equals(columnName, "ContentPath", StringComparison.OrdinalIgnoreCase))
-            {
-                hasContentPath = true;
-                break;
-            }
-        }
-    }
-
-    if (!hasContentPath)
-    {
-        using var alterCommand = connection.CreateCommand();
-        alterCommand.CommandText = "ALTER TABLE Items ADD COLUMN ContentPath TEXT NULL;";
-        alterCommand.ExecuteNonQuery();
-    }
+    db.Database.Migrate();
 }
 
 app.UseDefaultFiles();
