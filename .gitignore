@@ -28,6 +28,7 @@ Uploads/
 [Ll]ogs/
 *.nupkg
 TestResults/
+publish/
 
 # ======================
 # ANGULAR

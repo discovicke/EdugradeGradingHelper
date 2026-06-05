@@ -23,8 +23,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 var app = builder.Build();
 
-// Skapa Uploads/_root om de inte finns vid start
+// Skapa Uploads/_root och Infrastructure om de inte finns vid start
 Directory.CreateDirectory(Path.Combine(app.Environment.ContentRootPath, "Uploads", "_root"));
+Directory.CreateDirectory(Path.Combine(app.Environment.ContentRootPath, "Infrastructure"));
 
 using (var scope = app.Services.CreateScope())
 {

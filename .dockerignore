@@ -1,0 +1,16 @@
+node_modules/
+bin/
+obj/
+dist/
+.git/
+.angular/
+.idea/
+.vs/
+.vscode/
+Uploads/
+*.db
+*.sqlite
+.env
+.env.*
+.DS_Store
+coverage/

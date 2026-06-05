@@ -1,59 +1,113 @@
-# Bedömningsverktyg för Johan Delin / Edugrade
+# Bedömningsverktyg
 
-> Skolprojekt HT2025/VT2026 – Systemutvecklare .NET med AI-kompetens, Edugrade Hudiksvall
+Ett webbaserat verktyg som förenklar dokumentation och bedömning vid beredskapsutbildningar.
+Applikationen är framtagen för Johan Delin och ersätter manuell hantering av foton, anteckningar
+och bedömningar med ett mobilanpassat webbgränssnitt.
 
-## Vad är det här?
+## Vad gör applikationen?
 
-Ett webbaserat verktyg som förenklar Johan Delins administrativa arbete vid genomförande och bedömning av
-beredskapsutbildningar (OCN/Credding-flödet).
+- Skapa utbildningstillfällen med grupper och deltagare genom att användaren skapar en egen mappstruktur
+- Ta anteckningar, foton och ljudinspelningar kopplat till utbildningar, grupper eller deltagare
+- Visa en sammanställd vy per deltagare
+- Förenkla rapportering till Credding (OCN)
 
-Idag hanterar Johan manuellt hundratals bilder och anteckningar i mappar på datorn efter varje utbildningstillfälle. Det
-här verktyget ersätter den mappstrukturen med ett mobilanpassat webbgränssnitt.
+## Teknik
 
-## Roller
+| Lager     | Teknik                                    |
+|-----------|-------------------------------------------|
+| Backend   | ASP.NET Core (Minimal API)                |
+| Frontend  | Angular                                   |
+| Databas   | SQLite (Entity Framework Core)            |
+| API-dok   | Scalar (OpenAPI, utvecklingsläge)         |
 
-| Roll               | Person                                                                                                                   |
-|--------------------|--------------------------------------------------------------------------------------------------------------------------|
-| Kund               | Johan Delin                                                                                                              |
-| Produktägare       | Oscar Marcusson                                                                                                          |
-| Scrum Master | Viktor Johansson _(v.21)_<br>Marcus Löf _(v.22)_<br>Linus Lönn _(v.23)_                                                        |
-| Utvecklare         | André Pontén<br>Astrid Skoglund<br>Christian Gennari<br>Linus Lönn<br>Marcus Löf<br>Mathilda Elfström<br>Viktor Johansson |
+## Kom igång
 
-## Tech stack
+### Förutsättningar
 
-| Lager    | Teknik                               |
-|----------|--------------------------------------|
-| Backend  | ASP.NET Core, Minimal API            |
-| Frontend | Angular                              |
-| Databas  | TBD (EF Core, Postgres eller SQLite) |
-| Deploy   | Ska vi ha? Lokalt eller cloud?       |
+- Node.js 22+
+- .NET 10 SDK
+- npm
+
+### Köra lokalt (utveckling)
+
+```bash
+# Klona repot
+git clone <repo-url>
+cd net25-kurs-5-projekt-net25-agile-grupp1
+
+# Installera beroenden
+npm install
+npm install --prefix Client
+
+# Starta server och klient samtidigt
+npm run dev
+```
+
+Applikationen finns sedan på `http://localhost:4200`. API:et finns på `http://localhost:5064/api`
+och API-dokumentation (Scalar) på `http://localhost:5064/scalar/v1`.
+
+### Köra endast server eller klient
+
+```bash
+npm run server   # Endast backend på http://localhost:5064
+npm run client   # Endast frontend på http://localhost:4200
+```
+
+## Deployment
+
+### Docker (rekommenderas)
+
+```bash
+docker compose up --build
+```
+
+Applikationen nås sedan på `http://localhost:8080`.
+
+### Manuell deployment
+
+1. Bygg Angular-appen:
+
+   ```bash
+   npm run build --prefix Client
+   ```
+
+2. Kopiera Angular-bygget till serverns wwwroot:
+
+   ```bash
+   cp -r Client/dist/Client/browser/* Server/wwwroot/
+   ```
+
+3. Publicera .NET-appen:
+
+   ```bash
+   dotnet publish Server/Server.csproj -c Release -o ./publish
+   ```
+
+4. Kör applikationen från publish-katalogen:
+
+   ```bash
+   cd publish && dotnet Server.dll
+   ```
+
+Servern lyssnar då på `http://localhost:5000`.
+
+## API-dokumentation
+
+I utvecklingsläge finns API-dokumentation via Scalar på `http://localhost:5064/scalar/v1`.
+
+## Utvecklingsteamet
+
+| Roll          | Person                                                                                             |
+|---------------|----------------------------------------------------------------------------------------------------|
+| Kund          | Johan Delin                                                                                        |
+| Produktägare  | Oscar Marcusson                                                                                    |
+| Scrum Master  | Viktor Johansson (v.21) / Marcus Löf (v.22) / Linus Lönn (v.23)                                    |
+| Utvecklare    | André Pontén, Astrid Skoglund, Christian Gennari, Linus Lönn, Marcus Löf, Mathilda Elfström, Viktor Johansson |
 
 ## Dokumentation
 
-* [`docs/projektbeskrivning.md`](docs/projektbeskrivning.md) - Bakgrund, mål och scope
-* [`docs/processbeskrivning.md`](docs/processbeskrivning.md) - Johans nuvarande arbetsprocess (steg 1–16)
-* [`docs/spec.md`](docs/spec.md) - Grundspecifikation och MVP-förslag
-* [`docs/sprint-planering.md`](docs/sprint-planering.md) - Förslag på sprintstruktur och ceremonier
-* [`docs/labels.md`](docs/labels.md) - Förklaring av vad varje label som vi använder oss av betyder
-* [`docs/begreppslista.md`](docs/begreppslista.md) - Förklaring av begrepp som används i projektet för att underlätta kommunikation inom gruppen
-* [`docs/mötesanteckningar.md`](docs/mötesanteckningar.md) - Ett dokument där vi sammanställer vad som sägs på alla möten, både frågor och svar
-
-## Sprintstruktur
-
-Förslag på sprintstruktur:
-
-| Sprint | Vecka    | Fokus |
-| --- |----------| --- |
-| Sprint 1 | Vecka 21 | Setup, datamodell, grundläggande CRUD |
-| Sprint 2 | Vecka 22 | Media, anteckningar, personvy |
-| Sprint 3 | Vecka 23 | Polish, buggar, ev. bonus-features |
-
-**Ceremonier varje vecka:**
-
-* **Måndag** - Sprintplanering
-* **Dagligen** - Standup (15 minuter, vad gjordes/planeras/blockers?)
-* (gissningsvis) **Fredag** - Demo (kund + produktägare) + Retro
-
-## Köra lokalt
-
-> Instruktioner läggs till när projektet är satt upp.
+- [Projektbeskrivning](docs/spec/projektbeskrivning.md) – bakgrund, mål och scope
+- [Processbeskrivning](docs/spec/processbeskrivning.md) – nuvarande arbetsprocess
+- [Specifikation](docs/spec/spec.md) – grundspecifikation och MVP
+- [Begreppslista](docs/begreppslista.md) – förklaring av begrepp
+- [Mötesanteckningar](docs/mötesanteckningar.md) – sammanställning av möten
